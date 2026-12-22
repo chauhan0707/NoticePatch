@@ -1,0 +1,2301 @@
+{
+  "schemaVersion": 1,
+  "commit": "ff68dfe2a38b811976da4040897de2fe2f4e85ab",
+  "dirty": false,
+  "node": "v24.11.1",
+  "oracle": "docs/acceptance.md primary C01–C27, S01–S18, X01–X08",
+  "total": {
+    "total": 53,
+    "engine": {
+      "passed": 53,
+      "failed": 0,
+      "accuracy": 1
+    },
+    "baseline": {
+      "passed": 38,
+      "failed": 15,
+      "accuracy": 0.7169811320754716
+    },
+    "bothPass": [
+      "C01",
+      "C02",
+      "C03",
+      "C08",
+      "C09",
+      "C10",
+      "C11",
+      "C12",
+      "C13",
+      "C14",
+      "C15",
+      "C16",
+      "C17",
+      "C18",
+      "C19",
+      "C20",
+      "C24",
+      "C25",
+      "C26",
+      "C27",
+      "S01",
+      "S02",
+      "S03",
+      "S04",
+      "S05",
+      "S06",
+      "S07",
+      "S08",
+      "S09",
+      "S10",
+      "S11",
+      "S12",
+      "S13",
+      "S14",
+      "S15",
+      "S16",
+      "S17",
+      "S18"
+    ],
+    "bothFail": [],
+    "engineOnly": [
+      "C04",
+      "C05",
+      "C06",
+      "C07",
+      "C21",
+      "C22",
+      "C23",
+      "X01",
+      "X02",
+      "X03",
+      "X04",
+      "X05",
+      "X06",
+      "X07",
+      "X08"
+    ],
+    "baselineOnly": []
+  },
+  "families": {
+    "CGL": {
+      "total": 27,
+      "engine": {
+        "passed": 27,
+        "failed": 0,
+        "accuracy": 1
+      },
+      "baseline": {
+        "passed": 20,
+        "failed": 7,
+        "accuracy": 0.7407407407407407
+      },
+      "bothPass": [
+        "C01",
+        "C02",
+        "C03",
+        "C08",
+        "C09",
+        "C10",
+        "C11",
+        "C12",
+        "C13",
+        "C14",
+        "C15",
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C24",
+        "C25",
+        "C26",
+        "C27"
+      ],
+      "bothFail": [],
+      "engineOnly": [
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C21",
+        "C22",
+        "C23"
+      ],
+      "baselineOnly": []
+    },
+    "Selection Post": {
+      "total": 18,
+      "engine": {
+        "passed": 18,
+        "failed": 0,
+        "accuracy": 1
+      },
+      "baseline": {
+        "passed": 18,
+        "failed": 0,
+        "accuracy": 1
+      },
+      "bothPass": [
+        "S01",
+        "S02",
+        "S03",
+        "S04",
+        "S05",
+        "S06",
+        "S07",
+        "S08",
+        "S09",
+        "S10",
+        "S11",
+        "S12",
+        "S13",
+        "S14",
+        "S15",
+        "S16",
+        "S17",
+        "S18"
+      ],
+      "bothFail": [],
+      "engineOnly": [],
+      "baselineOnly": []
+    },
+    "Synthetic replay": {
+      "total": 8,
+      "engine": {
+        "passed": 8,
+        "failed": 0,
+        "accuracy": 1
+      },
+      "baseline": {
+        "passed": 0,
+        "failed": 8,
+        "accuracy": 0
+      },
+      "bothPass": [],
+      "bothFail": [],
+      "engineOnly": [
+        "X01",
+        "X02",
+        "X03",
+        "X04",
+        "X05",
+        "X06",
+        "X07",
+        "X08"
+      ],
+      "baselineOnly": []
+    }
+  },
+  "failureCategories": {
+    "engine": {},
+    "baseline": {
+      "dependency recalculation": [
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C21",
+        "C22",
+        "C23",
+        "X01",
+        "X05",
+        "X08"
+      ],
+      "conflict detection": [
+        "X02",
+        "X06"
+      ],
+      "stale version detection": [
+        "X03"
+      ],
+      "old-value precondition detection": [
+        "X04"
+      ],
+      "dependency cycle detection": [
+        "X07"
+      ]
+    }
+  },
+  "results": [
+    {
+      "id": "C01",
+      "family": "CGL",
+      "expected": [
+        [
+          [
+            {
+              "start": {
+                "precision": "date",
+                "value": "2026-05-21"
+              },
+              "end": "2026-06-22T23:00:00+05:30"
+            }
+          ],
+          [
+            {
+              "start": {
+                "precision": "date",
+                "value": "2026-05-21"
+              },
+              "end": "2026-06-22T23:00:00+05:30"
+            },
+            {
+              "start": {
+                "precision": "instant",
+                "value": "2026-06-23T23:00:00+05:30"
+              },
+              "end": "2026-06-25T23:00:00+05:30"
+            }
+          ]
+        ]
+      ],
+      "engine": {
+        "actual": [
+          [
+            [
+              {
+                "end": "2026-06-22T23:00:00+05:30",
+                "start": {
+                  "precision": "date",
+                  "value": "2026-05-21"
+                }
+              }
+            ],
+            [
+              {
+                "end": "2026-06-22T23:00:00+05:30",
+                "start": {
+                  "precision": "date",
+                  "value": "2026-05-21"
+                }
+              },
+              {
+                "end": "2026-06-25T23:00:00+05:30",
+                "start": {
+                  "precision": "instant",
+                  "value": "2026-06-23T23:00:00+05:30"
+                }
+              }
+            ]
+          ]
+        ],
+        "pass": true
+      },
+      "baseline": {
+        "actual": [
+          [
+            [
+              {
+                "end": "2026-06-22T23:00:00+05:30",
+                "start": {
+                  "precision": "date",
+                  "value": "2026-05-21"
+                }
+              }
+            ],
+            [
+              {
+                "end": "2026-06-22T23:00:00+05:30",
+                "start": {
+                  "precision": "date",
+                  "value": "2026-05-21"
+                }
+              },
+              {
+                "end": "2026-06-25T23:00:00+05:30",
+                "start": {
+                  "precision": "instant",
+                  "value": "2026-06-23T23:00:00+05:30"
+                }
+              }
+            ]
+          ]
+        ],
+        "pass": true
+      },
+      "category": "shared semantics"
+    },
+    {
+      "id": "C02",
+      "family": "CGL",
+      "expected": [
+        [
+          "2026-06-23T23:00:00+05:30",
+          "2026-06-26T23:00:00+05:30"
+        ]
+      ],
+      "engine": {
+        "actual": [
+          [
+            "2026-06-23T23:00:00+05:30",
+            "2026-06-26T23:00:00+05:30"
+          ]
+        ],
+        "pass": true
+      },
+      "baseline": {
+        "actual": [
+          [
+            "2026-06-23T23:00:00+05:30",
+            "2026-06-26T23:00:00+05:30"
+          ]
+        ],
+        "pass": true
+      },
+      "category": "shared semantics"
+    },
+    {
+      "id": "C03",
+      "family": "CGL",
+      "expected": [
+        [
+          [
+            {
+              "start": {
+                "precision": "date",
+                "value": "2026-06-29"
+              },
+              "end": "2026-07-01T23:00:00+05:30"
+            }
+          ],
+          [
+            {
+              "start": {
+                "precision": "date",
+                "value": "2026-07-01"
+              },
+              "end": "2026-07-03T23:00:00+05:30"
+            }
+          ]
+        ]
+      ],
+      "engine": {
+        "actual": [
+          [
+            [
+              {
+                "end": "2026-07-01T23:00:00+05:30",
+                "start": {
+                  "precision": "date",
+                  "value": "2026-06-29"
+                }
+              }
+            ],
+            [
+              {
+                "end": "2026-07-03T23:00:00+05:30",
+                "start": {
+                  "precision": "date",
+                  "value": "2026-07-01"
+                }
+              }
+            ]
+          ]
+        ],
+        "pass": true
+      },
+      "baseline": {
+        "actual": [
+          [
+            [
+              {
+                "end": "2026-07-01T23:00:00+05:30",
+                "start": {
+                  "precision": "date",
+                  "value": "2026-06-29"
+                }
+              }
+            ],
+            [
+              {
+                "end": "2026-07-03T23:00:00+05:30",
+                "start": {
+                  "precision": "date",
+                  "value": "2026-07-01"
+                }
+              }
+            ]
+          ]
+        ],
+        "pass": true
+      },
+      "category": "shared semantics"
+    },
+    {
+      "id": "C04",
+      "family": "CGL",
+      "expected": [
+        [
+          "2026-06-22",
+          "2026-06-25"
+        ]
+      ],
+      "engine": {
+        "actual": [
+          [
+            "2026-06-22",
+            "2026-06-25"
+          ]
+        ],
+        "pass": true
+      },
+      "baseline": {
+        "actual": [
+          [
+            "2026-06-22",
+            "2026-06-22"
+          ]
+        ],
+        "pass": false
+      },
+      "category": "dependency recalculation"
+    },
+    {
+      "id": "C05",
+      "family": "CGL",
+      "expected": [
+        [
+          "2026-06-22",
+          "2026-06-25"
+        ]
+      ],
+      "engine": {
+        "actual": [
+          [
+            "2026-06-22",
+            "2026-06-25"
+          ]
+        ],
+        "pass": true
+      },
+      "baseline": {
+        "actual": [
+          [
+            "2026-06-22",
+            "2026-06-22"
+          ]
+        ],
+        "pass": false
+      },
+      "category": "dependency recalculation"
+    },
+    {
+      "id": "C06",
+      "family": "CGL",
+      "expected": [
+        [
+          "2026-06-22",
+          "2026-06-25"
+        ]
+      ],
+      "engine": {
+        "actual": [
+          [
+            "2026-06-22",
+            "2026-06-25"
+          ]
+        ],
+        "pass": true
+      },
+      "baseline": {
+        "actual": [
+          [
+            "2026-06-22",
+            "2026-06-22"
+          ]
+        ],
+        "pass": false
+      },
+      "category": "dependency recalculation"
+    },
+    {
+      "id": "C07",
+      "family": "CGL",
+      "expected": [
+        [
+          "2027-06-22",
+          "2027-06-25"
+        ]
+      ],
+      "engine": {
+        "actual": [
+          [
+            "2027-06-22",
+            "2027-06-25"
+          ]
+        ],
+        "pass": true
+      },
+      "baseline": {
+        "actual": [
+          [
+            "2027-06-22",
+            "2027-06-22"
+          ]
+        ],
+        "pass": false
+      },
+      "category": "dependency recalculation"
+    },
+    {
+      "id": "C08",
+      "family": "CGL",
+      "expected": [
+        [
+          "2026-08-01",
+          "2026-08-01"
+        ]
+      ],
+      "engine": {
+        "actual": [
+          [
+            "2026-08-01",
+            "2026-08-01"
+          ]
+        ],
+        "pass": true
+      },
+      "baseline": {
+        "actual": [
+          [
+            "2026-08-01",
+            "2026-08-01"
+          ]
+        ],
+        "pass": true
+      },
+      "category": "shared semantics"
+    },
+    {
+      "id": "C09",
+      "family": "CGL",
+      "expected": [
+        [
+          "2026-08-01",
+          "2026-08-01"
+        ]
+      ],
+      "engine": {
+        "actual": [
+          [
+            "2026-08-01",
+            "2026-08-01"
+          ]
+        ],
+        "pass": true
+      },
+      "baseline": {
+        "actual": [
+          [
+            "2026-08-01",
+            "2026-08-01"
+          ]
+        ],
+        "pass": true
+      },
+      "category": "shared semantics"
+    },
+    {
+      "id": "C10",
+      "family": "CGL",
+      "expected": [
+        "unmet",
+        "met",
+        "gained"
+      ],
+      "engine": {
+        "actual": [
+          "unmet",
+          "met",
+          "gained"
+        ],
+        "pass": true
+      },
+      "baseline": {
+        "actual": [
+          "unmet",
+          "met",
+          "gained"
+        ],
+        "pass": true
+      },
+      "category": "shared semantics"
+    },
+    {
+      "id": "C11",
+      "family": "CGL",
+      "expected": [
+        "unmet",
+        "unmet",
+        "unchanged"
+      ],
+      "engine": {
+        "actual": [
+          "unmet",
+          "unmet",
+          "unchanged"
+        ],
+        "pass": true
+      },
+      "baseline": {
+        "actual": [
+          "unmet",
+          "unmet",
+          "unchanged"
+        ],
+        "pass": true
+      },
+      "category": "shared semantics"
+    },
+    {
+      "id": "C12",
+      "family": "CGL",
+      "expected": [
+        "unmet",
+        "met",
+        "gained"
+      ],
+      "engine": {
+        "actual": [
+          "unmet",
+          "met",
+          "gained"
+        ],
+        "pass": true
+      },
+      "baseline": {
+        "actual": [
+          "unmet",
+          "met",
+          "gained"
+        ],
+        "pass": true
+      },
+      "category": "shared semantics"
+    },
+    {
+      "id": "C13",
+      "family": "CGL",
+      "expected": [
+        "unmet",
+        "met",
+        "gained"
+      ],
+      "engine": {
+        "actual": [
+          "unmet",
+          "met",
+          "gained"
+        ],
+        "pass": true
+      },
+      "baseline": {
+        "actual": [
+          "unmet",
+          "met",
+          "gained"
+        ],
+        "pass": true
+      },
+      "category": "shared semantics"
+    },
+    {
+      "id": "C14",
+      "family": "CGL",
+      "expected": [
+        "unmet",
+        "unmet",
+        "unchanged"
+      ],
+      "engine": {
+        "actual": [
+          "unmet",
+          "unmet",
+          "unchanged"
+        ],
+        "pass": true
+      },
+      "baseline": {
+        "actual": [
+          "unmet",
+          "unmet",
+          "unchanged"
+        ],
+        "pass": true
+      },
+      "category": "shared semantics"
+    },
+    {
+      "id": "C15",
+      "family": "CGL",
+      "expected": [
+        "met",
+        "met",
+        "unchanged"
+      ],
+      "engine": {
+        "actual": [
+          "met",
+          "met",
+          "unchanged"
+        ],
+        "pass": true
+      },
+      "baseline": {
+        "actual": [
+          "met",
+          "met",
+          "unchanged"
+        ],
+        "pass": true
+      },
+      "category": "shared semantics"
+    },
+    {
+      "id": "C16",
+      "family": "CGL",
+      "expected": [
+        "unknown",
+        "unknown",
+        "unresolved"
+      ],
+      "engine": {
+        "actual": [
+          "unknown",
+          "unknown",
+          "unresolved"
+        ],
+        "pass": true
+      },
+      "baseline": {
+        "actual": [
+          "unknown",
+          "unknown",
+          "unresolved"
+        ],
+        "pass": true
+      },
+      "category": "shared semantics"
+    },
+    {
+      "id": "C17",
+      "family": "CGL",
+      "expected": [
+        "unmet",
+        "met",
+        "gained"
+      ],
+      "engine": {
+        "actual": [
+          "unmet",
+          "met",
+          "gained"
+        ],
+        "pass": true
+      },
+      "baseline": {
+        "actual": [
+          "unmet",
+          "met",
+          "gained"
+        ],
+        "pass": true
+      },
+      "category": "shared semantics"
+    },
+    {
+      "id": "C18",
+      "family": "CGL",
+      "expected": [
+        "unmet",
+        "unmet",
+        "unchanged"
+      ],
+      "engine": {
+        "actual": [
+          "unmet",
+          "unmet",
+          "unchanged"
+        ],
+        "pass": true
+      },
+      "baseline": {
+        "actual": [
+          "unmet",
+          "unmet",
+          "unchanged"
+        ],
+        "pass": true
+      },
+      "category": "shared semantics"
+    },
+    {
+      "id": "C19",
+      "family": "CGL",
+      "expected": [
+        "met",
+        "unmet",
+        "lost"
+      ],
+      "engine": {
+        "actual": [
+          "met",
+          "unmet",
+          "lost"
+        ],
+        "pass": true
+      },
+      "baseline": {
+        "actual": [
+          "met",
+          "unmet",
+          "lost"
+        ],
+        "pass": true
+      },
+      "category": "shared semantics"
+    },
+    {
+      "id": "C20",
+      "family": "CGL",
+      "expected": [
+        "unmet",
+        "met",
+        "gained"
+      ],
+      "engine": {
+        "actual": [
+          "unmet",
+          "met",
+          "gained"
+        ],
+        "pass": true
+      },
+      "baseline": {
+        "actual": [
+          "unmet",
+          "met",
+          "gained"
+        ],
+        "pass": true
+      },
+      "category": "shared semantics"
+    },
+    {
+      "id": "C21",
+      "family": "CGL",
+      "expected": [
+        "unmet",
+        "met",
+        "gained"
+      ],
+      "engine": {
+        "actual": [
+          "unmet",
+          "met",
+          "gained"
+        ],
+        "pass": true
+      },
+      "baseline": {
+        "actual": [
+          "unmet",
+          "unmet",
+          "unchanged"
+        ],
+        "pass": false
+      },
+      "category": "dependency recalculation"
+    },
+    {
+      "id": "C22",
+      "family": "CGL",
+      "expected": [
+        "unmet",
+        "met",
+        "gained"
+      ],
+      "engine": {
+        "actual": [
+          "unmet",
+          "met",
+          "gained"
+        ],
+        "pass": true
+      },
+      "baseline": {
+        "actual": [
+          "unmet",
+          "unmet",
+          "unchanged"
+        ],
+        "pass": false
+      },
+      "category": "dependency recalculation"
+    },
+    {
+      "id": "C23",
+      "family": "CGL",
+      "expected": [
+        "met",
+        "unknown",
+        "unresolved"
+      ],
+      "engine": {
+        "actual": [
+          "met",
+          "unknown",
+          "unresolved"
+        ],
+        "pass": true
+      },
+      "baseline": {
+        "actual": [
+          "met",
+          "met",
+          "unchanged"
+        ],
+        "pass": false
+      },
+      "category": "dependency recalculation"
+    },
+    {
+      "id": "C24",
+      "family": "CGL",
+      "expected": [
+        "unknown",
+        "unknown",
+        "unresolved"
+      ],
+      "engine": {
+        "actual": [
+          "unknown",
+          "unknown",
+          "unresolved"
+        ],
+        "pass": true
+      },
+      "baseline": {
+        "actual": [
+          "unknown",
+          "unknown",
+          "unresolved"
+        ],
+        "pass": true
+      },
+      "category": "shared semantics"
+    },
+    {
+      "id": "C25",
+      "family": "CGL",
+      "expected": [
+        "unmet",
+        "unmet",
+        "unchanged"
+      ],
+      "engine": {
+        "actual": [
+          "unmet",
+          "unmet",
+          "unchanged"
+        ],
+        "pass": true
+      },
+      "baseline": {
+        "actual": [
+          "unmet",
+          "unmet",
+          "unchanged"
+        ],
+        "pass": true
+      },
+      "category": "shared semantics"
+    },
+    {
+      "id": "C26",
+      "family": "CGL",
+      "expected": [
+        "met",
+        "met",
+        "unchanged"
+      ],
+      "engine": {
+        "actual": [
+          "met",
+          "met",
+          "unchanged"
+        ],
+        "pass": true
+      },
+      "baseline": {
+        "actual": [
+          "met",
+          "met",
+          "unchanged"
+        ],
+        "pass": true
+      },
+      "category": "shared semantics"
+    },
+    {
+      "id": "C27",
+      "family": "CGL",
+      "expected": [
+        "unknown",
+        "unknown",
+        "unresolved"
+      ],
+      "engine": {
+        "actual": [
+          "unknown",
+          "unknown",
+          "unresolved"
+        ],
+        "pass": true
+      },
+      "baseline": {
+        "actual": [
+          "unknown",
+          "unknown",
+          "unresolved"
+        ],
+        "pass": true
+      },
+      "category": "shared semantics"
+    },
+    {
+      "id": "S01",
+      "family": "Selection Post",
+      "expected": [
+        [
+          [],
+          [
+            "HH"
+          ]
+        ],
+        [
+          [],
+          [
+            "HH"
+          ]
+        ],
+        [
+          [],
+          [
+            "HH"
+          ]
+        ],
+        [
+          [],
+          [
+            "HH"
+          ]
+        ]
+      ],
+      "engine": {
+        "actual": [
+          [
+            [],
+            [
+              "HH"
+            ]
+          ],
+          [
+            [],
+            [
+              "HH"
+            ]
+          ],
+          [
+            [],
+            [
+              "HH"
+            ]
+          ],
+          [
+            [],
+            [
+              "HH"
+            ]
+          ]
+        ],
+        "pass": true
+      },
+      "baseline": {
+        "actual": [
+          [
+            [],
+            [
+              "HH"
+            ]
+          ],
+          [
+            [],
+            [
+              "HH"
+            ]
+          ],
+          [
+            [],
+            [
+              "HH"
+            ]
+          ],
+          [
+            [],
+            [
+              "HH"
+            ]
+          ]
+        ],
+        "pass": true
+      },
+      "category": "shared semantics"
+    },
+    {
+      "id": "S02",
+      "family": "Selection Post",
+      "expected": [
+        [
+          [],
+          [
+            "D",
+            "HH"
+          ]
+        ],
+        [
+          [],
+          [
+            "D",
+            "HH"
+          ]
+        ],
+        [
+          [],
+          [
+            "D",
+            "HH"
+          ]
+        ],
+        [
+          [],
+          [
+            "D",
+            "HH"
+          ]
+        ],
+        [
+          [],
+          [
+            "D",
+            "HH"
+          ]
+        ],
+        [
+          [],
+          [
+            "D",
+            "HH"
+          ]
+        ]
+      ],
+      "engine": {
+        "actual": [
+          [
+            [],
+            [
+              "D",
+              "HH"
+            ]
+          ],
+          [
+            [],
+            [
+              "D",
+              "HH"
+            ]
+          ],
+          [
+            [],
+            [
+              "D",
+              "HH"
+            ]
+          ],
+          [
+            [],
+            [
+              "D",
+              "HH"
+            ]
+          ],
+          [
+            [],
+            [
+              "D",
+              "HH"
+            ]
+          ],
+          [
+            [],
+            [
+              "D",
+              "HH"
+            ]
+          ]
+        ],
+        "pass": true
+      },
+      "baseline": {
+        "actual": [
+          [
+            [],
+            [
+              "D",
+              "HH"
+            ]
+          ],
+          [
+            [],
+            [
+              "D",
+              "HH"
+            ]
+          ],
+          [
+            [],
+            [
+              "D",
+              "HH"
+            ]
+          ],
+          [
+            [],
+            [
+              "D",
+              "HH"
+            ]
+          ],
+          [
+            [],
+            [
+              "D",
+              "HH"
+            ]
+          ],
+          [
+            [],
+            [
+              "D",
+              "HH"
+            ]
+          ]
+        ],
+        "pass": true
+      },
+      "category": "shared semantics"
+    },
+    {
+      "id": "S03",
+      "family": "Selection Post",
+      "expected": [
+        [
+          [
+            "AAV",
+            "BA",
+            "CP",
+            "Dw",
+            "LC",
+            "OL"
+          ],
+          [
+            "AAV",
+            "BL",
+            "CP",
+            "Dw",
+            "LC",
+            "OL"
+          ]
+        ]
+      ],
+      "engine": {
+        "actual": [
+          [
+            [
+              "AAV",
+              "BA",
+              "CP",
+              "Dw",
+              "LC",
+              "OL"
+            ],
+            [
+              "AAV",
+              "BL",
+              "CP",
+              "Dw",
+              "LC",
+              "OL"
+            ]
+          ]
+        ],
+        "pass": true
+      },
+      "baseline": {
+        "actual": [
+          [
+            [
+              "AAV",
+              "BA",
+              "CP",
+              "Dw",
+              "LC",
+              "OL"
+            ],
+            [
+              "AAV",
+              "BL",
+              "CP",
+              "Dw",
+              "LC",
+              "OL"
+            ]
+          ]
+        ],
+        "pass": true
+      },
+      "category": "shared semantics"
+    },
+    {
+      "id": "S04",
+      "family": "Selection Post",
+      "expected": [
+        [
+          [],
+          [
+            "D",
+            "HH"
+          ]
+        ]
+      ],
+      "engine": {
+        "actual": [
+          [
+            [],
+            [
+              "D",
+              "HH"
+            ]
+          ]
+        ],
+        "pass": true
+      },
+      "baseline": {
+        "actual": [
+          [
+            [],
+            [
+              "D",
+              "HH"
+            ]
+          ]
+        ],
+        "pass": true
+      },
+      "category": "shared semantics"
+    },
+    {
+      "id": "S05",
+      "family": "Selection Post",
+      "expected": [
+        [
+          [],
+          [
+            "AAV",
+            "Dw",
+            "LC",
+            "OL"
+          ]
+        ]
+      ],
+      "engine": {
+        "actual": [
+          [
+            [],
+            [
+              "AAV",
+              "Dw",
+              "LC",
+              "OL"
+            ]
+          ]
+        ],
+        "pass": true
+      },
+      "baseline": {
+        "actual": [
+          [
+            [],
+            [
+              "AAV",
+              "Dw",
+              "LC",
+              "OL"
+            ]
+          ]
+        ],
+        "pass": true
+      },
+      "category": "shared semantics"
+    },
+    {
+      "id": "S06",
+      "family": "Selection Post",
+      "expected": [
+        [
+          [],
+          [
+            "D",
+            "HH"
+          ]
+        ]
+      ],
+      "engine": {
+        "actual": [
+          [
+            [],
+            [
+              "D",
+              "HH"
+            ]
+          ]
+        ],
+        "pass": true
+      },
+      "baseline": {
+        "actual": [
+          [
+            [],
+            [
+              "D",
+              "HH"
+            ]
+          ]
+        ],
+        "pass": true
+      },
+      "category": "shared semantics"
+    },
+    {
+      "id": "S07",
+      "family": "Selection Post",
+      "expected": [
+        [
+          [],
+          [
+            "ASD-M",
+            "MD",
+            "MI",
+            "SLD"
+          ]
+        ]
+      ],
+      "engine": {
+        "actual": [
+          [
+            [],
+            [
+              "ASD-M",
+              "MD",
+              "MI",
+              "SLD"
+            ]
+          ]
+        ],
+        "pass": true
+      },
+      "baseline": {
+        "actual": [
+          [
+            [],
+            [
+              "ASD-M",
+              "MD",
+              "MI",
+              "SLD"
+            ]
+          ]
+        ],
+        "pass": true
+      },
+      "category": "shared semantics"
+    },
+    {
+      "id": "S08",
+      "family": "Selection Post",
+      "expected": [
+        "unmet",
+        "met",
+        "gained"
+      ],
+      "engine": {
+        "actual": [
+          "unmet",
+          "met",
+          "gained"
+        ],
+        "pass": true
+      },
+      "baseline": {
+        "actual": [
+          "unmet",
+          "met",
+          "gained"
+        ],
+        "pass": true
+      },
+      "category": "shared semantics"
+    },
+    {
+      "id": "S09",
+      "family": "Selection Post",
+      "expected": [
+        "met",
+        "unmet",
+        "lost"
+      ],
+      "engine": {
+        "actual": [
+          "met",
+          "unmet",
+          "lost"
+        ],
+        "pass": true
+      },
+      "baseline": {
+        "actual": [
+          "met",
+          "unmet",
+          "lost"
+        ],
+        "pass": true
+      },
+      "category": "shared semantics"
+    },
+    {
+      "id": "S10",
+      "family": "Selection Post",
+      "expected": [
+        "met",
+        "met",
+        "unchanged"
+      ],
+      "engine": {
+        "actual": [
+          "met",
+          "met",
+          "unchanged"
+        ],
+        "pass": true
+      },
+      "baseline": {
+        "actual": [
+          "met",
+          "met",
+          "unchanged"
+        ],
+        "pass": true
+      },
+      "category": "shared semantics"
+    },
+    {
+      "id": "S11",
+      "family": "Selection Post",
+      "expected": [
+        "unmet",
+        "met",
+        "gained"
+      ],
+      "engine": {
+        "actual": [
+          "unmet",
+          "met",
+          "gained"
+        ],
+        "pass": true
+      },
+      "baseline": {
+        "actual": [
+          "unmet",
+          "met",
+          "gained"
+        ],
+        "pass": true
+      },
+      "category": "shared semantics"
+    },
+    {
+      "id": "S12",
+      "family": "Selection Post",
+      "expected": [
+        "unmet",
+        "met",
+        "gained"
+      ],
+      "engine": {
+        "actual": [
+          "unmet",
+          "met",
+          "gained"
+        ],
+        "pass": true
+      },
+      "baseline": {
+        "actual": [
+          "unmet",
+          "met",
+          "gained"
+        ],
+        "pass": true
+      },
+      "category": "shared semantics"
+    },
+    {
+      "id": "S13",
+      "family": "Selection Post",
+      "expected": [
+        "unmet",
+        "unmet",
+        "unchanged"
+      ],
+      "engine": {
+        "actual": [
+          "unmet",
+          "unmet",
+          "unchanged"
+        ],
+        "pass": true
+      },
+      "baseline": {
+        "actual": [
+          "unmet",
+          "unmet",
+          "unchanged"
+        ],
+        "pass": true
+      },
+      "category": "shared semantics"
+    },
+    {
+      "id": "S14",
+      "family": "Selection Post",
+      "expected": [
+        "unmet",
+        "met",
+        "gained"
+      ],
+      "engine": {
+        "actual": [
+          "unmet",
+          "met",
+          "gained"
+        ],
+        "pass": true
+      },
+      "baseline": {
+        "actual": [
+          "unmet",
+          "met",
+          "gained"
+        ],
+        "pass": true
+      },
+      "category": "shared semantics"
+    },
+    {
+      "id": "S15",
+      "family": "Selection Post",
+      "expected": [
+        "unmet",
+        "met",
+        "gained"
+      ],
+      "engine": {
+        "actual": [
+          "unmet",
+          "met",
+          "gained"
+        ],
+        "pass": true
+      },
+      "baseline": {
+        "actual": [
+          "unmet",
+          "met",
+          "gained"
+        ],
+        "pass": true
+      },
+      "category": "shared semantics"
+    },
+    {
+      "id": "S16",
+      "family": "Selection Post",
+      "expected": [
+        "unknown",
+        "unknown",
+        "unresolved"
+      ],
+      "engine": {
+        "actual": [
+          "unknown",
+          "unknown",
+          "unresolved"
+        ],
+        "pass": true
+      },
+      "baseline": {
+        "actual": [
+          "unknown",
+          "unknown",
+          "unresolved"
+        ],
+        "pass": true
+      },
+      "category": "shared semantics"
+    },
+    {
+      "id": "S17",
+      "family": "Selection Post",
+      "expected": [
+        "unknown",
+        "unknown",
+        "unresolved"
+      ],
+      "engine": {
+        "actual": [
+          "unknown",
+          "unknown",
+          "unresolved"
+        ],
+        "pass": true
+      },
+      "baseline": {
+        "actual": [
+          "unknown",
+          "unknown",
+          "unresolved"
+        ],
+        "pass": true
+      },
+      "category": "shared semantics"
+    },
+    {
+      "id": "S18",
+      "family": "Selection Post",
+      "expected": [
+        "notApplicable",
+        "notApplicable",
+        "notApplicable"
+      ],
+      "engine": {
+        "actual": [
+          "notApplicable",
+          "notApplicable",
+          "notApplicable"
+        ],
+        "pass": true
+      },
+      "baseline": {
+        "actual": [
+          "notApplicable",
+          "notApplicable",
+          "notApplicable"
+        ],
+        "pass": true
+      },
+      "category": "shared semantics"
+    },
+    {
+      "id": "X01",
+      "family": "Synthetic replay",
+      "expected": {
+        "deadline": [
+          "resolved",
+          "2026-06-20"
+        ],
+        "dependent": [
+          "resolved",
+          "2026-06-20"
+        ],
+        "outcome": [
+          "unmet",
+          "met",
+          "gained"
+        ]
+      },
+      "engine": {
+        "actual": {
+          "deadline": [
+            "resolved",
+            "2026-06-20"
+          ],
+          "dependent": [
+            "resolved",
+            "2026-06-20"
+          ],
+          "outcome": [
+            "unmet",
+            "met",
+            "gained"
+          ]
+        },
+        "pass": true
+      },
+      "baseline": {
+        "actual": {
+          "deadline": [
+            "resolved",
+            "2026-06-20"
+          ],
+          "dependent": [
+            "resolved",
+            "2026-06-10"
+          ],
+          "outcome": [
+            "unmet",
+            "met",
+            "gained"
+          ]
+        },
+        "pass": false
+      },
+      "category": "dependency recalculation"
+    },
+    {
+      "id": "X02",
+      "family": "Synthetic replay",
+      "expected": {
+        "deadline": [
+          "conflict",
+          null
+        ],
+        "dependent": [
+          "conflict",
+          null
+        ],
+        "fixed": "2026-08-01",
+        "outcome": [
+          "unmet",
+          "conflict",
+          "unresolved"
+        ]
+      },
+      "engine": {
+        "actual": {
+          "deadline": [
+            "conflict",
+            null
+          ],
+          "dependent": [
+            "conflict",
+            null
+          ],
+          "outcome": [
+            "unmet",
+            "conflict",
+            "unresolved"
+          ],
+          "fixed": "2026-08-01"
+        },
+        "pass": true
+      },
+      "baseline": {
+        "actual": {
+          "deadline": [
+            "resolved",
+            "2026-06-20"
+          ],
+          "dependent": [
+            "resolved",
+            "2026-06-10"
+          ],
+          "outcome": [
+            "unmet",
+            "met",
+            "gained"
+          ],
+          "fixed": "2026-08-01"
+        },
+        "pass": false
+      },
+      "category": "conflict detection"
+    },
+    {
+      "id": "X03",
+      "family": "Synthetic replay",
+      "expected": {
+        "deadline": [
+          "conflict",
+          null
+        ],
+        "dependent": [
+          "conflict",
+          null
+        ],
+        "fixed": "2026-08-01",
+        "outcome": [
+          "unmet",
+          "conflict",
+          "unresolved"
+        ]
+      },
+      "engine": {
+        "actual": {
+          "deadline": [
+            "conflict",
+            null
+          ],
+          "dependent": [
+            "conflict",
+            null
+          ],
+          "outcome": [
+            "unmet",
+            "conflict",
+            "unresolved"
+          ],
+          "fixed": "2026-08-01"
+        },
+        "pass": true
+      },
+      "baseline": {
+        "actual": {
+          "deadline": [
+            "resolved",
+            "2026-06-20"
+          ],
+          "dependent": [
+            "resolved",
+            "2026-06-10"
+          ],
+          "outcome": [
+            "unmet",
+            "met",
+            "gained"
+          ],
+          "fixed": "2026-08-01"
+        },
+        "pass": false
+      },
+      "category": "stale version detection"
+    },
+    {
+      "id": "X04",
+      "family": "Synthetic replay",
+      "expected": {
+        "deadline": [
+          "conflict",
+          null
+        ],
+        "dependent": [
+          "conflict",
+          null
+        ],
+        "fixed": "2026-08-01",
+        "outcome": [
+          "unmet",
+          "conflict",
+          "unresolved"
+        ]
+      },
+      "engine": {
+        "actual": {
+          "deadline": [
+            "conflict",
+            null
+          ],
+          "dependent": [
+            "conflict",
+            null
+          ],
+          "outcome": [
+            "unmet",
+            "conflict",
+            "unresolved"
+          ],
+          "fixed": "2026-08-01"
+        },
+        "pass": true
+      },
+      "baseline": {
+        "actual": {
+          "deadline": [
+            "resolved",
+            "2026-06-20"
+          ],
+          "dependent": [
+            "resolved",
+            "2026-06-10"
+          ],
+          "outcome": [
+            "unmet",
+            "met",
+            "gained"
+          ],
+          "fixed": "2026-08-01"
+        },
+        "pass": false
+      },
+      "category": "old-value precondition detection"
+    },
+    {
+      "id": "X05",
+      "family": "Synthetic replay",
+      "expected": {
+        "deadline": [
+          "resolved",
+          "2026-06-15"
+        ],
+        "dependent": [
+          "resolved",
+          "2026-06-15"
+        ],
+        "fixed": "2026-08-02",
+        "outcome": [
+          "unmet",
+          "unmet",
+          "unchanged"
+        ]
+      },
+      "engine": {
+        "actual": {
+          "deadline": [
+            "resolved",
+            "2026-06-15"
+          ],
+          "dependent": [
+            "resolved",
+            "2026-06-15"
+          ],
+          "outcome": [
+            "unmet",
+            "unmet",
+            "unchanged"
+          ],
+          "fixed": "2026-08-02"
+        },
+        "pass": true
+      },
+      "baseline": {
+        "actual": {
+          "deadline": [
+            "resolved",
+            "2026-06-15"
+          ],
+          "dependent": [
+            "resolved",
+            "2026-06-10"
+          ],
+          "outcome": [
+            "unmet",
+            "unmet",
+            "unchanged"
+          ],
+          "fixed": "2026-08-02"
+        },
+        "pass": false
+      },
+      "category": "dependency recalculation"
+    },
+    {
+      "id": "X06",
+      "family": "Synthetic replay",
+      "expected": {
+        "deadline": [
+          "conflict",
+          null
+        ],
+        "dependent": [
+          "conflict",
+          null
+        ],
+        "fixed": "2026-08-01",
+        "outcome": [
+          "unmet",
+          "conflict",
+          "unresolved"
+        ]
+      },
+      "engine": {
+        "actual": {
+          "deadline": [
+            "conflict",
+            null
+          ],
+          "dependent": [
+            "conflict",
+            null
+          ],
+          "outcome": [
+            "unmet",
+            "conflict",
+            "unresolved"
+          ],
+          "fixed": "2026-08-01"
+        },
+        "pass": true
+      },
+      "baseline": {
+        "actual": {
+          "deadline": [
+            "resolved",
+            "2026-06-15"
+          ],
+          "dependent": [
+            "resolved",
+            "2026-06-10"
+          ],
+          "outcome": [
+            "unmet",
+            "unmet",
+            "unchanged"
+          ],
+          "fixed": "2026-08-01"
+        },
+        "pass": false
+      },
+      "category": "conflict detection"
+    },
+    {
+      "id": "X07",
+      "family": "Synthetic replay",
+      "expected": {
+        "deadline": [
+          "unknown",
+          null
+        ],
+        "dependent": [
+          "unknown",
+          null
+        ],
+        "fixed": "2026-08-01",
+        "outcome": [
+          "unmet",
+          "unknown",
+          "unresolved"
+        ],
+        "cycle": [
+          true,
+          true
+        ]
+      },
+      "engine": {
+        "actual": {
+          "deadline": [
+            "unknown",
+            null
+          ],
+          "dependent": [
+            "unknown",
+            null
+          ],
+          "outcome": [
+            "unmet",
+            "unknown",
+            "unresolved"
+          ],
+          "fixed": "2026-08-01",
+          "cycle": [
+            true,
+            true
+          ]
+        },
+        "pass": true
+      },
+      "baseline": {
+        "actual": {
+          "deadline": [
+            "resolved",
+            "2026-06-10"
+          ],
+          "dependent": [
+            "resolved",
+            "2026-06-10"
+          ],
+          "outcome": [
+            "unmet",
+            "unmet",
+            "unchanged"
+          ],
+          "fixed": "2026-08-01",
+          "cycle": [
+            false,
+            false
+          ]
+        },
+        "pass": false
+      },
+      "category": "dependency cycle detection"
+    },
+    {
+      "id": "X08",
+      "family": "Synthetic replay",
+      "expected": {
+        "deadline": [
+          "unknown",
+          null
+        ],
+        "dependent": [
+          "unknown",
+          null
+        ],
+        "fixed": "2026-08-01",
+        "outcome": [
+          "unmet",
+          "unknown",
+          "unresolved"
+        ]
+      },
+      "engine": {
+        "actual": {
+          "deadline": [
+            "unknown",
+            null
+          ],
+          "dependent": [
+            "unknown",
+            null
+          ],
+          "outcome": [
+            "unmet",
+            "unknown",
+            "unresolved"
+          ],
+          "fixed": "2026-08-01"
+        },
+        "pass": true
+      },
+      "baseline": {
+        "actual": {
+          "deadline": [
+            "unknown",
+            null
+          ],
+          "dependent": [
+            "resolved",
+            "2026-06-10"
+          ],
+          "outcome": [
+            "unmet",
+            "unknown",
+            "unresolved"
+          ],
+          "fixed": "2026-08-01"
+        },
+        "pass": false
+      },
+      "category": "dependency recalculation"
+    }
+  ]
+}
