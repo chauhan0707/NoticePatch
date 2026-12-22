@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "ssc-driver-2025-holdout",
-  "title": "SSC Constable (Driver)-Male 2025 correction timing",
-  "scope": "Historical official notice and 22 October amendment. Timing only; excludes successful submission, fees applicable and other qualifications.",
+  "title": "SSC Constable Driver 2025 correction",
+  "scope": "Historical 24 September notice and 22 October amendment. Timing only; correction opening hour unspecified. Application completion, fee applicability, correction charges and other qualifications are outside coverage.",
   "asOf": "2025-10-22",
   "timeZone": "Asia/Kolkata",
   "documents": [
@@ -34,6 +34,13 @@
       "documentId": "revised",
       "locator": "Page 1, section 2, row 1",
       "statement": "Correction rescheduled to 31 October–2 November, ending at 23:00.",
+      "representation": "manual-normalization"
+    },
+    {
+      "id": "retained-terms",
+      "documentId": "revised",
+      "locator": "Page 2, section 3",
+      "statement": "The remaining terms of the examination notices continue to apply, including the original application fee schedule.",
       "representation": "manual-normalization"
     },
     {
@@ -152,7 +159,8 @@
       "factId": "fee-at",
       "operator": "instantOnOrBefore",
       "evidenceIds": [
-        "fee"
+        "fee",
+        "retained-terms"
       ]
     }
   ]

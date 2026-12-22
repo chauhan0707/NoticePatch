@@ -10,6 +10,11 @@
     "origin": "reviewed-manual"
   },
   {
+    "id": "ssc-driver-2025-holdout",
+    "file": "ssc-driver-2025.json",
+    "origin": "reviewed-manual"
+  },
+  {
     "id": "synthetic-conflict",
     "file": "synthetic-conflict.json",
     "origin": "synthetic"

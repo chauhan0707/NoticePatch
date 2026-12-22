@@ -17,23 +17,35 @@
     <div class="top-actions"><span class="private"><span aria-hidden="true">●</span> Local analysis</span><button id="import-open" class="button secondary">Import JSON <span aria-hidden="true">↑</span></button></div>
   </header>
   <main class="shell">
-    <div class="case-nav"><label for="case-picker">Explore a case</label><select id="case-picker" disabled><option>Loading cases…</option></select></div>
+    <section class="intro">
+      <div>
+        <h1>When recruitment rules change,<br class="desktop-break"> know what changes for you.</h1>
+        <p>Compare official recruitment amendments with the original rules. See which supported candidate criteria change.</p>
+      </div>
+      <div class="case-nav"><label for="case-picker">Explore a case</label><select id="case-picker" disabled><option>Loading cases…</option></select></div>
+    </section>
     <section id="case-heading" class="case-heading" aria-live="polite"><p>Loading the notice and amendment data…</p></section>
-    <details id="history-section" class="history-section" open><summary>Notice history</summary><section id="history" class="history" aria-label="Notice history"></section></details>
+    <section class="overview" aria-label="Amendment impact at a glance">
+      <div id="spotlight" class="spotlight"><p class="muted">Loading comparisons…</p></div>
+      <div class="overview-side">
+        <div id="rule-overview"></div>
+        <div id="candidate-overview" role="status"></div>
+      </div>
+    </section>
+    <details id="history-section" class="history-section"><summary>Inspect notice history and historical scope</summary><p id="case-scope" class="case-scope"></p><section id="history" class="history" aria-label="Notice history"></section></details>
     <div class="workspace">
       <aside class="panel candidate" aria-labelledby="candidate-title">
         <div class="panel-head"><h2 id="candidate-title">Candidate facts</h2><p>Try a fictional profile or edit the facts. Inputs stay in this browser session.</p></div>
         <div id="profile"></div>
         <form id="facts" novalidate></form>
         <div id="fact-errors" role="status"></div>
-        <div id="rule-overview"></div>
-      </aside>
+        </aside>
       <div class="results" id="results" tabindex="-1">
         <section class="panel impact" aria-labelledby="impact-title">
-          <div class="panel-head"><h2 id="impact-title">Criterion impact</h2><p>Same candidate facts, evaluated before and after the amendment.</p></div>
+          <div class="panel-head"><h2 id="impact-title">How the candidate is affected</h2><p>The original and amended rules use the same candidate facts.</p></div>
           <div id="impact-summary" aria-live="polite"></div>
           <div id="impact-list"></div>
-          <p class="coverage-note">Only modeled criteria are evaluated. Results do not establish overall eligibility.</p>
+          <p class="coverage-note">Historical examples evaluate supported criteria only. Overall employment eligibility requires a wider assessment.</p>
         </section>
         <section class="panel rules" id="rule-section" aria-labelledby="rules-title" tabindex="-1">
           <div class="panel-head"><h2 id="rules-title">What changed in the notice?</h2><p>Expand any rule to inspect its source, dependency and version history.</p></div>
@@ -42,7 +54,7 @@
         </section>
       </div>
     </div>
-    <footer>NoticePatch · Structured, source-linked historical analysis · All candidate inputs and imports are processed locally.</footer>
+    <footer>NoticePatch · Historical examples and manually prepared structured cases · Candidate inputs and imports are processed locally.</footer>
   </main>
   <dialog id="import-dialog" aria-labelledby="import-title">
     <div class="dialog-header"><div><h2 id="import-title">Import a structured case</h2><p>Review a JSON file before evaluating its rules.</p></div><button id="import-close" class="button secondary" aria-label="Close import">Close</button></div>

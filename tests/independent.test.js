@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {evaluateCase, parseCase, validateCase} from '../src/core/index.js';
 
 const load = path => JSON.parse(readFileSync(new URL(path,import.meta.url),'utf8'));
-const driver = load('./fixtures/ssc-driver-2025.json');
+const driver = load('../cases/ssc-driver-2025.json');
 const synthetic = () => load('../cases/synthetic-conflict.json');
 const library = () => load('../cases/import-example.json');
 const cgl = () => load('../cases/ssc-cgl-2026.json');

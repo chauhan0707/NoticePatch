@@ -37,11 +37,11 @@ const browser = spawn(browserPath,['--headless=new','--disable-gpu','--no-first-
 let ws;
 const sleep = ms => new Promise(resolve=>setTimeout(resolve,ms));
 const results = [], errors = [], requests = [];
-const summary = {browser:null,viewport:[1440,1000],mobileViewport:[390,844],walkthroughMs:null,results,errors,requests};
+const summary = {browser:null,viewport:[1366,768],mobileViewport:[390,844],walkthroughMs:null,results,errors,requests};
 const load = async name => JSON.parse(await readFile(path.join(repo,'cases',name+'.json'),'utf8'));
 const presets = await load('presets');
 const cgl = await load('ssc-cgl-2026'), selection = await load('ssc-selection-xiv'), synthetic = await load('synthetic-conflict');
-const template = await load('import-example');
+const template = await load('import-example'), driver = await load('ssc-driver-2025');
 const log = message => console.log(message);
 
 try {
@@ -111,7 +111,7 @@ try {
   }
   async function navigate(url) {
     await send('Page.navigate',{url});
-    await wait("document.readyState==='complete' && document.querySelector('h1')?.textContent.includes('CGL') && document.querySelector('#impact-list [data-row=application-timing]')");
+    await wait("document.readyState==='complete' && document.querySelector('.case-title')?.textContent.includes('CGL') && document.querySelector('#impact-list [data-row=application-timing]')");
   }
   const rowStatus = id => js('Array.from(document.querySelector(' + JSON.stringify('#impact-list [data-row="'+id+'"] summary') + ').querySelectorAll(".pill"),x=>x.classList[1])');
   async function compareAll(data,facts) {
@@ -144,12 +144,31 @@ try {
   }
   await send('Page.enable'); await send('Runtime.enable'); await send('Log.enable'); await send('Network.enable');
   summary.browser = await send('Browser.getVersion');
-  await send('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});
+  await send('Emulation.setDeviceMetricsOverride',{width:1366,height:768,deviceScaleFactor:1,mobile:false});
   await run('root default and complete displayed check statuses match engine',async()=>{
     await navigate(origin+'/');
     assert.deepEqual(await rowStatus('application-timing'),['unmet','met','gained']);
     assert.deepEqual(await rowStatus('obc-status'),['unknown','unknown','unresolved']);
     await compareAll(cgl,presets[cgl.id][0].facts);
+    const opening = await js("({title:document.querySelector('h1').innerText,spotlight:document.querySelector('#spotlight').innerText,counts:[...document.querySelectorAll('#rule-overview [data-count]')].map(x=>[x.classList[1],Number(x.dataset.count)]),candidate:document.querySelector('#candidate-overview').innerText,caseTitle:document.querySelector('.case-title').innerText,historyOpen:document.querySelector('#history-section').open,bottom:document.querySelector('#candidate-overview').getBoundingClientRect().bottom,view:innerHeight})");
+    const expected=evaluateCase(cgl,presets[cgl.id][0].facts);
+    assert.ok(opening.title.includes('know what changes for you'));
+    assert.match(opening.spotlight,/22 Jun 2026, 23:00 IST/);
+    assert.match(opening.spotlight,/25 Jun 2026, 23:00 IST/);
+    const counts=Object.fromEntries(opening.counts);
+    assert.equal(counts.direct,expected.rules.filter(r=>r.definitionChanged&&r.amended.status==='resolved').length);
+    assert.equal(counts.dependent,expected.rules.filter(r=>!r.definitionChanged&&r.valueChanged&&r.amended.status==='resolved').length);
+    assert.match(opening.candidate,/Newly satisfied: Application timing/);
+    assert.match(await js("document.querySelector('.dependent-example').innerText"),/22 Jun 2026.*25 Jun 2026/);
+    assert.match(opening.candidate,/No longer satisfied: Correction timing/);
+    assert.equal(opening.historyOpen,false);
+    assert.ok(opening.bottom<=opening.view,'Desktop overview must fit viewport');
+    assert.ok(!/[\u00c2\u00c3\u00e2]/.test(opening.spotlight+opening.candidate+opening.caseTitle),'Opening contains misdecoded characters');
+    summary.opening=opening;
+    await shot('desktop-opening');
+    await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+    await sleep(150); await shot('mobile-opening');
+    await send('Emulation.setDeviceMetricsOverride',{width:1366,height:768,deviceScaleFactor:1,mobile:false});
   });
   subpathOnly=true;
   await run('timed clean subpath walkthrough: personal impact, dependency, fixed date and source',async()=>{
@@ -161,6 +180,9 @@ try {
     await keyboardActivate('#impact-list [data-row=application-timing] summary');
     assert.equal(await js("document.querySelector('#impact-list [data-row=application-timing]').open"),true);
     assert.ok(await js("document.querySelector('#impact-list [data-row=application-timing]').innerText.includes('§3')"));
+    await click('#spotlight .text-action');
+    await wait("document.querySelector('#rule-list [data-row=application] .detail-body')");
+    assert.equal(await js("document.activeElement.parentElement.dataset.row"),'application');
     await click('.rule-jump');
     await keyboardActivate('#rule-list [data-row=category] summary');
     assert.ok(await js("document.querySelector('#rule-list [data-row=category]').innerText.includes('25 Jun 2026')"));
@@ -182,6 +204,7 @@ try {
       assert.deepEqual(await rowStatus('application-timing'),expected);
       facts.submission=date+(date.length===16?':00':'')+'+05:30';
       await compareAll(cgl,facts);
+      assert.match(await js("document.querySelector('#candidate-overview h3').innerText"),/Edited candidate facts/);
     }
   });
   await run('Selection suitability, missing scope and reset on case switch',async()=>{
@@ -227,10 +250,10 @@ try {
     hostile.original.rules[0].label='<script>window.injected=true</script>';
     hostile.evidence[0].statement='<a href=javascript:alert(1)>text</a>';
     await activateImport(hostile);
-    assert.equal(await js("document.querySelector('h1').textContent"),hostile.title);
+    assert.equal(await js("document.querySelector('.case-title').textContent"),hostile.title);
     await click('#rule-list [data-row=library-deadline] summary');
     await wait("document.querySelector('#rule-list [data-row=library-deadline] .detail-body')");
-    assert.equal(await js("Boolean(window.injected) || Boolean(document.querySelector('h1 img, #rule-list script'))"),false);
+    assert.equal(await js("Boolean(window.injected) || Boolean(document.querySelector('.case-title img, #rule-list script'))"),false);
     assert.deepEqual(await rowStatus('on-time'),['unknown','unknown','unresolved']);
     await set('#fact-filing-day','2026-09-18');
     assert.deepEqual(await rowStatus('on-time'),['unmet','met','gained']);
@@ -238,8 +261,24 @@ try {
     await choose(cgl.id); await choose('imported');
     assert.deepEqual(await rowStatus('on-time'),['unknown','unknown','unresolved']);
   });
-  await run('official holdout imports with source references and unknown opening',async()=>{
-    const driver=JSON.parse(await readFile(path.join(repo,'tests/fixtures/ssc-driver-2025.json'),'utf8'));
+  await run('third historical case uses fictional profiles and preserves holdout outcomes',async()=>{
+    const imported=driver.id;
+    await choose(imported);
+    await compareAll(driver,presets[imported][0].facts);
+    assert.match(await js("document.querySelector('#spotlight').innerText"),/2 Nov 2025, 23:00 IST/);
+    assert.deepEqual(await rowStatus('correction-timing'),['unmet','met','gained']);
+    assert.deepEqual(await rowStatus('fee-timing'),['met','met','unchanged']);
+    await set('#profile-picker','1');
+    assert.deepEqual(await rowStatus('correction-timing'),['met','unmet','lost']);
+    await compareAll(driver,presets[imported][1].facts);
+    await set('#profile-picker','2');
+    assert.deepEqual(await rowStatus('correction-timing'),['unmet','unknown','unresolved']);
+    await compareAll(driver,presets[imported][2].facts);
+    await set('#profile-picker','0');
+    await js("window.scrollTo({top:0,behavior:'instant'})");
+    await shot('desktop-driver');
+  });
+  await run('previous holdout also imports with source references and unknown opening',async()=>{
     await activateImport(driver);
     await set('#fact-correction-at','2025-10-31T12:00');
     assert.deepEqual(await rowStatus('correction-timing'),['unmet','unknown','unresolved']);
@@ -312,12 +351,22 @@ try {
     await key('Tab','Tab',9);
     const keyboard = await js("({tag:document.activeElement.tagName,visible:document.activeElement.getBoundingClientRect().width>0})");
     assert.ok(keyboard.visible && keyboard.tag!=='BODY');
+    await js("document.querySelector('#case-picker').focus()");
+    const focusStyle=await js("({style:getComputedStyle(document.activeElement).outlineStyle,width:getComputedStyle(document.activeElement).outlineWidth})");
+    assert.ok(focusStyle.style!=='none'&&Number.parseFloat(focusStyle.width)>0);
     await keyboardActivate('#impact-list [data-row=application-timing] summary');
     assert.equal(await js("document.querySelector('#impact-list [data-row=application-timing]').open"),true);
     const layout=await js("({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,body:document.body.scrollWidth,overflow:[...document.querySelectorAll('main input,main select,main button')].filter(e=>e.getBoundingClientRect().width>document.documentElement.clientWidth).length})");
     assert.ok(layout.scroll<=layout.width+1 && layout.body<=layout.width+1 && layout.overflow===0,JSON.stringify(layout));
+    const labels=await js("({missing:[...document.querySelectorAll('main select,main input,dialog input')].filter(e=>!e.labels?.length).map(e=>e.id),mismatched:[...document.querySelectorAll('label[for]')].filter(e=>!e.control||e.htmlFor!==e.control.id).map(e=>e.htmlFor)})");
+    assert.deepEqual(labels,{missing:[],mismatched:[]});
+    summary.focus=focusStyle;
+    summary.mobileLayout=layout;
     assert.deepEqual(await js("[localStorage.length,sessionStorage.length,document.cookie]"),[0,0,'']);
     await shot('mobile');
+    await navigate(origin+'/NoticePatch/');
+    await wait('scrollY===0');
+    await shot('mobile-top-final');
   });
   await run('no page errors, failed assets, or unexpected external requests',async()=>{
     await sleep(150);

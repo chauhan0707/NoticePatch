@@ -10,6 +10,11 @@
     {"label":"ER11526 · OL (unchanged)","facts":{"post":"ER11526","group":"OH","code":"OL"}},
     {"label":"ER12726 · SLD","facts":{"post":"ER12726","group":"Others","code":"SLD"}}
   ],
+  "ssc-driver-2025-holdout": [
+    {"label":"Revised correction · 1 November noon","facts":{"correction-at":"2025-11-01T12:00:00+05:30","fee-at":"2025-10-16T23:00:00+05:30"}},
+    {"label":"Original correction · 24 October noon","facts":{"correction-at":"2025-10-24T12:00:00+05:30"}},
+    {"label":"Unspecified opening · 31 October noon","facts":{"correction-at":"2025-10-31T12:00:00+05:30"}}
+  ],
   "synthetic-conflict": [
     {"label":"Fictional attempt · 16 June","facts":{"attempt":"2026-06-16"}}
   ]
