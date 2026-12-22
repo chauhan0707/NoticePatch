@@ -1,0 +1,159 @@
+{
+  "schemaVersion": 1,
+  "id": "ssc-driver-2025-holdout",
+  "title": "SSC Constable (Driver)-Male 2025 correction timing",
+  "scope": "Historical official notice and 22 October amendment. Timing only; excludes successful submission, fees applicable and other qualifications.",
+  "asOf": "2025-10-22",
+  "timeZone": "Asia/Kolkata",
+  "documents": [
+    {
+      "id": "initial",
+      "title": "SSC Constable (Driver)-Male in Delhi Police Examination 2025",
+      "publishedOn": "2025-09-24",
+      "origin": "official",
+      "url": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_DPCD_2025.pdf#page=1"
+    },
+    {
+      "id": "revised",
+      "title": "SSC revised correction periods",
+      "publishedOn": "2025-10-22",
+      "origin": "official",
+      "url": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/important_notice_22102025.pdf#page=1"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "old-window",
+      "documentId": "initial",
+      "locator": "Page 1, correction schedule",
+      "statement": "Correction was scheduled for 23–25 October, ending at 23:00.",
+      "representation": "manual-normalization"
+    },
+    {
+      "id": "new-window",
+      "documentId": "revised",
+      "locator": "Page 1, section 2, row 1",
+      "statement": "Correction rescheduled to 31 October–2 November, ending at 23:00.",
+      "representation": "manual-normalization"
+    },
+    {
+      "id": "fee",
+      "documentId": "initial",
+      "locator": "Page 1, online application fee schedule",
+      "statement": "Application fee cutoff 16 October at 23:00.",
+      "representation": "manual-normalization"
+    }
+  ],
+  "original": {
+    "documentId": "initial",
+    "rules": [
+      {
+        "id": "correction",
+        "label": "Correction window",
+        "kind": "windows",
+        "value": {
+          "type": "windows",
+          "intervals": [
+            {
+              "start": {
+                "precision": "date",
+                "value": "2025-10-23"
+              },
+              "end": "2025-10-25T23:00:00+05:30"
+            }
+          ]
+        },
+        "evidenceIds": [
+          "old-window"
+        ]
+      },
+      {
+        "id": "fee",
+        "label": "Original application fee cutoff",
+        "kind": "instant",
+        "value": {
+          "type": "literal",
+          "value": "2025-10-16T23:00:00+05:30"
+        },
+        "evidenceIds": [
+          "fee"
+        ]
+      }
+    ]
+  },
+  "amendments": [
+    {
+      "id": "correction-revised",
+      "documentId": "revised",
+      "after": [],
+      "summary": "Replacement correction period, other notice terms retained.",
+      "changes": [
+        {
+          "ruleId": "correction",
+          "expectedVersion": "original:correction",
+          "before": {
+            "type": "windows",
+            "intervals": [
+              {
+                "start": {
+                  "precision": "date",
+                  "value": "2025-10-23"
+                },
+                "end": "2025-10-25T23:00:00+05:30"
+              }
+            ]
+          },
+          "after": {
+            "type": "windows",
+            "intervals": [
+              {
+                "start": {
+                  "precision": "date",
+                  "value": "2025-10-31"
+                },
+                "end": "2025-11-02T23:00:00+05:30"
+              }
+            ]
+          },
+          "evidenceIds": [
+            "new-window"
+          ]
+        }
+      ]
+    }
+  ],
+  "factDefinitions": [
+    {
+      "id": "correction-at",
+      "label": "Hypothetical correction attempt",
+      "kind": "instant"
+    },
+    {
+      "id": "fee-at",
+      "label": "Hypothetical application fee payment",
+      "kind": "instant"
+    }
+  ],
+  "checks": [
+    {
+      "id": "correction-timing",
+      "label": "Correction timing",
+      "ruleId": "correction",
+      "factId": "correction-at",
+      "operator": "instantInWindows",
+      "evidenceIds": [
+        "old-window"
+      ]
+    },
+    {
+      "id": "fee-timing",
+      "label": "Application fee timing",
+      "ruleId": "fee",
+      "factId": "fee-at",
+      "operator": "instantOnOrBefore",
+      "evidenceIds": [
+        "fee"
+      ]
+    }
+  ]
+}

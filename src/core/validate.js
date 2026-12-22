@@ -217,10 +217,11 @@ export function parseCase(text) {
 }
 
 // For ordinary JS callers, copy through a bounded, JSON-only walk without invoking getters or toJSON.
+// A JSON node costs at least one byte, so the shared byte limit also bounds the walk.
 export function validateCase(input) {
   const visited=new Set(); let nodes=0;
   function copy(value,depth,path){
-    requireThat(depth<=32 && ++nodes<=65536,path,'Data limit exceeded.','LIMIT_EXCEEDED');
+    requireThat(depth<=32 && ++nodes<=sizeLimit,path,'Data limit exceeded.','LIMIT_EXCEEDED');
     if(value===null||typeof value==='boolean'||typeof value==='string'||typeof value==='number'&&Number.isFinite(value)) return value;
     requireThat(Array.isArray(value)||isObject(value),path,'Expected plain JSON data.'); requireThat(!visited.has(value),path,'Circular object.'); visited.add(value);
     const output=Array.isArray(value)?[]:Object.create(null); const keys=Object.keys(value);

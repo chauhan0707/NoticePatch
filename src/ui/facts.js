@@ -57,7 +57,7 @@ function statusControl(definition, value, update) {
     periods.forEach((period, index) => {
       const row = el('div', 'status-period');
       for (const [field, name] of [['from','From'],['through','Through'],['status','Status']]) {
-        const id = 'fact-' + definition.id + '-' + index + '-' + field;
+        const id = 'fact-' + definition.id + ':' + index + ':' + field;
         const input = el(field === 'status' ? 'select' : 'input');
         input.id = id;
         if (field === 'status') input.append(selectOption('met','Met'), selectOption('unmet','Unmet'));

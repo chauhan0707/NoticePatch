@@ -76,7 +76,8 @@ function renderProfile() {
   select.append(option('blank','Blank facts'), custom, ...examples.map((example, index) => option(String(index), example.label)));
   if (examples.length) select.value = '0';
   const setProfile = () => {
-    facts = select.value === 'blank' ? {} : structuredClone(examples[Number(select.value)].facts);
+    facts = Object.assign(Object.create(null),
+      select.value === 'blank' ? {} : structuredClone(examples[Number(select.value)].facts));
     drawFacts(); refresh();
   };
   select.addEventListener('change', setProfile);

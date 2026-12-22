@@ -1,0 +1,299 @@
+import http from 'node:http';
+import {spawn} from 'node:child_process';
+import {readFile, writeFile, mkdir, mkdtemp} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import assert from 'node:assert/strict';
+import {performance} from 'node:perf_hooks';
+import {evaluateCase} from '../src/core/index.js';
+import {valueLines} from '../src/ui/render.js';
+
+const repo = fileURLToPath(new URL('..',import.meta.url));
+const [browserPath, artifactPath] = process.argv.slice(2);
+if (!browserPath || !artifactPath) throw new Error('Usage: node scripts/browser-check.js <Chromium browser executable> <private output directory>');
+const output = path.resolve(artifactPath);
+await mkdir(output,{recursive:true});
+const profile = await mkdtemp(path.join(tmpdir(),'noticepatch-browser-'));
+const mime = {'.html':'text/html','.css':'text/css','.js':'text/javascript','.json':'application/json','.svg':'image/svg+xml'};
+let subpathOnly = false;
+const server = http.createServer(async (req,res) => {
+  try {
+    let pathname = new URL(req.url,'http://localhost').pathname;
+    if (pathname.startsWith('/NoticePatch/')) pathname = pathname.slice('/NoticePatch'.length);
+    else if (subpathOnly) throw new Error('Unexpected root-relative request');
+    const file = path.resolve(repo,pathname === '/' ? 'index.html' : '.'+pathname);
+    if (!file.startsWith(path.resolve(repo)+path.sep)) throw new Error('Outside workspace');
+    res.setHeader('Content-Type',mime[path.extname(file)] ?? 'application/octet-stream');
+    res.end(await readFile(file));
+  } catch {
+    res.writeHead(404); res.end();
+  }
+});
+await new Promise((resolve,reject)=>{server.on('error',reject); server.listen(0,'127.0.0.1',resolve);});
+const origin = 'http://127.0.0.1:'+server.address().port;
+const browser = spawn(browserPath,['--headless=new','--disable-gpu','--no-first-run','--no-default-browser-check',
+  '--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'],{stdio:'ignore',windowsHide:true});
+let ws;
+const sleep = ms => new Promise(resolve=>setTimeout(resolve,ms));
+const results = [], errors = [], requests = [];
+const summary = {browser:null,viewport:[1440,1000],mobileViewport:[390,844],walkthroughMs:null,results,errors,requests};
+const load = async name => JSON.parse(await readFile(path.join(repo,'cases',name+'.json'),'utf8'));
+const presets = await load('presets');
+const cgl = await load('ssc-cgl-2026'), selection = await load('ssc-selection-xiv'), synthetic = await load('synthetic-conflict');
+const template = await load('import-example');
+const log = message => console.log(message);
+
+try {
+  let tabs;
+  for(let i=0;i<80;i++) {
+    try {
+      const port = (await readFile(path.join(profile,'DevToolsActivePort'),'utf8')).split('\n')[0].trim();
+      tabs = await (await fetch('http://127.0.0.1:'+port+'/json/list')).json();
+      if (tabs.some(t=>t.type==='page')) break;
+    } catch {}
+    await sleep(100);
+  }
+  assert.ok(tabs?.some(t=>t.type==='page'),'Browser debugging target');
+  ws = new WebSocket(tabs.find(t=>t.type==='page').webSocketDebuggerUrl);
+  await new Promise((resolve,reject)=>{ws.onopen=resolve;ws.onerror=reject;});
+  let counter=0;
+  const pending=new Map();
+  ws.onmessage = e => {
+    const m=JSON.parse(e.data);
+    if(m.id){
+      const item=pending.get(m.id);
+      if(item){pending.delete(m.id);m.error?item.reject(Error(m.error.message)):item.resolve(m.result);}
+    }
+    if(m.method==='Runtime.exceptionThrown') errors.push({type:'exception',text:m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text});
+    if(m.method==='Log.entryAdded' && m.params.entry.level==='error') errors.push({type:'console',text:m.params.entry.text});
+    if(m.method==='Network.requestWillBeSent') requests.push(m.params.request.url);
+    if(m.method==='Network.responseReceived' && m.params.response.status>=400) errors.push({type:'response',text:m.params.response.status+' '+m.params.response.url});
+    if(m.method==='Network.loadingFailed' && !m.params.canceled) errors.push({type:'network',text:m.params.errorText});
+  };
+  function send(method,params={}) {
+    return new Promise((resolve,reject)=>{
+      const id=++counter;
+      pending.set(id,{resolve,reject}); ws.send(JSON.stringify({id,method,params}));
+    });
+  }
+  async function js(expression) {
+    const r = await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});
+    if(r.exceptionDetails) throw Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text);
+    return r.result.value;
+  }
+  async function wait(expression) {
+    for(let i=0;i<60;i++) {
+      try { if(await js(expression)) return; } catch {}
+      await sleep(100);
+    }
+    throw Error('Wait failed: '+expression);
+  }
+  async function shot(name) {
+    const data=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
+    await writeFile(path.join(output,name+'.png'),Buffer.from(data.data,'base64'));
+  }
+  async function run(name,fn) {
+    try { await fn(); results.push({name,pass:true}); log('PASS '+name); }
+    catch(e) { results.push({name,pass:false,error:String(e.stack ?? e)}); log('FAIL '+name+': '+e.message); }
+  }
+  const click = selector => js('document.querySelector('+JSON.stringify(selector)+').click()');
+  const set = (selector,value) => js('(()=>{const x=document.querySelector('+JSON.stringify(selector)+');x.value='+JSON.stringify(value)+';x.dispatchEvent(new Event("change"));})()');
+  const choose = id => set('#case-picker',id);
+  async function key(key,code,vk) {
+    await send('Input.dispatchKeyEvent',{type:'keyDown',key,code,windowsVirtualKeyCode:vk});
+    await send('Input.dispatchKeyEvent',{type:'keyUp',key,code,windowsVirtualKeyCode:vk});
+  }
+  async function keyboardActivate(selector) {
+    await js('document.querySelector('+JSON.stringify(selector)+').focus()');
+    await key(' ','Space',32);
+    await sleep(100);
+  }
+  async function navigate(url) {
+    await send('Page.navigate',{url});
+    await wait("document.readyState==='complete' && document.querySelector('h1')?.textContent.includes('CGL') && document.querySelector('#impact-list [data-row=application-timing]')");
+  }
+  const rowStatus = id => js('Array.from(document.querySelector(' + JSON.stringify('#impact-list [data-row="'+id+'"] summary') + ').querySelectorAll(".pill"),x=>x.classList[1])');
+  async function compareAll(data,facts) {
+    const expected = evaluateCase(data,facts);
+    assert.ok(expected.caseId);
+    const actual = await js("Array.from(document.querySelectorAll('#impact-list [data-row]'),r=>[r.dataset.row,...Array.from(r.querySelector('summary').querySelectorAll('.pill'),x=>x.classList[1])]).sort((a,b)=>a[0]<b[0]?-1:1)");
+    const wanted = expected.checks.map(c=>[c.id,c.original.status,c.amended.status,c.impact]);
+    assert.deepEqual(actual,wanted);
+    const rules = await js("Array.from(document.querySelectorAll('#rule-list [data-row]'),r=>[r.dataset.row,r.querySelector('summary > .pill').classList[1],...Array.from(r.querySelectorAll('summary .value'),cell=>Array.from(cell.children,child=>child.textContent))]).sort((a,b)=>a[0]<b[0]?-1:1)");
+    const wantedRules = expected.rules.map(r=>[r.id,r.amended.status!=='resolved'?'unresolved':r.definitionChanged?'direct':r.valueChanged?'dependent':'unchanged',valueLines(r.original),valueLines(r.amended)]);
+    assert.deepEqual(rules,wantedRules);
+    const sourceLinks = await js("Array.from(document.querySelectorAll('#history a, #impact-list a, #rule-list a'),a=>[a.href,a.target,a.rel])");
+    const expectedUrls = new Set(data.documents.filter(d=>d.url).map(d=>new URL(d.url).href));
+    for(const url of expectedUrls) assert.ok(sourceLinks.some(([href])=>href===url),'Missing source '+url);
+    for(const [href,target,rel] of sourceLinks) {
+      assert.ok(expectedUrls.has(href),'Unexpected source '+href);
+      assert.equal(target,'_blank'); assert.ok(rel.includes('noopener')&&rel.includes('noreferrer'));
+    }
+  }
+  async function importText(text) {
+    await js('(()=>{const transfer=new DataTransfer();transfer.items.add(new File(['+JSON.stringify(text)+'],"case.json",{type:"application/json"}));const file=document.querySelector("#import-file");file.files=transfer.files;file.dispatchEvent(new Event("change"));})()');
+    await wait("document.querySelector('#import-preview').textContent.length>20 && !document.querySelector('#import-preview').textContent.includes('Validating file')");
+  }
+  async function activateImport(data) {
+    await click('#import-open');
+    await importText(JSON.stringify(data));
+    assert.equal(await js("document.querySelector('#import-use').disabled"),false);
+    await click('#import-use');
+    await wait("!document.querySelector('#import-dialog').open");
+  }
+  await send('Page.enable'); await send('Runtime.enable'); await send('Log.enable'); await send('Network.enable');
+  summary.browser = await send('Browser.getVersion');
+  await send('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});
+  await run('root default and complete displayed check statuses match engine',async()=>{
+    await navigate(origin+'/');
+    assert.deepEqual(await rowStatus('application-timing'),['unmet','met','gained']);
+    assert.deepEqual(await rowStatus('obc-status'),['unknown','unknown','unresolved']);
+    await compareAll(cgl,presets[cgl.id][0].facts);
+  });
+  subpathOnly=true;
+  await run('timed clean subpath walkthrough: personal impact, dependency, fixed date and source',async()=>{
+    await send('Page.navigate',{url:'about:blank'});
+    await send('Network.setCacheDisabled',{cacheDisabled:true});
+    const start = performance.now();
+    await navigate(origin+'/NoticePatch/');
+    assert.deepEqual(await rowStatus('application-timing'),['unmet','met','gained']);
+    await keyboardActivate('#impact-list [data-row=application-timing] summary');
+    assert.equal(await js("document.querySelector('#impact-list [data-row=application-timing]').open"),true);
+    assert.ok(await js("document.querySelector('#impact-list [data-row=application-timing]').innerText.includes('§3')"));
+    await click('.rule-jump');
+    await keyboardActivate('#rule-list [data-row=category] summary');
+    assert.ok(await js("document.querySelector('#rule-list [data-row=category]').innerText.includes('25 Jun 2026')"));
+    await keyboardActivate('#rule-list [data-row=age] summary');
+    const fixed = await js("document.querySelector('#rule-list [data-row=age]').innerText");
+    assert.ok(fixed.includes('1 Aug 2026'));
+    const links = await js("Array.from(document.querySelector('#rule-list [data-row=age]').querySelectorAll('a'),a=>a.href)");
+    assert.ok(links.some(url=>url.includes('Notice_of_adv_cgl_2026.pdf')));
+    const linkVisible = await js("(()=>{const a=document.querySelector('#rule-list [data-row=age] a');a.scrollIntoView({block:'center',behavior:'instant'});const rect=a.getBoundingClientRect();return rect.top>=0 && rect.bottom<=window.innerHeight;})()");
+    assert.equal(linkVisible,true);
+    summary.walkthroughMs = Math.round(performance.now()-start);
+    await shot('judge-source');
+    await send('Network.setCacheDisabled',{cacheDisabled:false});
+  });
+  await run('CGL gap and exact endpoints, full rendered conclusions',async()=>{
+    const facts = {...presets[cgl.id][0].facts};
+    for(const [date,expected] of [['2026-06-23T12:00',['unmet','unmet','unchanged']],['2026-06-23T23:00',['unmet','met','gained']],['2026-06-25T23:00:01',['unmet','unmet','unchanged']]]) {
+      await set('#fact-submission',date);
+      assert.deepEqual(await rowStatus('application-timing'),expected);
+      facts.submission=date+(date.length===16?':00':'')+'+05:30';
+      await compareAll(cgl,facts);
+    }
+  });
+  await run('Selection suitability, missing scope and reset on case switch',async()=>{
+    await choose(selection.id);
+    assert.deepEqual(await rowStatus('check-ER11526-OH'),['unmet','met','gained']);
+    await compareAll(selection,presets[selection.id][0].facts);
+    await set('#fact-code','BA');
+    assert.deepEqual(await rowStatus('check-ER11526-OH'),['met','unmet','lost']);
+    await compareAll(selection,{...presets[selection.id][0].facts,code:'BA'});
+    await set('#fact-post','ER11126'); await set('#fact-group','OH');
+    assert.ok(await js("document.querySelector('#impact-list').innerText.includes('No modeled scoped criterion')"));
+    await compareAll(selection,{post:'ER11126',group:'OH',code:'BA'});
+    await choose(cgl.id); assert.deepEqual(await rowStatus('application-timing'),['unmet','met','gained']);
+    await choose(selection.id); assert.deepEqual(await rowStatus('check-ER11526-OH'),['unmet','met','gained']);
+  });
+  await run('conflict, affected criterion and unaffected fixed rule',async()=>{
+    await choose(synthetic.id);
+    assert.deepEqual(await rowStatus('deadline-check'),['unmet','conflict','unresolved']);
+    assert.deepEqual(await rowStatus('dependent-check'),['unmet','conflict','unresolved']);
+    assert.deepEqual(await rowStatus('fixed-check'),['met','met','unchanged']);
+    await compareAll(synthetic,presets[synthetic.id][0].facts);
+    await keyboardActivate('#rule-list [data-row=deadline] summary');
+    assert.ok(await js("document.querySelector('#rule-list [data-row=deadline]').innerText.includes('A proposes') && document.querySelector('#rule-list [data-row=deadline]').innerText.includes('B proposes')"));
+    await shot('conflict');
+  });
+  await run('invalid imports preserve selected valid case and facts',async()=>{
+    await click('#import-open');
+    const bad = structuredClone(template); bad.documents[0].url='javascript:alert(1)';
+    const credentialed = structuredClone(template); credentialed.documents[0].url='https://user:pass@example.org/';
+    for(const text of ['{bad','{"id":1,"id":2}',JSON.stringify(bad),JSON.stringify(credentialed),'x'.repeat(1048577)]) {
+      await importText(text);
+      assert.equal(await js("document.querySelector('#import-use').disabled"),true);
+      assert.ok(await js("document.querySelector('#import-preview').innerText.includes('Case rejected')"));
+      assert.deepEqual(await rowStatus('deadline-check'),['unmet','conflict','unresolved']);
+    }
+    await keyboardActivate('#import-close');
+    assert.equal(await js("document.querySelector('#import-dialog').open"),false);
+  });
+  await run('hostile text is literal and valid unrelated import has fresh facts',async()=>{
+    const hostile = structuredClone(template);
+    hostile.title='<img src=x onerror="window.injected=true">';
+    hostile.original.rules[0].label='<script>window.injected=true</script>';
+    hostile.evidence[0].statement='<a href=javascript:alert(1)>text</a>';
+    await activateImport(hostile);
+    assert.equal(await js("document.querySelector('h1').textContent"),hostile.title);
+    assert.equal(await js("Boolean(window.injected) || Boolean(document.querySelector('h1 img, #rule-list script'))"),false);
+    assert.deepEqual(await rowStatus('on-time'),['unknown','unknown','unresolved']);
+    await set('#fact-filing-day','2026-09-18');
+    assert.deepEqual(await rowStatus('on-time'),['unmet','met','gained']);
+    await compareAll(hostile,{'filing-day':'2026-09-18'});
+    await choose(cgl.id); await choose('imported');
+    assert.deepEqual(await rowStatus('on-time'),['unknown','unknown','unresolved']);
+  });
+  await run('official holdout imports with source references and unknown opening',async()=>{
+    const driver=JSON.parse(await readFile(path.join(repo,'tests/fixtures/ssc-driver-2025.json'),'utf8'));
+    await activateImport(driver);
+    await set('#fact-correction-at','2025-10-31T12:00');
+    assert.deepEqual(await rowStatus('correction-timing'),['unmet','unknown','unresolved']);
+    await compareAll(driver,{'correction-at':'2025-10-31T12:00:00+05:30'});
+    await set('#fact-correction-at','2025-11-02T23:00');
+    assert.deepEqual(await rowStatus('correction-timing'),['unmet','met','gained']);
+    await compareAll(driver,{'correction-at':'2025-11-02T23:00:00+05:30'});
+  });
+  await run('regression: allowed inherited-property fact identifier imports and edits normally',async()=>{
+    await choose(cgl.id);
+    const data = structuredClone(template);
+    data.factDefinitions[0].id='toString'; data.checks[0].factId='toString';
+    await activateImport(data);
+    assert.deepEqual(await rowStatus('on-time'),['unknown','unknown','unresolved']);
+    assert.equal(await js("document.querySelector('#fact-toString').value"),'');
+    await set('#fact-toString','2026-09-18');
+    assert.deepEqual(await rowStatus('on-time'),['unmet','met','gained']);
+  });
+  await run('regression: legal fact IDs do not collide with status-period control IDs',async()=>{
+    await choose(cgl.id);
+    const data = structuredClone(template);
+    data.factDefinitions.push({id:'periods',label:'Known intervals',kind:'statusHistory'},{id:'periods-0-from',label:'Separate date',kind:'date'});
+    await activateImport(data);
+    await click('.status-history button');
+    const info=await js("({ids:Array.from(document.querySelectorAll('#facts [id]'),n=>n.id),labels:Array.from(document.querySelectorAll('#facts label'),l=>({id:l.htmlFor,name:l.textContent,control:l.control?.id})),fields:Array.from(document.querySelectorAll('#facts label'),l=>l.control?.parentElement===l.parentElement)})");
+    assert.equal(new Set(info.ids).size,info.ids.length,'Duplicate input IDs: '+info.ids.join(', '));
+    assert.ok(info.labels.every(label=>label.id===label.control),'Missing label association');
+    assert.ok(info.fields.every(Boolean),'Label points outside its own field');
+  });
+  await run('keyboard, focus, mobile layout and local-only candidate state',async()=>{
+    await choose(cgl.id);
+    await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+    await js("window.scrollTo(0,0);document.activeElement.blur()");
+    await key('Tab','Tab',9);
+    const keyboard = await js("({tag:document.activeElement.tagName,visible:document.activeElement.getBoundingClientRect().width>0})");
+    assert.ok(keyboard.visible && keyboard.tag!=='BODY');
+    await keyboardActivate('#impact-list [data-row=application-timing] summary');
+    assert.equal(await js("document.querySelector('#impact-list [data-row=application-timing]').open"),true);
+    const layout=await js("({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,body:document.body.scrollWidth,overflow:[...document.querySelectorAll('main input,main select,main button')].filter(e=>e.getBoundingClientRect().width>document.documentElement.clientWidth).length})");
+    assert.ok(layout.scroll<=layout.width+1 && layout.body<=layout.width+1 && layout.overflow===0,JSON.stringify(layout));
+    assert.deepEqual(await js("[localStorage.length,sessionStorage.length,document.cookie]"),[0,0,'']);
+    await shot('mobile');
+  });
+  await run('no page errors, failed assets, or unexpected external requests',async()=>{
+    await sleep(150);
+    assert.deepEqual(errors,[]);
+    assert.deepEqual(requests.filter(url=>!url.startsWith(origin+'/')&&!url.startsWith('data:')),[]);
+  });
+  await send('Browser.close').catch(()=>{});
+} catch(e) {
+  results.push({name:'browser harness',pass:false,error:String(e.stack ?? e)});
+  process.exitCode=1;
+} finally {
+  if(ws) ws.close();
+  browser.kill();
+  server.close();
+  await writeFile(path.join(output,'results.json'),JSON.stringify(summary,null,2)+'\n');
+  log(JSON.stringify({product:summary.browser?.product,walkthroughMs:summary.walkthroughMs,passed:results.filter(r=>r.pass).length,failed:results.filter(r=>!r.pass).length,errors:errors.length,requests:requests.length}));
+  if(results.some(r=>!r.pass)) process.exitCode=1;
+}
