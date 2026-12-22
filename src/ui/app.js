@@ -1,6 +1,7 @@
 import {parseCase, evaluateCase} from '../core/index.js';
 import {el, labels, pill, dateLabel, valueLines, definitionLabel, sourceLink, evidenceList, ruleClass, ruleTrace} from './render.js';
 import {renderFacts} from './facts.js';
+import {setupBuilder, downloadGuidedCase} from './builder.js';
 
 const byId = id => document.getElementById(id);
 const picker = byId('case-picker');
@@ -20,11 +21,14 @@ function option(value, text) {
 }
 
 function caseOption(entry, key) {
-  return option(key, entry.case.title + (entry.origin === 'imported' ? ' · Imported' : ''));
+  return option(key, entry.case.title + (entry.origin === 'imported' ? ' · Imported' : entry.origin === 'guided' ? ' · Created' : ''));
 }
 
 function caseOrigin(entry) {
-  if (entry.origin === 'imported') return 'Imported · sources declared by importer';
+  if (entry.origin === 'guided') return 'Created locally · user-supplied sources unverified' +
+    (entry.case.documents.every(d => d.origin === 'synthetic') ? ' · Fictional' : '');
+  if (entry.origin === 'imported') return 'Imported · sources declared by importer' +
+    (entry.case.documents.every(d => d.origin === 'synthetic') ? ' · Fictional' : '');
   if (entry.origin === 'synthetic') return 'Synthetic case · fictional';
   return 'Historical example · supported criteria only';
 }
@@ -35,6 +39,12 @@ function renderHeading(entry, report) {
   const title = el('h2','case-title',entry.case.title);
   const meta = el('div','case-meta');
   meta.append(origin,el('span','', 'As of ' + dateLabel(entry.case.asOf)));
+  if (entry.origin === 'guided') {
+    const download = el('button','button secondary','Download case JSON ↓');
+    download.type = 'button';
+    download.addEventListener('click', () => downloadGuidedCase(entry.case));
+    meta.append(download);
+  }
   heading.replaceChildren(title,meta);
   byId('case-scope').textContent = entry.case.scope;
   byId('history-section').open = false;
@@ -43,7 +53,7 @@ function renderHeading(entry, report) {
   const doc = id => report.documents.find(d => d.id === id);
   function card(document, title, summary, amendment) {
     const node = el('article', 'history-card' + (amendment ? ' amendment' : ''));
-    node.append(el('small', '', title + ' · ' + dateLabel(document.publishedOn) + ' · ' + (document.origin === 'synthetic' ? 'Synthetic' : entry.origin === 'imported' ? 'Declared official' : 'Official notice')),
+    node.append(el('small', '', title + ' · ' + dateLabel(document.publishedOn) + ' · ' + (document.origin === 'synthetic' ? 'Synthetic' : ['imported','guided'].includes(entry.origin) ? 'Declared official' : 'Official notice')),
       el('strong', '', document.title));
     if (summary) node.append(el('p', '', summary));
     node.append(sourceLink(document));
@@ -65,7 +75,7 @@ function renderHeading(entry, report) {
 
 function renderProfile() {
   profile.replaceChildren();
-  const examples = active.origin === 'imported' ? [] : presets[active.case.id] ?? [];
+  const examples = ['imported','guided'].includes(active.origin) ? [] : presets[active.case.id] ?? [];
   const select = el('select');
   select.id = 'profile-picker';
   const label = el('label', '', 'Fictional example profile');
@@ -384,15 +394,21 @@ byId('import-file').addEventListener('change', async event => {
 
 useImport.addEventListener('click', () => {
   if (!pendingImport) return;
-  const key = 'imported';
-  cases.set(key,pendingImport);
-  picker.querySelector('option[value="imported"]')?.remove();
-  picker.append(caseOption(pendingImport,key));
-  picker.disabled = false;
-  picker.value = key;
-  activate(pendingImport);
+  activateUserCase('imported',pendingImport);
   dialog.close();
 });
+
+function activateUserCase(key, entry) {
+  cases.set(key, entry);
+  picker.querySelector('option[value="' + key + '"]')?.remove();
+  picker.append(caseOption(entry,key));
+  picker.disabled = false;
+  picker.value = key;
+  activate(entry);
+}
+
+setupBuilder(byId('builder-dialog'),byId('builder-open'),
+  caseData => activateUserCase('guided',{case:caseData,origin:'guided'}));
 
 async function readFile(path) {
   const response = await fetch(new URL(path,import.meta.url));
@@ -416,6 +432,8 @@ async function start() {
   } catch (error) {
     picker.replaceChildren(option('', 'Bundled cases unavailable'));
     byId('case-heading').replaceChildren(el('p','issues',error.message + '. Serve NoticePatch through a local HTTP server or import a structured JSON case.'));
+  } finally {
+    byId('builder-open').disabled = false;
   }
 }
 start();

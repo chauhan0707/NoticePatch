@@ -193,3 +193,38 @@ dialog::backdrop { background: #102c26a0; }
   #candidate-overview { padding-top: 6px; }
   .history-card { flex-basis: 100%; }
 }
+
+/* Guided case creation */
+[hidden] { display: none !important; }
+.case-nav-head { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.case-nav-head .button { padding:5px 9px; color:var(--green); white-space:nowrap; }
+#builder-dialog { width:min(760px,calc(100% - 24px)); scroll-padding-block:20px 110px; }
+#builder-form { padding:16px 20px 20px; }
+.builder-top, .builder-actions { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+#builder-progress { font-weight:700; color:var(--green); font-size:.85rem; }
+.builder-step > h3 { margin:16px 0 4px; font-size:1.15rem; }
+.builder-step > .muted { margin-bottom:12px; }
+.builder-field { margin:10px 0; min-width:0; }
+.builder-field label { display:block; margin-bottom:5px; }
+.builder-field textarea { font:inherit; color:var(--ink); width:100%; border:1px solid #788f83; border-radius:5px; padding:9px 10px; resize:vertical; }
+.builder-field textarea:focus-visible { outline:3px solid #a66d23; outline-offset:3px; }
+.builder-group { min-width:0; margin:13px 0; padding:8px 12px; border:1px solid var(--line); border-radius:7px; }
+.builder-group legend { font-weight:700; padding:0 4px; }
+.builder-actions { justify-content:flex-end; border-top:1px solid var(--line); margin-top:16px; padding-top:14px; }
+#builder-preview { display:grid; gap:10px; overflow-wrap:anywhere; }
+.builder-valid { color:var(--green); }
+.builder-review-rules { display:grid; gap:7px; }
+.builder-review-rule { background:var(--paper); padding:10px 12px; border-radius:6px; }
+.builder-review-rule span { display:block; font-size:.78rem; font-weight:650; color:var(--muted); }
+#builder-error:not(:empty) { padding:12px; border-radius:6px; background:var(--red-bg); color:var(--red); overflow-wrap:anywhere; }
+@media (max-width:760px) {
+  #builder-form { padding:12px; }
+  .builder-actions .button { flex:1 1 auto; }
+  .builder-group { padding-inline:9px; }
+}
+.builder-source-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.builder-actions { position:sticky; bottom:0; background:var(--surface); padding-bottom:4px; z-index:1; }
+.builder-step > h3:focus { outline:none; }
+@media (max-width:760px) {
+  .builder-source-grid { grid-template-columns:1fr; gap:0; }
+}

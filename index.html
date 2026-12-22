@@ -22,7 +22,7 @@
         <h1>When recruitment rules change,<br class="desktop-break"> know what changes for you.</h1>
         <p>Compare official recruitment amendments with the original rules. See which supported candidate criteria change.</p>
       </div>
-      <div class="case-nav"><label for="case-picker">Explore a case</label><select id="case-picker" disabled><option>Loading cases…</option></select></div>
+      <div class="case-nav"><div class="case-nav-head"><label for="case-picker">Explore a case</label><button id="builder-open" class="button secondary" type="button" disabled>+ Create a case</button></div><select id="case-picker" disabled><option>Loading cases…</option></select></div>
     </section>
     <section id="case-heading" class="case-heading" aria-live="polite"><p>Loading the notice and amendment data…</p></section>
     <section class="overview" aria-label="Amendment impact at a glance">
@@ -45,7 +45,7 @@
           <div class="panel-head"><h2 id="impact-title">How the candidate is affected</h2><p>The original and amended rules use the same candidate facts.</p></div>
           <div id="impact-summary" aria-live="polite"></div>
           <div id="impact-list"></div>
-          <p class="coverage-note">Historical examples evaluate supported criteria only. Overall employment eligibility requires a wider assessment.</p>
+          <p class="coverage-note">Only the modeled criteria are assessed. Overall employment eligibility requires a wider assessment.</p>
         </section>
         <section class="panel rules" id="rule-section" aria-labelledby="rules-title" tabindex="-1">
           <div class="panel-head"><h2 id="rules-title">What changed in the notice?</h2><p>Expand any rule to inspect its source, dependency and version history.</p></div>
@@ -56,6 +56,25 @@
     </div>
     <footer>NoticePatch · Historical examples and manually prepared structured cases · Candidate inputs and imports are processed locally.</footer>
   </main>
+  <dialog id="builder-dialog" aria-labelledby="builder-dialog-title">
+    <div class="dialog-header">
+      <div><h2 id="builder-dialog-title">Create a case</h2><p>Enter the details of an original notice and one amendment.</p></div>
+      <button id="builder-close" class="button secondary" type="button">Cancel</button>
+    </div>
+    <form id="builder-form" novalidate>
+      <div class="builder-top"><p id="builder-progress" role="status"></p><button id="builder-example" class="button secondary" type="button">Load fictional example</button></div>
+      <section class="builder-step"><h3 tabindex="-1">Identify the notices</h3><p class="muted">Start with two notices you have read. The application does not fetch or verify your sources.</p></section>
+      <section class="builder-step" hidden><h3 tabindex="-1">Describe the change</h3><p class="muted">Choose a supported pattern and enter the values exactly as stated. Include evidence for each rule.</p></section>
+      <section class="builder-step" hidden><h3 tabindex="-1">Define candidate facts</h3><p class="muted">Name the information that will be compared against each rule.</p></section>
+      <section class="builder-step" hidden><h3 tabindex="-1">Review the case</h3><p class="muted">Verify the dates, criteria and clauses before you activate or download the case. Source claims remain unverified.</p><div id="builder-error" role="alert"></div><div id="builder-preview"></div></section>
+      <div class="builder-actions">
+        <button id="builder-back" class="button secondary" type="button" hidden>Back</button>
+        <button id="builder-next" class="button primary" type="button">Continue</button>
+        <button id="builder-download" class="button secondary" type="button" hidden disabled>Download JSON ↓</button>
+        <button id="builder-use" class="button primary" type="button" hidden disabled>Use this case</button>
+      </div>
+    </form>
+  </dialog>
   <dialog id="import-dialog" aria-labelledby="import-title">
     <div class="dialog-header"><div><h2 id="import-title">Import a structured case</h2><p>Review a JSON file before evaluating its rules.</p></div><button id="import-close" class="button secondary" aria-label="Close import">Close</button></div>
     <div class="import-body">
