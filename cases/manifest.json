@@ -1,0 +1,17 @@
+[
+  {
+    "id": "ssc-cgl-2026",
+    "file": "ssc-cgl-2026.json",
+    "origin": "reviewed-manual"
+  },
+  {
+    "id": "ssc-selection-xiv",
+    "file": "ssc-selection-xiv.json",
+    "origin": "reviewed-manual"
+  },
+  {
+    "id": "synthetic-conflict",
+    "file": "synthetic-conflict.json",
+    "origin": "synthetic"
+  }
+]

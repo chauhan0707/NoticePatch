@@ -1,0 +1,451 @@
+{
+  "schemaVersion": 1,
+  "id": "ssc-cgl-2026",
+  "title": "SSC CGL 2026 reopening",
+  "scope": "Historical original and reopening only. Manual normalization; IST offset, published inclusive cutoffs and unknown opening times on date-only starts. Status histories self-reported; ESM date reference only. No full eligibility.",
+  "asOf": "2026-06-23",
+  "timeZone": "Asia/Kolkata",
+  "documents": [
+    {
+      "id": "cgl-original",
+      "title": "SSC CGL 2026 notice",
+      "publishedOn": "2026-05-21",
+      "origin": "official",
+      "url": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_cgl_2026.pdf"
+    },
+    {
+      "id": "cgl-reopening",
+      "title": "SSC CGL reopening notice",
+      "publishedOn": "2026-06-23",
+      "origin": "official",
+      "url": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/CGLE_Reopen_23062026.pdf"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "app",
+      "documentId": "cgl-original",
+      "locator": "p. 1",
+      "statement": "Application window 21 May through 22 June 23:00.",
+      "representation": "manual-normalization"
+    },
+    {
+      "id": "fee",
+      "documentId": "cgl-original",
+      "locator": "§10.4",
+      "statement": "Online fee cutoff 23 June at 23:00.",
+      "representation": "manual-normalization"
+    },
+    {
+      "id": "correction",
+      "documentId": "cgl-original",
+      "locator": "§11",
+      "statement": "Correction period 29 June–1 July ending 23:00.",
+      "representation": "manual-normalization"
+    },
+    {
+      "id": "category",
+      "documentId": "cgl-original",
+      "locator": "§6.4, p. 11",
+      "statement": "Category status cutoff follows closing date where applicable.",
+      "representation": "manual-normalization"
+    },
+    {
+      "id": "obc",
+      "documentId": "cgl-original",
+      "locator": "§6.5, p. 11",
+      "statement": "OBC non-creamy-layer status follows closing date.",
+      "representation": "manual-normalization"
+    },
+    {
+      "id": "esm",
+      "documentId": "cgl-original",
+      "locator": "§5.6, p. 8",
+      "statement": "One-year reference from application closing date for the specified ESM timing condition.",
+      "representation": "manual-normalization"
+    },
+    {
+      "id": "age",
+      "documentId": "cgl-original",
+      "locator": "§5, p. 6",
+      "statement": "Fixed age reference date 1 August 2026.",
+      "representation": "manual-normalization"
+    },
+    {
+      "id": "edu",
+      "documentId": "cgl-original",
+      "locator": "§8 and §8.5, p. 16",
+      "statement": "Essential qualification reference date 1 August 2026.",
+      "representation": "manual-normalization"
+    },
+    {
+      "id": "reopen",
+      "documentId": "cgl-reopening",
+      "locator": "§3",
+      "statement": "Further application window 23 June 23:00 to 25 June 23:00.",
+      "representation": "manual-normalization"
+    },
+    {
+      "id": "new-fee",
+      "documentId": "cgl-reopening",
+      "locator": "§4",
+      "statement": "Revised online fee deadline 26 June 23:00.",
+      "representation": "manual-normalization"
+    },
+    {
+      "id": "new-correction",
+      "documentId": "cgl-reopening",
+      "locator": "§4",
+      "statement": "Revised correction period 1–3 July, ending 23:00.",
+      "representation": "manual-normalization"
+    },
+    {
+      "id": "new-closing",
+      "documentId": "cgl-reopening",
+      "locator": "§4",
+      "statement": "Criteria dependent on closing date use 25 June.",
+      "representation": "manual-normalization"
+    },
+    {
+      "id": "unchanged",
+      "documentId": "cgl-reopening",
+      "locator": "§5",
+      "statement": "Other terms and conditions continue unchanged.",
+      "representation": "manual-normalization"
+    }
+  ],
+  "original": {
+    "documentId": "cgl-original",
+    "rules": [
+      {
+        "id": "application",
+        "label": "Application windows",
+        "kind": "windows",
+        "value": {
+          "type": "windows",
+          "intervals": [
+            {
+              "start": {
+                "precision": "date",
+                "value": "2026-05-21"
+              },
+              "end": "2026-06-22T23:00:00+05:30"
+            }
+          ]
+        },
+        "evidenceIds": [
+          "app"
+        ]
+      },
+      {
+        "id": "fee",
+        "label": "Online fee cutoff",
+        "kind": "instant",
+        "value": {
+          "type": "literal",
+          "value": "2026-06-23T23:00:00+05:30"
+        },
+        "evidenceIds": [
+          "fee"
+        ]
+      },
+      {
+        "id": "correction",
+        "label": "Correction window",
+        "kind": "windows",
+        "value": {
+          "type": "windows",
+          "intervals": [
+            {
+              "start": {
+                "precision": "date",
+                "value": "2026-06-29"
+              },
+              "end": "2026-07-01T23:00:00+05:30"
+            }
+          ]
+        },
+        "evidenceIds": [
+          "correction"
+        ]
+      },
+      {
+        "id": "closing",
+        "label": "Closing date",
+        "kind": "date",
+        "value": {
+          "type": "latestWindowEndDate",
+          "ruleId": "application"
+        },
+        "evidenceIds": [
+          "app"
+        ]
+      },
+      {
+        "id": "category",
+        "label": "Category status cutoff",
+        "kind": "date",
+        "value": {
+          "type": "ref",
+          "ruleId": "closing"
+        },
+        "evidenceIds": [
+          "category"
+        ]
+      },
+      {
+        "id": "obc",
+        "label": "OBC non-creamy-layer cutoff",
+        "kind": "date",
+        "value": {
+          "type": "ref",
+          "ruleId": "closing"
+        },
+        "evidenceIds": [
+          "obc"
+        ]
+      },
+      {
+        "id": "esm",
+        "label": "ESM one-year timing reference",
+        "kind": "date",
+        "value": {
+          "type": "addCalendarYears",
+          "ruleId": "closing",
+          "years": 1
+        },
+        "evidenceIds": [
+          "esm"
+        ]
+      },
+      {
+        "id": "age",
+        "label": "Age reference date",
+        "kind": "date",
+        "value": {
+          "type": "literal",
+          "value": "2026-08-01"
+        },
+        "evidenceIds": [
+          "age"
+        ]
+      },
+      {
+        "id": "education",
+        "label": "Essential qualification date",
+        "kind": "date",
+        "value": {
+          "type": "literal",
+          "value": "2026-08-01"
+        },
+        "evidenceIds": [
+          "edu"
+        ]
+      }
+    ]
+  },
+  "amendments": [
+    {
+      "id": "reopen",
+      "documentId": "cgl-reopening",
+      "after": [],
+      "changes": [
+        {
+          "ruleId": "application",
+          "expectedVersion": "original:application",
+          "before": {
+            "type": "windows",
+            "intervals": [
+              {
+                "start": {
+                  "precision": "date",
+                  "value": "2026-05-21"
+                },
+                "end": "2026-06-22T23:00:00+05:30"
+              }
+            ]
+          },
+          "after": {
+            "type": "windows",
+            "intervals": [
+              {
+                "start": {
+                  "precision": "date",
+                  "value": "2026-05-21"
+                },
+                "end": "2026-06-22T23:00:00+05:30"
+              },
+              {
+                "start": {
+                  "precision": "instant",
+                  "value": "2026-06-23T23:00:00+05:30"
+                },
+                "end": "2026-06-25T23:00:00+05:30"
+              }
+            ]
+          },
+          "evidenceIds": [
+            "reopen",
+            "new-closing"
+          ]
+        },
+        {
+          "ruleId": "fee",
+          "expectedVersion": "original:fee",
+          "before": {
+            "type": "literal",
+            "value": "2026-06-23T23:00:00+05:30"
+          },
+          "after": {
+            "type": "literal",
+            "value": "2026-06-26T23:00:00+05:30"
+          },
+          "evidenceIds": [
+            "new-fee"
+          ]
+        },
+        {
+          "ruleId": "correction",
+          "expectedVersion": "original:correction",
+          "before": {
+            "type": "windows",
+            "intervals": [
+              {
+                "start": {
+                  "precision": "date",
+                  "value": "2026-06-29"
+                },
+                "end": "2026-07-01T23:00:00+05:30"
+              }
+            ]
+          },
+          "after": {
+            "type": "windows",
+            "intervals": [
+              {
+                "start": {
+                  "precision": "date",
+                  "value": "2026-07-01"
+                },
+                "end": "2026-07-03T23:00:00+05:30"
+              }
+            ]
+          },
+          "evidenceIds": [
+            "new-correction"
+          ]
+        }
+      ],
+      "summary": "Reopen applications and revise fee, correction and closing-date-dependent references."
+    }
+  ],
+  "factDefinitions": [
+    {
+      "id": "submission",
+      "label": "Application attempt",
+      "kind": "instant"
+    },
+    {
+      "id": "payment",
+      "label": "Fee payment attempt",
+      "kind": "instant"
+    },
+    {
+      "id": "correction-at",
+      "label": "Correction attempt",
+      "kind": "instant"
+    },
+    {
+      "id": "category-history",
+      "label": "Relevant category status history",
+      "kind": "statusHistory"
+    },
+    {
+      "id": "obc-history",
+      "label": "OBC non-creamy-layer status history",
+      "kind": "statusHistory"
+    },
+    {
+      "id": "education-date",
+      "label": "Relevant qualification completion",
+      "kind": "date"
+    },
+    {
+      "id": "claim",
+      "label": "Claimed category",
+      "kind": "code",
+      "options": [
+        "OBC",
+        "Other"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "application-timing",
+      "label": "Application timing",
+      "ruleId": "application",
+      "factId": "submission",
+      "operator": "instantInWindows",
+      "evidenceIds": [
+        "app"
+      ]
+    },
+    {
+      "id": "fee-timing",
+      "label": "Fee timing",
+      "ruleId": "fee",
+      "factId": "payment",
+      "operator": "instantOnOrBefore",
+      "evidenceIds": [
+        "fee"
+      ]
+    },
+    {
+      "id": "correction-timing",
+      "label": "Correction timing",
+      "ruleId": "correction",
+      "factId": "correction-at",
+      "operator": "instantInWindows",
+      "evidenceIds": [
+        "correction"
+      ]
+    },
+    {
+      "id": "category-status",
+      "label": "Relevant category status at cutoff",
+      "ruleId": "category",
+      "factId": "category-history",
+      "operator": "statusAt",
+      "evidenceIds": [
+        "category"
+      ]
+    },
+    {
+      "id": "obc-status",
+      "label": "OBC status at cutoff",
+      "ruleId": "obc",
+      "factId": "obc-history",
+      "operator": "statusAt",
+      "evidenceIds": [
+        "obc"
+      ],
+      "appliesWhen": [
+        {
+          "factId": "claim",
+          "equals": "OBC"
+        }
+      ]
+    },
+    {
+      "id": "education-timing",
+      "label": "Qualification completion timing only",
+      "ruleId": "education",
+      "factId": "education-date",
+      "operator": "dateOnOrBefore",
+      "evidenceIds": [
+        "edu"
+      ]
+    }
+  ]
+}

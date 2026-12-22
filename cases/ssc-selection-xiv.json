@@ -1,0 +1,1144 @@
+{
+  "schemaVersion": 1,
+  "id": "ssc-selection-xiv",
+  "title": "SSC Selection Post Phase XIV suitability",
+  "scope": "Manual normalization of Eastern Region corrigendum rows only, including previous values explicitly stated there. Original historical post detail portal unavailable. Listed suitability criterion within supported group only; no full eligibility or vacancy entitlement.",
+  "asOf": "2026-04-27",
+  "timeZone": "Asia/Kolkata",
+  "documents": [
+    {
+      "id": "selection-original",
+      "title": "SSC Phase XIV original notice",
+      "publishedOn": "2026-04-13",
+      "origin": "official",
+      "url": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_RHQ_2026_phase_xiv.pdf"
+    },
+    {
+      "id": "selection-corrigendum",
+      "title": "SSC Eastern Region suitability corrigendum",
+      "publishedOn": "2026-04-27",
+      "origin": "official",
+      "url": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/corrigendum_27042026.pdf"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "old-ER11126-HH",
+      "documentId": "selection-corrigendum",
+      "locator": "p. 1, row 1, ER11126, HH",
+      "statement": "Previous list explicitly stated in corrigendum: No (empty list). Historical portal details unverified.",
+      "representation": "manual-normalization"
+    },
+    {
+      "id": "new-ER11126-HH",
+      "documentId": "selection-corrigendum",
+      "locator": "p. 1, row 1, ER11126, HH",
+      "statement": "Corrected list: HH.",
+      "representation": "manual-normalization"
+    },
+    {
+      "id": "old-ER11326-HH",
+      "documentId": "selection-corrigendum",
+      "locator": "p. 1, row 2, ER11326, HH",
+      "statement": "Previous list explicitly stated in corrigendum: No (empty list). Historical portal details unverified.",
+      "representation": "manual-normalization"
+    },
+    {
+      "id": "new-ER11326-HH",
+      "documentId": "selection-corrigendum",
+      "locator": "p. 1, row 2, ER11326, HH",
+      "statement": "Corrected list: HH.",
+      "representation": "manual-normalization"
+    },
+    {
+      "id": "old-ER11526-OH",
+      "documentId": "selection-corrigendum",
+      "locator": "p. 1, row 3, ER11526, OH",
+      "statement": "Previous list explicitly stated in corrigendum: OL, BA, AAV, CP, LC, Dw. Historical portal details unverified.",
+      "representation": "manual-normalization"
+    },
+    {
+      "id": "new-ER11526-OH",
+      "documentId": "selection-corrigendum",
+      "locator": "p. 1, row 3, ER11526, OH",
+      "statement": "Corrected list: OL, BL, AAV, CP, LC, Dw.",
+      "representation": "manual-normalization"
+    },
+    {
+      "id": "old-ER11526-HH",
+      "documentId": "selection-corrigendum",
+      "locator": "p. 1, row 3, ER11526, HH",
+      "statement": "Previous list explicitly stated in corrigendum: No (empty list). Historical portal details unverified.",
+      "representation": "manual-normalization"
+    },
+    {
+      "id": "new-ER11526-HH",
+      "documentId": "selection-corrigendum",
+      "locator": "p. 1, row 3, ER11526, HH",
+      "statement": "Corrected list: D, HH.",
+      "representation": "manual-normalization"
+    },
+    {
+      "id": "old-ER12726-OH",
+      "documentId": "selection-corrigendum",
+      "locator": "p. 1, row 4, ER12726, OH",
+      "statement": "Previous list explicitly stated in corrigendum: No (empty list). Historical portal details unverified.",
+      "representation": "manual-normalization"
+    },
+    {
+      "id": "new-ER12726-OH",
+      "documentId": "selection-corrigendum",
+      "locator": "p. 1, row 4, ER12726, OH",
+      "statement": "Corrected list: OL, LC, Dw, AAV.",
+      "representation": "manual-normalization"
+    },
+    {
+      "id": "old-ER12726-HH",
+      "documentId": "selection-corrigendum",
+      "locator": "p. 1, row 4, ER12726, HH",
+      "statement": "Previous list explicitly stated in corrigendum: No (empty list). Historical portal details unverified.",
+      "representation": "manual-normalization"
+    },
+    {
+      "id": "new-ER12726-HH",
+      "documentId": "selection-corrigendum",
+      "locator": "p. 1, row 4, ER12726, HH",
+      "statement": "Corrected list: D, HH.",
+      "representation": "manual-normalization"
+    },
+    {
+      "id": "old-ER12726-Others",
+      "documentId": "selection-corrigendum",
+      "locator": "p. 1, row 4, ER12726, Others",
+      "statement": "Previous list explicitly stated in corrigendum: No (empty list). Historical portal details unverified.",
+      "representation": "manual-normalization"
+    },
+    {
+      "id": "new-ER12726-Others",
+      "documentId": "selection-corrigendum",
+      "locator": "p. 1, row 4, ER12726, Others",
+      "statement": "Corrected list: MD, MI, ASD-M, SLD.",
+      "representation": "manual-normalization"
+    },
+    {
+      "id": "old-ER13026-HH",
+      "documentId": "selection-corrigendum",
+      "locator": "p. 1, row 5, ER13026, HH",
+      "statement": "Previous list explicitly stated in corrigendum: No (empty list). Historical portal details unverified.",
+      "representation": "manual-normalization"
+    },
+    {
+      "id": "new-ER13026-HH",
+      "documentId": "selection-corrigendum",
+      "locator": "p. 1, row 5, ER13026, HH",
+      "statement": "Corrected list: D, HH.",
+      "representation": "manual-normalization"
+    },
+    {
+      "id": "old-ER13126-HH",
+      "documentId": "selection-corrigendum",
+      "locator": "p. 1, row 6, ER13126, HH",
+      "statement": "Previous list explicitly stated in corrigendum: No (empty list). Historical portal details unverified.",
+      "representation": "manual-normalization"
+    },
+    {
+      "id": "new-ER13126-HH",
+      "documentId": "selection-corrigendum",
+      "locator": "p. 1, row 6, ER13126, HH",
+      "statement": "Corrected list: D, HH.",
+      "representation": "manual-normalization"
+    },
+    {
+      "id": "old-ER13626-HH",
+      "documentId": "selection-corrigendum",
+      "locator": "p. 1, row 7, ER13626, HH",
+      "statement": "Previous list explicitly stated in corrigendum: No (empty list). Historical portal details unverified.",
+      "representation": "manual-normalization"
+    },
+    {
+      "id": "new-ER13626-HH",
+      "documentId": "selection-corrigendum",
+      "locator": "p. 1, row 7, ER13626, HH",
+      "statement": "Corrected list: D, HH.",
+      "representation": "manual-normalization"
+    },
+    {
+      "id": "old-ER13926-HH",
+      "documentId": "selection-corrigendum",
+      "locator": "p. 1, row 8, ER13926, HH",
+      "statement": "Previous list explicitly stated in corrigendum: No (empty list). Historical portal details unverified.",
+      "representation": "manual-normalization"
+    },
+    {
+      "id": "new-ER13926-HH",
+      "documentId": "selection-corrigendum",
+      "locator": "p. 1, row 8, ER13926, HH",
+      "statement": "Corrected list: D, HH.",
+      "representation": "manual-normalization"
+    },
+    {
+      "id": "old-ER14026-HH",
+      "documentId": "selection-corrigendum",
+      "locator": "p. 1, row 9, ER14026, HH",
+      "statement": "Previous list explicitly stated in corrigendum: No (empty list). Historical portal details unverified.",
+      "representation": "manual-normalization"
+    },
+    {
+      "id": "new-ER14026-HH",
+      "documentId": "selection-corrigendum",
+      "locator": "p. 1, row 9, ER14026, HH",
+      "statement": "Corrected list: D, HH.",
+      "representation": "manual-normalization"
+    },
+    {
+      "id": "old-ER14326-HH",
+      "documentId": "selection-corrigendum",
+      "locator": "p. 1, row 10, ER14326, HH",
+      "statement": "Previous list explicitly stated in corrigendum: No (empty list). Historical portal details unverified.",
+      "representation": "manual-normalization"
+    },
+    {
+      "id": "new-ER14326-HH",
+      "documentId": "selection-corrigendum",
+      "locator": "p. 1, row 10, ER14326, HH",
+      "statement": "Corrected list: D, HH.",
+      "representation": "manual-normalization"
+    },
+    {
+      "id": "old-ER14426-HH",
+      "documentId": "selection-corrigendum",
+      "locator": "p. 2, row 11, ER14426, HH",
+      "statement": "Previous list explicitly stated in corrigendum: No (empty list). Historical portal details unverified.",
+      "representation": "manual-normalization"
+    },
+    {
+      "id": "new-ER14426-HH",
+      "documentId": "selection-corrigendum",
+      "locator": "p. 2, row 11, ER14426, HH",
+      "statement": "Corrected list: HH.",
+      "representation": "manual-normalization"
+    },
+    {
+      "id": "old-ER14526-HH",
+      "documentId": "selection-corrigendum",
+      "locator": "p. 2, row 12, ER14526, HH",
+      "statement": "Previous list explicitly stated in corrigendum: No (empty list). Historical portal details unverified.",
+      "representation": "manual-normalization"
+    },
+    {
+      "id": "new-ER14526-HH",
+      "documentId": "selection-corrigendum",
+      "locator": "p. 2, row 12, ER14526, HH",
+      "statement": "Corrected list: HH.",
+      "representation": "manual-normalization"
+    }
+  ],
+  "original": {
+    "documentId": "selection-original",
+    "rules": [
+      {
+        "id": "ER11126-HH",
+        "label": "ER11126 HH listed suitability",
+        "kind": "codeSet",
+        "value": {
+          "type": "codes",
+          "members": []
+        },
+        "evidenceIds": [
+          "old-ER11126-HH"
+        ],
+        "domain": [
+          "D",
+          "HH"
+        ]
+      },
+      {
+        "id": "ER11326-HH",
+        "label": "ER11326 HH listed suitability",
+        "kind": "codeSet",
+        "value": {
+          "type": "codes",
+          "members": []
+        },
+        "evidenceIds": [
+          "old-ER11326-HH"
+        ],
+        "domain": [
+          "D",
+          "HH"
+        ]
+      },
+      {
+        "id": "ER11526-OH",
+        "label": "ER11526 OH listed suitability",
+        "kind": "codeSet",
+        "value": {
+          "type": "codes",
+          "members": [
+            "OL",
+            "BA",
+            "AAV",
+            "CP",
+            "LC",
+            "Dw"
+          ]
+        },
+        "evidenceIds": [
+          "old-ER11526-OH"
+        ],
+        "domain": [
+          "OL",
+          "BA",
+          "AAV",
+          "CP",
+          "LC",
+          "Dw",
+          "BL"
+        ]
+      },
+      {
+        "id": "ER11526-HH",
+        "label": "ER11526 HH listed suitability",
+        "kind": "codeSet",
+        "value": {
+          "type": "codes",
+          "members": []
+        },
+        "evidenceIds": [
+          "old-ER11526-HH"
+        ],
+        "domain": [
+          "D",
+          "HH"
+        ]
+      },
+      {
+        "id": "ER12726-OH",
+        "label": "ER12726 OH listed suitability",
+        "kind": "codeSet",
+        "value": {
+          "type": "codes",
+          "members": []
+        },
+        "evidenceIds": [
+          "old-ER12726-OH"
+        ],
+        "domain": [
+          "OL",
+          "BA",
+          "AAV",
+          "CP",
+          "LC",
+          "Dw",
+          "BL"
+        ]
+      },
+      {
+        "id": "ER12726-HH",
+        "label": "ER12726 HH listed suitability",
+        "kind": "codeSet",
+        "value": {
+          "type": "codes",
+          "members": []
+        },
+        "evidenceIds": [
+          "old-ER12726-HH"
+        ],
+        "domain": [
+          "D",
+          "HH"
+        ]
+      },
+      {
+        "id": "ER12726-Others",
+        "label": "ER12726 Others listed suitability",
+        "kind": "codeSet",
+        "value": {
+          "type": "codes",
+          "members": []
+        },
+        "evidenceIds": [
+          "old-ER12726-Others"
+        ],
+        "domain": [
+          "MD",
+          "MI",
+          "ASD-M",
+          "SLD"
+        ]
+      },
+      {
+        "id": "ER13026-HH",
+        "label": "ER13026 HH listed suitability",
+        "kind": "codeSet",
+        "value": {
+          "type": "codes",
+          "members": []
+        },
+        "evidenceIds": [
+          "old-ER13026-HH"
+        ],
+        "domain": [
+          "D",
+          "HH"
+        ]
+      },
+      {
+        "id": "ER13126-HH",
+        "label": "ER13126 HH listed suitability",
+        "kind": "codeSet",
+        "value": {
+          "type": "codes",
+          "members": []
+        },
+        "evidenceIds": [
+          "old-ER13126-HH"
+        ],
+        "domain": [
+          "D",
+          "HH"
+        ]
+      },
+      {
+        "id": "ER13626-HH",
+        "label": "ER13626 HH listed suitability",
+        "kind": "codeSet",
+        "value": {
+          "type": "codes",
+          "members": []
+        },
+        "evidenceIds": [
+          "old-ER13626-HH"
+        ],
+        "domain": [
+          "D",
+          "HH"
+        ]
+      },
+      {
+        "id": "ER13926-HH",
+        "label": "ER13926 HH listed suitability",
+        "kind": "codeSet",
+        "value": {
+          "type": "codes",
+          "members": []
+        },
+        "evidenceIds": [
+          "old-ER13926-HH"
+        ],
+        "domain": [
+          "D",
+          "HH"
+        ]
+      },
+      {
+        "id": "ER14026-HH",
+        "label": "ER14026 HH listed suitability",
+        "kind": "codeSet",
+        "value": {
+          "type": "codes",
+          "members": []
+        },
+        "evidenceIds": [
+          "old-ER14026-HH"
+        ],
+        "domain": [
+          "D",
+          "HH"
+        ]
+      },
+      {
+        "id": "ER14326-HH",
+        "label": "ER14326 HH listed suitability",
+        "kind": "codeSet",
+        "value": {
+          "type": "codes",
+          "members": []
+        },
+        "evidenceIds": [
+          "old-ER14326-HH"
+        ],
+        "domain": [
+          "D",
+          "HH"
+        ]
+      },
+      {
+        "id": "ER14426-HH",
+        "label": "ER14426 HH listed suitability",
+        "kind": "codeSet",
+        "value": {
+          "type": "codes",
+          "members": []
+        },
+        "evidenceIds": [
+          "old-ER14426-HH"
+        ],
+        "domain": [
+          "D",
+          "HH"
+        ]
+      },
+      {
+        "id": "ER14526-HH",
+        "label": "ER14526 HH listed suitability",
+        "kind": "codeSet",
+        "value": {
+          "type": "codes",
+          "members": []
+        },
+        "evidenceIds": [
+          "old-ER14526-HH"
+        ],
+        "domain": [
+          "D",
+          "HH"
+        ]
+      }
+    ]
+  },
+  "amendments": [
+    {
+      "id": "correction",
+      "documentId": "selection-corrigendum",
+      "after": [],
+      "changes": [
+        {
+          "ruleId": "ER11126-HH",
+          "expectedVersion": "original:ER11126-HH",
+          "before": {
+            "type": "codes",
+            "members": []
+          },
+          "after": {
+            "type": "codes",
+            "members": [
+              "HH"
+            ]
+          },
+          "evidenceIds": [
+            "new-ER11126-HH"
+          ]
+        },
+        {
+          "ruleId": "ER11326-HH",
+          "expectedVersion": "original:ER11326-HH",
+          "before": {
+            "type": "codes",
+            "members": []
+          },
+          "after": {
+            "type": "codes",
+            "members": [
+              "HH"
+            ]
+          },
+          "evidenceIds": [
+            "new-ER11326-HH"
+          ]
+        },
+        {
+          "ruleId": "ER11526-OH",
+          "expectedVersion": "original:ER11526-OH",
+          "before": {
+            "type": "codes",
+            "members": [
+              "OL",
+              "BA",
+              "AAV",
+              "CP",
+              "LC",
+              "Dw"
+            ]
+          },
+          "after": {
+            "type": "codes",
+            "members": [
+              "OL",
+              "BL",
+              "AAV",
+              "CP",
+              "LC",
+              "Dw"
+            ]
+          },
+          "evidenceIds": [
+            "new-ER11526-OH"
+          ]
+        },
+        {
+          "ruleId": "ER11526-HH",
+          "expectedVersion": "original:ER11526-HH",
+          "before": {
+            "type": "codes",
+            "members": []
+          },
+          "after": {
+            "type": "codes",
+            "members": [
+              "D",
+              "HH"
+            ]
+          },
+          "evidenceIds": [
+            "new-ER11526-HH"
+          ]
+        },
+        {
+          "ruleId": "ER12726-OH",
+          "expectedVersion": "original:ER12726-OH",
+          "before": {
+            "type": "codes",
+            "members": []
+          },
+          "after": {
+            "type": "codes",
+            "members": [
+              "OL",
+              "LC",
+              "Dw",
+              "AAV"
+            ]
+          },
+          "evidenceIds": [
+            "new-ER12726-OH"
+          ]
+        },
+        {
+          "ruleId": "ER12726-HH",
+          "expectedVersion": "original:ER12726-HH",
+          "before": {
+            "type": "codes",
+            "members": []
+          },
+          "after": {
+            "type": "codes",
+            "members": [
+              "D",
+              "HH"
+            ]
+          },
+          "evidenceIds": [
+            "new-ER12726-HH"
+          ]
+        },
+        {
+          "ruleId": "ER12726-Others",
+          "expectedVersion": "original:ER12726-Others",
+          "before": {
+            "type": "codes",
+            "members": []
+          },
+          "after": {
+            "type": "codes",
+            "members": [
+              "MD",
+              "MI",
+              "ASD-M",
+              "SLD"
+            ]
+          },
+          "evidenceIds": [
+            "new-ER12726-Others"
+          ]
+        },
+        {
+          "ruleId": "ER13026-HH",
+          "expectedVersion": "original:ER13026-HH",
+          "before": {
+            "type": "codes",
+            "members": []
+          },
+          "after": {
+            "type": "codes",
+            "members": [
+              "D",
+              "HH"
+            ]
+          },
+          "evidenceIds": [
+            "new-ER13026-HH"
+          ]
+        },
+        {
+          "ruleId": "ER13126-HH",
+          "expectedVersion": "original:ER13126-HH",
+          "before": {
+            "type": "codes",
+            "members": []
+          },
+          "after": {
+            "type": "codes",
+            "members": [
+              "D",
+              "HH"
+            ]
+          },
+          "evidenceIds": [
+            "new-ER13126-HH"
+          ]
+        },
+        {
+          "ruleId": "ER13626-HH",
+          "expectedVersion": "original:ER13626-HH",
+          "before": {
+            "type": "codes",
+            "members": []
+          },
+          "after": {
+            "type": "codes",
+            "members": [
+              "D",
+              "HH"
+            ]
+          },
+          "evidenceIds": [
+            "new-ER13626-HH"
+          ]
+        },
+        {
+          "ruleId": "ER13926-HH",
+          "expectedVersion": "original:ER13926-HH",
+          "before": {
+            "type": "codes",
+            "members": []
+          },
+          "after": {
+            "type": "codes",
+            "members": [
+              "D",
+              "HH"
+            ]
+          },
+          "evidenceIds": [
+            "new-ER13926-HH"
+          ]
+        },
+        {
+          "ruleId": "ER14026-HH",
+          "expectedVersion": "original:ER14026-HH",
+          "before": {
+            "type": "codes",
+            "members": []
+          },
+          "after": {
+            "type": "codes",
+            "members": [
+              "D",
+              "HH"
+            ]
+          },
+          "evidenceIds": [
+            "new-ER14026-HH"
+          ]
+        },
+        {
+          "ruleId": "ER14326-HH",
+          "expectedVersion": "original:ER14326-HH",
+          "before": {
+            "type": "codes",
+            "members": []
+          },
+          "after": {
+            "type": "codes",
+            "members": [
+              "D",
+              "HH"
+            ]
+          },
+          "evidenceIds": [
+            "new-ER14326-HH"
+          ]
+        },
+        {
+          "ruleId": "ER14426-HH",
+          "expectedVersion": "original:ER14426-HH",
+          "before": {
+            "type": "codes",
+            "members": []
+          },
+          "after": {
+            "type": "codes",
+            "members": [
+              "HH"
+            ]
+          },
+          "evidenceIds": [
+            "new-ER14426-HH"
+          ]
+        },
+        {
+          "ruleId": "ER14526-HH",
+          "expectedVersion": "original:ER14526-HH",
+          "before": {
+            "type": "codes",
+            "members": []
+          },
+          "after": {
+            "type": "codes",
+            "members": [
+              "HH"
+            ]
+          },
+          "evidenceIds": [
+            "new-ER14526-HH"
+          ]
+        }
+      ],
+      "summary": "Correct listed suitability in 12 post codes; group-specific changes only."
+    }
+  ],
+  "factDefinitions": [
+    {
+      "id": "post",
+      "label": "Post code",
+      "kind": "code",
+      "options": [
+        "ER11126",
+        "ER11326",
+        "ER11526",
+        "ER12726",
+        "ER13026",
+        "ER13126",
+        "ER13626",
+        "ER13926",
+        "ER14026",
+        "ER14326",
+        "ER14426",
+        "ER14526"
+      ]
+    },
+    {
+      "id": "group",
+      "label": "Suitability group",
+      "kind": "code",
+      "options": [
+        "HH",
+        "OH",
+        "Others"
+      ]
+    },
+    {
+      "id": "code",
+      "label": "Suitability code",
+      "kind": "code",
+      "options": [
+        "D",
+        "HH",
+        "OL",
+        "BA",
+        "AAV",
+        "CP",
+        "LC",
+        "Dw",
+        "BL",
+        "MD",
+        "MI",
+        "ASD-M",
+        "SLD"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "check-ER11126-HH",
+      "label": "ER11126 HH listed suitability",
+      "ruleId": "ER11126-HH",
+      "factId": "code",
+      "operator": "codeInSet",
+      "evidenceIds": [
+        "old-ER11126-HH"
+      ],
+      "appliesWhen": [
+        {
+          "factId": "post",
+          "equals": "ER11126"
+        },
+        {
+          "factId": "group",
+          "equals": "HH"
+        }
+      ]
+    },
+    {
+      "id": "check-ER11326-HH",
+      "label": "ER11326 HH listed suitability",
+      "ruleId": "ER11326-HH",
+      "factId": "code",
+      "operator": "codeInSet",
+      "evidenceIds": [
+        "old-ER11326-HH"
+      ],
+      "appliesWhen": [
+        {
+          "factId": "post",
+          "equals": "ER11326"
+        },
+        {
+          "factId": "group",
+          "equals": "HH"
+        }
+      ]
+    },
+    {
+      "id": "check-ER11526-OH",
+      "label": "ER11526 OH listed suitability",
+      "ruleId": "ER11526-OH",
+      "factId": "code",
+      "operator": "codeInSet",
+      "evidenceIds": [
+        "old-ER11526-OH"
+      ],
+      "appliesWhen": [
+        {
+          "factId": "post",
+          "equals": "ER11526"
+        },
+        {
+          "factId": "group",
+          "equals": "OH"
+        }
+      ]
+    },
+    {
+      "id": "check-ER11526-HH",
+      "label": "ER11526 HH listed suitability",
+      "ruleId": "ER11526-HH",
+      "factId": "code",
+      "operator": "codeInSet",
+      "evidenceIds": [
+        "old-ER11526-HH"
+      ],
+      "appliesWhen": [
+        {
+          "factId": "post",
+          "equals": "ER11526"
+        },
+        {
+          "factId": "group",
+          "equals": "HH"
+        }
+      ]
+    },
+    {
+      "id": "check-ER12726-OH",
+      "label": "ER12726 OH listed suitability",
+      "ruleId": "ER12726-OH",
+      "factId": "code",
+      "operator": "codeInSet",
+      "evidenceIds": [
+        "old-ER12726-OH"
+      ],
+      "appliesWhen": [
+        {
+          "factId": "post",
+          "equals": "ER12726"
+        },
+        {
+          "factId": "group",
+          "equals": "OH"
+        }
+      ]
+    },
+    {
+      "id": "check-ER12726-HH",
+      "label": "ER12726 HH listed suitability",
+      "ruleId": "ER12726-HH",
+      "factId": "code",
+      "operator": "codeInSet",
+      "evidenceIds": [
+        "old-ER12726-HH"
+      ],
+      "appliesWhen": [
+        {
+          "factId": "post",
+          "equals": "ER12726"
+        },
+        {
+          "factId": "group",
+          "equals": "HH"
+        }
+      ]
+    },
+    {
+      "id": "check-ER12726-Others",
+      "label": "ER12726 Others listed suitability",
+      "ruleId": "ER12726-Others",
+      "factId": "code",
+      "operator": "codeInSet",
+      "evidenceIds": [
+        "old-ER12726-Others"
+      ],
+      "appliesWhen": [
+        {
+          "factId": "post",
+          "equals": "ER12726"
+        },
+        {
+          "factId": "group",
+          "equals": "Others"
+        }
+      ]
+    },
+    {
+      "id": "check-ER13026-HH",
+      "label": "ER13026 HH listed suitability",
+      "ruleId": "ER13026-HH",
+      "factId": "code",
+      "operator": "codeInSet",
+      "evidenceIds": [
+        "old-ER13026-HH"
+      ],
+      "appliesWhen": [
+        {
+          "factId": "post",
+          "equals": "ER13026"
+        },
+        {
+          "factId": "group",
+          "equals": "HH"
+        }
+      ]
+    },
+    {
+      "id": "check-ER13126-HH",
+      "label": "ER13126 HH listed suitability",
+      "ruleId": "ER13126-HH",
+      "factId": "code",
+      "operator": "codeInSet",
+      "evidenceIds": [
+        "old-ER13126-HH"
+      ],
+      "appliesWhen": [
+        {
+          "factId": "post",
+          "equals": "ER13126"
+        },
+        {
+          "factId": "group",
+          "equals": "HH"
+        }
+      ]
+    },
+    {
+      "id": "check-ER13626-HH",
+      "label": "ER13626 HH listed suitability",
+      "ruleId": "ER13626-HH",
+      "factId": "code",
+      "operator": "codeInSet",
+      "evidenceIds": [
+        "old-ER13626-HH"
+      ],
+      "appliesWhen": [
+        {
+          "factId": "post",
+          "equals": "ER13626"
+        },
+        {
+          "factId": "group",
+          "equals": "HH"
+        }
+      ]
+    },
+    {
+      "id": "check-ER13926-HH",
+      "label": "ER13926 HH listed suitability",
+      "ruleId": "ER13926-HH",
+      "factId": "code",
+      "operator": "codeInSet",
+      "evidenceIds": [
+        "old-ER13926-HH"
+      ],
+      "appliesWhen": [
+        {
+          "factId": "post",
+          "equals": "ER13926"
+        },
+        {
+          "factId": "group",
+          "equals": "HH"
+        }
+      ]
+    },
+    {
+      "id": "check-ER14026-HH",
+      "label": "ER14026 HH listed suitability",
+      "ruleId": "ER14026-HH",
+      "factId": "code",
+      "operator": "codeInSet",
+      "evidenceIds": [
+        "old-ER14026-HH"
+      ],
+      "appliesWhen": [
+        {
+          "factId": "post",
+          "equals": "ER14026"
+        },
+        {
+          "factId": "group",
+          "equals": "HH"
+        }
+      ]
+    },
+    {
+      "id": "check-ER14326-HH",
+      "label": "ER14326 HH listed suitability",
+      "ruleId": "ER14326-HH",
+      "factId": "code",
+      "operator": "codeInSet",
+      "evidenceIds": [
+        "old-ER14326-HH"
+      ],
+      "appliesWhen": [
+        {
+          "factId": "post",
+          "equals": "ER14326"
+        },
+        {
+          "factId": "group",
+          "equals": "HH"
+        }
+      ]
+    },
+    {
+      "id": "check-ER14426-HH",
+      "label": "ER14426 HH listed suitability",
+      "ruleId": "ER14426-HH",
+      "factId": "code",
+      "operator": "codeInSet",
+      "evidenceIds": [
+        "old-ER14426-HH"
+      ],
+      "appliesWhen": [
+        {
+          "factId": "post",
+          "equals": "ER14426"
+        },
+        {
+          "factId": "group",
+          "equals": "HH"
+        }
+      ]
+    },
+    {
+      "id": "check-ER14526-HH",
+      "label": "ER14526 HH listed suitability",
+      "ruleId": "ER14526-HH",
+      "factId": "code",
+      "operator": "codeInSet",
+      "evidenceIds": [
+        "old-ER14526-HH"
+      ],
+      "appliesWhen": [
+        {
+          "factId": "post",
+          "equals": "ER14526"
+        },
+        {
+          "factId": "group",
+          "equals": "HH"
+        }
+      ]
+    }
+  ]
+}

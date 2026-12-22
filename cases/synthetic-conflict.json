@@ -1,0 +1,192 @@
+{
+  "schemaVersion": 1,
+  "id": "synthetic-conflict",
+  "title": "Synthetic overlapping amendments",
+  "scope": "Fictional demonstration only. Neither notice nor dates represent a real recruitment process.",
+  "asOf": "2026-06-05",
+  "timeZone": "Asia/Kolkata",
+  "documents": [
+    {
+      "id": "synthetic-original",
+      "title": "Fictional original",
+      "publishedOn": "2026-06-01",
+      "origin": "synthetic"
+    },
+    {
+      "id": "synthetic-a",
+      "title": "Fictional A",
+      "publishedOn": "2026-06-02",
+      "origin": "synthetic"
+    },
+    {
+      "id": "synthetic-b",
+      "title": "Fictional B",
+      "publishedOn": "2026-06-03",
+      "origin": "synthetic"
+    },
+    {
+      "id": "synthetic-c",
+      "title": "Fictional C",
+      "publishedOn": "2026-06-04",
+      "origin": "synthetic"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "original-rule",
+      "documentId": "synthetic-original",
+      "locator": "Synthetic scenario",
+      "statement": "Fictional deadline, dependent cutoff, fixed reference.",
+      "representation": "synthetic"
+    },
+    {
+      "id": "a-rule",
+      "documentId": "synthetic-a",
+      "locator": "Synthetic scenario",
+      "statement": "Fictional A update.",
+      "representation": "synthetic"
+    },
+    {
+      "id": "b-rule",
+      "documentId": "synthetic-b",
+      "locator": "Synthetic scenario",
+      "statement": "Fictional B update.",
+      "representation": "synthetic"
+    },
+    {
+      "id": "c-rule",
+      "documentId": "synthetic-c",
+      "locator": "Synthetic scenario",
+      "statement": "Fictional C update.",
+      "representation": "synthetic"
+    }
+  ],
+  "original": {
+    "documentId": "synthetic-original",
+    "rules": [
+      {
+        "id": "deadline",
+        "label": "Deadline",
+        "kind": "date",
+        "value": {
+          "type": "literal",
+          "value": "2026-06-10"
+        },
+        "evidenceIds": [
+          "original-rule"
+        ]
+      },
+      {
+        "id": "dependent",
+        "label": "Dependent cutoff",
+        "kind": "date",
+        "value": {
+          "type": "ref",
+          "ruleId": "deadline"
+        },
+        "evidenceIds": [
+          "original-rule"
+        ]
+      },
+      {
+        "id": "fixed",
+        "label": "Fixed date",
+        "kind": "date",
+        "value": {
+          "type": "literal",
+          "value": "2026-08-01"
+        },
+        "evidenceIds": [
+          "original-rule"
+        ]
+      }
+    ]
+  },
+  "amendments": [
+    {
+      "id": "A",
+      "documentId": "synthetic-a",
+      "after": [],
+      "changes": [
+        {
+          "ruleId": "deadline",
+          "expectedVersion": "original:deadline",
+          "before": {
+            "type": "literal",
+            "value": "2026-06-10"
+          },
+          "after": {
+            "type": "literal",
+            "value": "2026-06-15"
+          },
+          "evidenceIds": [
+            "a-rule"
+          ]
+        }
+      ],
+      "summary": "Fictional A updates deadline."
+    },
+    {
+      "id": "B",
+      "documentId": "synthetic-b",
+      "after": [],
+      "changes": [
+        {
+          "ruleId": "deadline",
+          "expectedVersion": "original:deadline",
+          "before": {
+            "type": "literal",
+            "value": "2026-06-10"
+          },
+          "after": {
+            "type": "literal",
+            "value": "2026-06-20"
+          },
+          "evidenceIds": [
+            "b-rule"
+          ]
+        }
+      ],
+      "summary": "Fictional B independently updates deadline."
+    }
+  ],
+  "factDefinitions": [
+    {
+      "id": "attempt",
+      "label": "Hypothetical attempt",
+      "kind": "date"
+    }
+  ],
+  "checks": [
+    {
+      "id": "deadline-check",
+      "label": "Deadline timing",
+      "ruleId": "deadline",
+      "factId": "attempt",
+      "operator": "dateOnOrBefore",
+      "evidenceIds": [
+        "original-rule"
+      ]
+    },
+    {
+      "id": "dependent-check",
+      "label": "Dependent timing",
+      "ruleId": "dependent",
+      "factId": "attempt",
+      "operator": "dateOnOrBefore",
+      "evidenceIds": [
+        "original-rule"
+      ]
+    },
+    {
+      "id": "fixed-check",
+      "label": "Fixed timing",
+      "ruleId": "fixed",
+      "factId": "attempt",
+      "operator": "dateOnOrBefore",
+      "evidenceIds": [
+        "original-rule"
+      ]
+    }
+  ]
+}
