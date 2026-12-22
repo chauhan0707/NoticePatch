@@ -50,9 +50,14 @@ export function canonical(value) {
 export const equal = (a, b) => JSON.stringify(canonical(a)) === JSON.stringify(canonical(b));
 
 export function deepFreeze(value) {
-  if (value !== null && typeof value === 'object') {
-    for (const item of Object.values(value)) deepFreeze(item);
-    Object.freeze(value);
+  // Reports share dependency and diagnostic objects across many rules.
+  const seen = new WeakSet();
+  function freeze(item) {
+    if (item === null || typeof item !== 'object' || seen.has(item)) return;
+    seen.add(item);
+    for (const child of Object.values(item)) freeze(child);
+    Object.freeze(item);
   }
+  freeze(value);
   return value;
 }
