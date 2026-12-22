@@ -1,18 +1,21 @@
 # NoticePatch | Project state
 
-22 December 2026, India Standard Time. Understand and Plan complete. Next stage is Build.
+22 December 2026, India Standard Time. Understand, Plan and deterministic core Build complete. Browser Build is next.
 
 ## Current status
 
 - Individual competition entry, internal submission target 28 December 2026 and final deadline 29 December 2026. Initial development estimate 42 hours and additional spending ₹0, developer-reported. The remaining-hours allocation below is an estimate, not measured time consumed.
-- Persistent local Git repository on `main` initialized on 22 December. Initial discovery commit `33da7c9d33ece5918a77d03113ff9756728540b5` preserves the original discovery byte content. No remote, publication, production implementation, application tests, benchmark runs or deployment yet.
+- Persistent local Git repository on `main` initialized on 22 December. Discovery commit `f9e64bd8ffa938364ff6d061a27b66ecdabe6529` and Plan commit `154233f1a6d4e329c416f45f986b29249d1350ed` have corrected, developer-confirmed public attribution. Their trees, messages, original timestamps and chronological order were verified unchanged. The old-to-new mapping is recorded privately. No remote or publication yet.
 - Official-source research supports both historical SSC cases. `docs/discovery.md` is preserved. `docs/architecture.md` defines v1 data contracts and pure deterministic engine behavior, and `docs/acceptance.md` specifies independently checked expected cases and release gates before implementation.
 - Browser-first JavaScript ES modules, HTML/CSS, Node built-in testing, GitHub Pages and GitHub Actions are accepted project architecture. Manually verified structured data and validated import define MVP input, with wider document extraction deferred.
-- Original Task 01 artifacts and its completed user-facing transcript, tool activity and recorded turn usage have been preserved in a private directory outside Git. Task 01 and Task 02 were completed in the same Codex thread as distinct turns; task-specific originals and telemetry are kept private.
+- Original Task 01 artifacts and completed Task 01/02 user-facing transcripts, tool activity and available turn telemetry have been preserved outside Git. Task 03 evidence is indexed as an active turn. The actual Task 03 model is GPT-6.2 Sol, Medium, matching the developer's selection for implementation under established contracts.
+- `src/core/` now implements bounded structured validation, deterministic versioned replay, fixed/dependent rule resolution, candidate criterion evaluation and traceable outcomes. `cases/` contains two real manually normalized historical cases and one explicitly synthetic conflict case with a manifest. These are data files, and no SSC-specific branches appear in core modules.
+- `node --test --test-reporter=spec` initially ran 89 passing tests; subsequent candidate accessor and diagnostic hardening added one regression. `npm test` ran 90 tests, 90 passed, 0 failed/skipped. All 53 frozen primary oracle rows passed and the four additional S19/X09–X11 quality rows passed. No expected oracle changes. No baseline was run during core Build; independent comprehensive Test remains pending.
+- No frontend, UI import workflow, GitHub Actions, public deployment or benchmark comparator is implemented yet. Core `parseCase` accepts new supported JSON cases and can be integrated into the planned validation/review UI.
 
 ## Environment and outstanding risks
 
-Windows with PowerShell, Git 2.47.1, Python 3.13.17, Node v24.11.1 and npm available. Git was initialized and committed using the existing user identity. GitHub CLI is unavailable on PATH; GitHub access/Pages account and public deployment are untested. Local static delivery and Node verification need no paid dependency. The workspace's shell network is restricted.
+Windows with PowerShell, Git 2.47.1, Python 3.13.17, Node v24.11.1 and npm available. The developer confirmed local Git identity for GitHub username `chauhan0707` using its noreply address, and authorized the correction of the two unpublished commits. GitHub CLI is unavailable on PATH; GitHub access/Pages account and public deployment are untested. Local static delivery and Node verification need no paid dependency. The workspace's shell network is restricted.
 
 The developer reports a separate-account Python experiment on 21 December, with 10 passing tests, 58/58 assertions over 17 scenarios and a naive baseline of 49/58. The preliminary work is unverified, was not imported, and establishes no PDF-extraction reliability. Independently assemble all source data and tests in this repository. [The organizer's public page](https://www.geeksforgeeks.org/build-with-codex) does not establish whether the previous experiment or cross-account evidence is eligible. Check the actual invitation/rules, disclose provenance and confirm the required Evidence Pack file format/limit before submission.
 
@@ -34,12 +37,11 @@ Plan for 34 hours of remaining work plus a 2-hour contingency, against the initi
 
 Target daily checkpoints around 22–23 December core, 24–25 December UI/tests, 26 December review/document, 27 December ship/automation and 28 December submission buffer. Actual availability and progress determine compression. If time tight, cut cosmetic features, optional exports and broad cases. Keep two verified cases, supported imports, source traces, conflicts, tests and the runnable demo. Record actual model/effort from logs per task, with rationale, without assuming suggested settings were used. Skills are useful only when their real task fit improves delivery (for example browser use for smoke checking or document tooling for a required PDF Evidence Pack).
 
-## Next task — Task 03 Build, core before UI
+## Next task — browser Build
 
-1. Open Codex on this local repo root; consult `AGENTS.md`, architecture and acceptance oracles. Confirm clean Git status and the initial Plan commit.
-2. Create `package.json` (ES modules, no dependencies), core modules and Node tests. Implement strict bounded parsing/validation first, then stable version-aware replay, graph resolution and criterion comparison. Build a minimal synthetic fixture and verify malformed, stale, conflict and dependency cases against X oracles. Pure engine should evaluate unfamiliar valid cases without edits.
-3. Independently normalize original and amended CGL and Selection Post data against the official clauses and transcribe C/S expected outcomes. Verify both direct and derived results, then commit. Do not import the other account's prototype.
-4. Implement browser interactions and guided file import using the same core. Stop scope expansion until the real-case demo and verification contracts work. Reserve full test/benchmark, review, docs, deployment and CI verification for the scheduled stages.
+1. Use this repository, `AGENTS.md`, `docs/architecture.md`, and `docs/acceptance.md`. Run `npm test` to verify the core. Preserve the frozen oracle rows and independently sourced provenance.
+2. Implement the static browser interactions and guided file import directly against `src/core/index.js`; use `cases/manifest.json`, bundled JSON and candidate presets. Keep data and evaluation logic out of UI code. Provide the default CGL reopening walkthrough, Selection Post BL/BA toggle, conflict example, rule/source inspection and validated import preview before activation.
+3. Complete the comprehensive independent Test stage including adversarial coverage, comparator/benchmark command, real-case source rechecks and browser smoke. No baseline results or release claims until verified. Stop scope expansion until the demo works.
 
 ## Lifecycle
 
@@ -47,7 +49,7 @@ Target daily checkpoints around 22–23 December core, 24–25 December UI/tests
 | --- | --- |
 | Understand | Complete |
 | Plan | Complete |
-| Build | Next |
+| Build | Core complete; frontend next |
 | Test | Pending |
 | Review | Pending |
 | Document | Pending |
