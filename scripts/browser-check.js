@@ -98,7 +98,7 @@ try {
     catch(e) { results.push({name,pass:false,error:String(e.stack ?? e)}); log('FAIL '+name+': '+e.message); }
   }
   const click = selector => js('document.querySelector('+JSON.stringify(selector)+').click()');
-  const set = (selector,value) => js('(()=>{const x=document.querySelector('+JSON.stringify(selector)+');x.value='+JSON.stringify(value)+';x.dispatchEvent(new Event("change"));})()');
+  const set = (selector,value) => js('(()=>{const x=document.querySelector('+JSON.stringify(selector)+');x.value='+JSON.stringify(value)+';x.dispatchEvent(new Event("change",{bubbles:true}));})()');
   const choose = id => set('#case-picker',id);
   async function key(key,code,vk) {
     await send('Input.dispatchKeyEvent',{type:'keyDown',key,code,windowsVirtualKeyCode:vk});
@@ -371,10 +371,215 @@ try {
     await wait('scrollY===0');
     await shot('mobile-top-final');
   });
+  const guidedInputs = {
+    title:'Northbank archivist recruitment',origin:'synthetic',
+    originalTitle:'Northbank archivist notice',originalDate:'2026-10-01',
+    amendmentTitle:'Northbank amendment',amendmentDate:'2026-10-08',
+    pattern:'deadline',deadlineType:'application',oldDate:'2026-10-12',newDate:'2026-10-19',
+    originalLocator:'Clause 2',originalClause:'Applications close on 12 October.',
+    amendmentLocator:'Clause 1',amendmentClause:'Applications now close on 19 October.',
+    dependent:'yes',dependentLabel:'Certificate cutoff',dependentLocator:'Clause 4',
+    dependentClause:'Certificate required by application closing date.',
+    fixed:'yes',fixedLabel:'Education cutoff',fixedDate:'2026-10-15',
+    fixedLocator:'Clause 5',fixedClause:'Education completion remains fixed on 15 October.',
+    primaryFact:'Submission date',dependentFact:'Certificate date',fixedFact:'Education completion date'
+  };
+  const guidedProfile = {primary:'2026-10-17',dependent:'2026-10-19',fixed:'2026-10-16'};
+  const fill = async (object,keys) => {
+    for (const name of keys) {
+      const selector = '#builder-'+name;
+      assert.ok(await js('(()=>{const c=document.querySelector('+JSON.stringify(selector)+');return !!c.getClientRects().length&&!c.disabled})()'),'Field unavailable: '+name);
+      await set(selector,object[name]);
+    }
+  };
+  const sourceFields = ['title','origin','originalTitle','originalDate','amendmentTitle','amendmentDate'];
+  const sourceClauses = ['originalLocator','originalClause','amendmentLocator','amendmentClause'];
+  async function nextBuilder() { await click('#builder-next'); }
+  async function fillDeadline(overrides={}) {
+    const data = {...guidedInputs,...overrides};
+    await fill(data,sourceFields);
+    if(data.origin==='official') await fill(data,['originalUrl','amendmentUrl']);
+    await nextBuilder();
+    await fill(data,['pattern','deadlineType','oldDate','newDate',...sourceClauses,'dependent',
+      'dependentLabel','dependentLocator','dependentClause','fixed','fixedLabel','fixedDate','fixedLocator','fixedClause']);
+    await nextBuilder();
+    await fill(data,['primaryFact','dependentFact','fixedFact']);
+    await nextBuilder();
+  }
+  async function datesFacts() {
+    for (const [id,value] of Object.entries(guidedProfile)) await set('#fact-'+id,value);
+    assert.deepEqual(await rowStatus('primary'),['unmet','met','gained']);
+    assert.deepEqual(await rowStatus('dependent'),['unmet','met','gained']);
+    assert.deepEqual(await rowStatus('fixed'),['unmet','unmet','unchanged']);
+  }
+  await run('guided desktop: new deadline case, dependent and fixed values, source and downloaded reimport',async()=>{
+    await send('Emulation.setDeviceMetricsOverride',{width:1366,height:768,deviceScaleFactor:1,mobile:false});
+    await choose(cgl.id);
+    await keyboardActivate('#builder-open');
+    assert.equal(await js("document.querySelector('#builder-dialog').open"),true);
+    await fill(guidedInputs,sourceFields);
+    await shot('guided-desktop-sources');
+    await nextBuilder();
+    await fill(guidedInputs,['pattern','deadlineType','oldDate','newDate',...sourceClauses]);
+    await js("document.querySelector('#builder-pattern').scrollIntoView({block:'center',behavior:'instant'})");
+    await shot('guided-desktop-rule-entry');
+    await fill(guidedInputs,['dependent','dependentLabel','dependentLocator','dependentClause','fixed','fixedLabel','fixedDate','fixedLocator','fixedClause']);
+    await js("document.querySelector('#builder-dependent').scrollIntoView({block:'center',behavior:'instant'})");
+    await shot('guided-desktop-linked-condition');
+    await js("document.querySelector('#builder-fixedDate').scrollIntoView({block:'center',behavior:'instant'})");
+    await shot('guided-desktop-fixed-condition');
+    await nextBuilder();
+    await fill(guidedInputs,['primaryFact','dependentFact','fixedFact']);
+    await shot('guided-desktop-facts');
+    await nextBuilder();
+    assert.equal(await js("document.querySelector('#builder-use').disabled"),false);
+    assert.match(await js("document.querySelector('#builder-preview').innerText"),/12 Oct 2026 → 19 Oct 2026/);
+    assert.match(await js("document.querySelector('#builder-preview').innerText"),/15 Oct 2026 → 15 Oct 2026/);
+    assert.match(await js("document.querySelector('#case-heading').innerText"),/CGL/);
+    await shot('guided-desktop-review');
+    await send('Browser.setDownloadBehavior',{behavior:'allow',downloadPath:output});
+    await click('#builder-download');
+    let downloaded;
+    const downloadFile=path.join(output,'noticepatch-guided-case.json');
+    for(let i=0;i<60;i++) {
+      try { downloaded=await readFile(downloadFile,'utf8'); break; } catch {}
+      await sleep(100);
+    }
+    assert.ok(downloaded,'Actual JSON download not found');
+    const caseData=JSON.parse(downloaded);
+    await click('#builder-use');
+    assert.equal(await js("document.querySelector('#case-picker').value"),'guided');
+    assert.match(await js("document.querySelector('#case-heading').innerText"),/user-supplied sources unverified/);
+    await datesFacts();
+    await compareAll(caseData,guidedProfile);
+    const afterDirectory = path.join(output,'after-activation');
+    await mkdir(afterDirectory,{recursive:true});
+    await send('Browser.setDownloadBehavior',{behavior:'allow',downloadPath:afterDirectory});
+    await click('#case-heading button');
+    let afterDownload;
+    for(let i=0;i<60;i++) {
+      try { afterDownload=await readFile(path.join(afterDirectory,'noticepatch-guided-case.json'),'utf8'); break; } catch {}
+      await sleep(100);
+    }
+    assert.equal(afterDownload,downloaded,'Active case JSON must match reviewed download and omit candidate values');
+    await js("window.scrollTo({top:0,behavior:'instant'})");
+    await shot('guided-desktop-impact');
+    await click('#rule-list [data-row=dependent] summary');
+    await wait("document.querySelector('#rule-list [data-row=dependent] .detail-body')");
+    assert.match(await js("document.querySelector('#rule-list [data-row=dependent] .detail-body').innerText"),/Clause 1.*?Applications now close on 19 October/s);
+    await js("document.querySelector('#rule-list [data-row=dependent]').scrollIntoView({block:'start',behavior:'instant'})");
+    await shot('guided-desktop-dependency');
+    await click('#import-open');
+    await send('DOM.enable');
+    const {root}=await send('DOM.getDocument');
+    const {nodeId}=await send('DOM.querySelector',{nodeId:root.nodeId,selector:'#import-file'});
+    await send('DOM.setFileInputFiles',{nodeId,files:[downloadFile]});
+    await wait("!document.querySelector('#import-use').disabled");
+    await click('#import-use');
+    await datesFacts();
+    await compareAll(caseData,guidedProfile);
+    assert.match(await js("document.querySelector('#case-heading').innerText"),/sources declared by importer/);
+  });
+  await run('guided rejected review, required inputs, invalid dates, unsafe URL and cancellation preserve active facts',async()=>{
+    const before = await js("document.querySelector('#case-heading').innerText");
+    await click('#builder-open');
+    await nextBuilder();
+    assert.match(await js("document.querySelector('#builder-progress').innerText"),/Step 1/);
+    await fill(guidedInputs,sourceFields);
+    await set('#builder-originalDate','2026-02-30');
+    await nextBuilder();
+    assert.match(await js("document.querySelector('#builder-progress').innerText"),/Step 1/);
+    await click('#builder-close');
+    await click('#builder-open');
+    await fillDeadline({origin:'official',originalUrl:'https://user:pass@example.org/',amendmentUrl:'https://example.org/notice'});
+    assert.equal(await js("document.querySelector('#builder-use').disabled"),true);
+    assert.equal(await js("document.querySelector('#builder-download').disabled"),true);
+    assert.match(await js("document.querySelector('#builder-error').innerText"),/credential-free HTTPS/);
+    await shot('guided-validation');
+    assert.equal(await js("document.querySelector('#case-heading').innerText"),before);
+    assert.deepEqual(await rowStatus('primary'),['unmet','met','gained']);
+    await key('Escape','Escape',27);
+    assert.equal(await js("document.querySelector('#builder-dialog').open"),false);
+    await click('#builder-open');
+    await click('#builder-example');
+    await nextBuilder(); await nextBuilder(); await nextBuilder();
+    assert.equal(await js("document.querySelector('#builder-use').disabled"),false);
+    await click('#builder-back');
+    await set('#builder-primaryFact','');
+    await nextBuilder();
+    assert.match(await js("document.querySelector('#builder-progress').innerText"),/Step 3/);
+    await click('#builder-close');
+    assert.equal(await js("document.querySelector('#case-heading').innerText"),before);
+    assert.deepEqual(await rowStatus('primary'),['unmet','met','gained']);
+  });
+  await run('guided mobile: post-specific suitability gain and loss and usable layout',async()=>{
+    await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+    await click('#builder-open');
+    const data={...guidedInputs,title:'Northbank technician',originalTitle:'Northbank technician notice',amendmentTitle:'Northbank technician amendment',pattern:'suitability',
+      originalClause:'A and C listed.',
+      amendmentClause:'B and C listed.',post:'NT-4',group:'Vision',domain:'A,B,C',oldCodes:'A,C',newCodes:'B,C',primaryFact:'Category code'};
+    await fill(data,sourceFields);
+    await shot('guided-mobile-sources');
+    await nextBuilder();
+    await fill(data,['pattern','post','group','domain','oldCodes','newCodes',...sourceClauses]);
+    const layout=await js("({width:innerWidth,dialog:document.querySelector('#builder-dialog').clientWidth,scroll:document.querySelector('#builder-dialog').scrollWidth,overflow:[...document.querySelectorAll('#builder-dialog input,#builder-dialog select,#builder-dialog textarea')].filter(e=>e.getBoundingClientRect().width>innerWidth).length})");
+    assert.ok(layout.scroll<=layout.dialog+1 && layout.overflow===0,JSON.stringify(layout));
+    await js("document.querySelector('#builder-post').closest('fieldset').scrollIntoView({block:'start',behavior:'instant'})");
+    await shot('guided-mobile-rules');
+    await nextBuilder();
+    await fill(data,['primaryFact']);
+    await nextBuilder();
+    assert.equal(await js("document.querySelector('#builder-use').disabled"),false);
+    assert.match(await js("document.querySelector('#builder-preview').innerText"),/A, C → B, C/);
+    await shot('guided-mobile-review');
+    await click('#builder-use');
+    assert.deepEqual(await rowStatus('primary'),['unknown','unknown','unresolved']);
+    await set('#fact-post','NT-4'); await set('#fact-group','Vision');
+    await set('#fact-primary','B');
+    assert.deepEqual(await rowStatus('primary'),['unmet','met','gained']);
+    await js("document.querySelector('#results').scrollIntoView({block:'start',behavior:'instant'})");
+    await shot('guided-mobile-gain');
+    await set('#fact-primary','A');
+    assert.deepEqual(await rowStatus('primary'),['met','unmet','lost']);
+    await js("document.querySelector('#results').scrollIntoView({block:'start',behavior:'instant'})");
+    await shot('guided-mobile-impact');
+    const activeLayout=await js("({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth})");
+    assert.ok(activeLayout.scroll<=activeLayout.width+1,JSON.stringify(activeLayout));
+    assert.deepEqual(await js("[localStorage.length,sessionStorage.length,document.cookie]"),[0,0,'']);
+  });
+  await run('guided mobile example and hostile text review: source claims stay literal and cancellation preserves active case',async()=>{
+    await click('#builder-open');
+    await click('#builder-example');
+    await set('#builder-title','<img src=x onerror="window.injected=true">');
+    await nextBuilder();
+    await set('#builder-originalClause','<script>window.injected=true</script>');
+    await nextBuilder(); await nextBuilder();
+    assert.equal(await js("document.querySelector('#builder-use').disabled"),false);
+    assert.match(await js("document.querySelector('#builder-preview').innerText"),/<img src=x/);
+    assert.match(await js("document.querySelector('#builder-preview').innerText"),/<script>window.injected=true/);
+    assert.equal(await js("Boolean(window.injected)||Boolean(document.querySelector('#builder-preview img,#builder-preview script'))"),false);
+    await shot('guided-mobile-literal');
+    await click('#builder-close');
+    assert.deepEqual(await rowStatus('primary'),['met','unmet','lost']);
+    assert.match(await js("document.querySelector('#case-heading').innerText"),/Northbank technician/);
+  });
+  await run('guided declared source URLs remain user claims and are rendered securely',async()=>{
+    await send('Emulation.setDeviceMetricsOverride',{width:1366,height:768,deviceScaleFactor:1,mobile:false});
+    await click('#builder-open');
+    await fillDeadline({title:'Test-only declared-source case',origin:'official',
+      originalUrl:'https://example.org/original',amendmentUrl:'https://example.org/amendment'});
+    assert.equal(await js("document.querySelector('#builder-use').disabled"),false);
+    assert.match(await js("document.querySelector('#builder-preview').innerText"),/source claims are declared and unverified/);
+    await click('#builder-use');
+    assert.match(await js("document.querySelector('#case-heading').innerText"),/user-supplied sources unverified/);
+    assert.deepEqual(await js("Array.from(document.querySelectorAll('#history a'),a=>[a.href,a.target,a.rel])"),
+      [['https://example.org/original','_blank','noopener noreferrer'],['https://example.org/amendment','_blank','noopener noreferrer']]);
+    assert.match(await js("document.querySelector('#history').textContent"),/Declared official/);
+  });
   await run('no page errors, failed assets, or unexpected external requests',async()=>{
     await sleep(150);
     assert.deepEqual(errors,[]);
-    assert.deepEqual(requests.filter(url=>!url.startsWith(origin+'/')&&!url.startsWith('data:')),[]);
+    assert.deepEqual(requests.filter(url=>!url.startsWith(origin+'/')&&!url.startsWith('data:')&&!url.startsWith('blob:'+origin+'/')),[]);
   });
   await send('Browser.close').catch(()=>{});
 } catch(e) {

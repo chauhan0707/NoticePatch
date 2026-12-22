@@ -106,3 +106,7 @@ Default to CGL with a hypothetical 24 June submission and optional category stat
 ## Build, CI and release
 
 Create `package.json` with `type: module`, `test` as `node --test`, `benchmark` as `node scripts/benchmark.js`, private package and no dependencies. Serve locally via `python -m http.server 8000 --bind 127.0.0.1`. Relative module/data links must work under `/NoticePatch/`; no client routing or deployment secrets. Keep assets local. CI GitHub Actions on pushes and pull requests runs Node tests and the benchmark with read-only contents permission. Add Pages deployment through a separate manual or main-branch workflow using the static site files and minimal permissions when Ship is authorized. Verify the live URL and provide an offline runnable release with setup instructions as a fallback.
+
+### Guided case creation
+
+A bounded browser form can construct a new v1 case from two user-described sources and the supported date or suitability patterns. It passes generated JSON through the existing parser and validator, evaluates the same core for review, and uses the existing activation pathway. Consult [the guided case workflow](guided-case-builder.md) for controls, supported shapes, independent expected outcomes and verification. The schema and engine contracts above remain applicable.
