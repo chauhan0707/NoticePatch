@@ -1,6 +1,6 @@
 # NoticePatch | Project state
 
-22 December 2026, India Standard Time. Understand, Plan and deterministic core Build complete. Browser Build is next.
+22 December 2026, India Standard Time. Understand, Plan and Build complete. Comprehensive Test is next.
 
 ## Current status
 
@@ -8,10 +8,13 @@
 - Persistent local Git repository on `main` initialized on 22 December. Discovery commit `f9e64bd8ffa938364ff6d061a27b66ecdabe6529` and Plan commit `154233f1a6d4e329c416f45f986b29249d1350ed` have corrected, developer-confirmed public attribution. Their trees, messages, original timestamps and chronological order were verified unchanged. The old-to-new mapping is recorded privately. No remote or publication yet.
 - Official-source research supports both historical SSC cases. `docs/discovery.md` is preserved. `docs/architecture.md` defines v1 data contracts and pure deterministic engine behavior, and `docs/acceptance.md` specifies independently checked expected cases and release gates before implementation.
 - Browser-first JavaScript ES modules, HTML/CSS, Node built-in testing, GitHub Pages and GitHub Actions are accepted project architecture. Manually verified structured data and validated import define MVP input, with wider document extraction deferred.
-- Original Task 01 artifacts and completed Task 01/02 user-facing transcripts, tool activity and available turn telemetry have been preserved outside Git. Task 03 evidence is indexed as an active turn. The actual Task 03 model is GPT-6.2 Sol, Medium, matching the developer's selection for implementation under established contracts.
+- Original Task 01 artifacts and completed Task 01/02 user-facing transcripts, tool activity and available turn telemetry have been preserved outside Git. The completed Task 03 user-facing record and final observable usage are archived privately. Tasks 03 and 04 used GPT-6.2 Sol, Medium, observed in local turn metadata, for implementation under established contracts.
 - `src/core/` now implements bounded structured validation, deterministic versioned replay, fixed/dependent rule resolution, candidate criterion evaluation and traceable outcomes. `cases/` contains two real manually normalized historical cases and one explicitly synthetic conflict case with a manifest. These are data files, and no SSC-specific branches appear in core modules.
 - `node --test --test-reporter=spec` initially ran 89 passing tests; subsequent candidate accessor and diagnostic hardening added one regression. `npm test` ran 90 tests, 90 passed, 0 failed/skipped. All 53 frozen primary oracle rows passed and the four additional S19/X09–X11 quality rows passed. No expected oracle changes. No baseline was run during core Build; independent comprehensive Test remains pending.
-- No frontend, UI import workflow, GitHub Actions, public deployment or benchmark comparator is implemented yet. Core `parseCase` accepts new supported JSON cases and can be integrated into the planned validation/review UI.
+- Browser Build implements a static responsive application at `index.html`, with separate rendering and candidate inputs in `src/ui/`. Data-driven case switching, fictional presets, criterion impacts, direct and dependent rule comparisons, history, source locators, competing patches and scope coverage are visible. A bounded UTF-8 JSON import uses the same `parseCase` and `evaluateCase` APIs, source review, explicit activation and text-only rendering. Candidate facts and imports stay in browser memory. No mandatory runtime dependencies.
+- The post-UI `npm test` run passed 94/94 (the original 90 tests plus four demo-data tests). All 53 frozen primary rows and four additional quality rows passed unchanged. Core files and acceptance oracles were not modified during browser Build.
+- Actual Microsoft Edge headless Chromium browser verification used a local static server and Chrome DevTools Protocol at both root and `/NoticePatch/` paths. Default CGL, Selection BL→BA, date input, source/locator expansion, synthetic conflicts, valid and rejected imports, literal hostile markup, clearing facts, keyboard activation, 1440×1000 desktop and 390×844 mobile layouts passed. Initial visual and favicon issues were corrected and retested; final browser run observed no console errors, failed assets or external requests. Screenshots, test results and script remain private. Official link targets were inspected in-app; remote PDF retrieval was not repeated during this smoke test. A timed human/judge walkthrough and cross-browser verification are pending.
+- GitHub Actions, public deployment and the benchmark comparator remain pending. No baseline score is claimed.
 
 ## Environment and outstanding risks
 
@@ -37,11 +40,15 @@ Plan for 34 hours of remaining work plus a 2-hour contingency, against the initi
 
 Target daily checkpoints around 22–23 December core, 24–25 December UI/tests, 26 December review/document, 27 December ship/automation and 28 December submission buffer. Actual availability and progress determine compression. If time tight, cut cosmetic features, optional exports and broad cases. Keep two verified cases, supported imports, source traces, conflicts, tests and the runnable demo. Record actual model/effort from logs per task, with rationale, without assuming suggested settings were used. Skills are useful only when their real task fit improves delivery (for example browser use for smoke checking or document tooling for a required PDF Evidence Pack).
 
-## Next task — browser Build
+## Run the local application
 
-1. Use this repository, `AGENTS.md`, `docs/architecture.md`, and `docs/acceptance.md`. Run `npm test` to verify the core. Preserve the frozen oracle rows and independently sourced provenance.
-2. Implement the static browser interactions and guided file import directly against `src/core/index.js`; use `cases/manifest.json`, bundled JSON and candidate presets. Keep data and evaluation logic out of UI code. Provide the default CGL reopening walkthrough, Selection Post BL/BA toggle, conflict example, rule/source inspection and validated import preview before activation.
-3. Complete the comprehensive independent Test stage including adversarial coverage, comparator/benchmark command, real-case source rechecks and browser smoke. No baseline results or release claims until verified. Stop scope expansion until the demo works.
+From the NoticePatch repository root, run `python -m http.server 8000 --bind 127.0.0.1` and open `http://127.0.0.1:8000/`. The default CGL profile shows gained application timing, lost correction timing, unchanged qualification timing and unresolved OBC status. Inspect the rule-impact link for the four dependent changes and two fixed dates. Select Selection Post and change BL to BA for ER11526; select the fictional conflict case for blocked and unaffected rules. The import dialog provides a fictional library assistant JSON file; activate it after review and enter 18 September 2026 to observe a gained date criterion.
+
+## Next task — comprehensive Test
+
+1. Implement the frozen baseline comparator and `npm run benchmark` from `docs/acceptance.md`, report per-row results and exact commit. Keep all 53 oracle expectations unchanged unless a source-backed correction is necessary and separately documented.
+2. Independently recheck source normalization, adversarial browser input and privacy, accessibility, cross-browser support and scoped unknown coverage. Time the judge walkthrough from a clean default page.
+3. Add read-only CI verification and run the complete suite. Continue to Review and Document when Test evidence is recorded. Public deployment awaits Ship authorization.
 
 ## Lifecycle
 
@@ -49,7 +56,7 @@ Target daily checkpoints around 22–23 December core, 24–25 December UI/tests
 | --- | --- |
 | Understand | Complete |
 | Plan | Complete |
-| Build | Core complete; frontend next |
+| Build | Complete; deterministic core and verified browser application |
 | Test | Pending |
 | Review | Pending |
 | Document | Pending |

@@ -1,0 +1,16 @@
+{
+  "ssc-cgl-2026": [
+    {"label":"Reopening · 24 June noon","facts":{"submission":"2026-06-24T12:00:00+05:30","payment":"2026-06-26T15:00:00+05:30","correction-at":"2026-06-30T12:00:00+05:30","category-history":[{"from":"2026-06-01","through":"2026-06-23","status":"unmet"},{"from":"2026-06-24","through":"2026-06-30","status":"met"}],"education-date":"2026-08-02","claim":"OBC"}},
+    {"label":"Gap · 23 June noon","facts":{"submission":"2026-06-23T12:00:00+05:30"}},
+    {"label":"OBC status changes","facts":{"submission":"2026-06-24T12:00:00+05:30","claim":"OBC","obc-history":[{"from":"2026-06-01","through":"2026-06-23","status":"unmet"},{"from":"2026-06-24","through":"2026-06-30","status":"met"}]}}
+  ],
+  "ssc-selection-xiv": [
+    {"label":"ER11526 · BL (gained)","facts":{"post":"ER11526","group":"OH","code":"BL"}},
+    {"label":"ER11526 · BA (lost)","facts":{"post":"ER11526","group":"OH","code":"BA"}},
+    {"label":"ER11526 · OL (unchanged)","facts":{"post":"ER11526","group":"OH","code":"OL"}},
+    {"label":"ER12726 · SLD","facts":{"post":"ER12726","group":"Others","code":"SLD"}}
+  ],
+  "synthetic-conflict": [
+    {"label":"Fictional attempt · 16 June","facts":{"attempt":"2026-06-16"}}
+  ]
+}

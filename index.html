@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Trace recruitment notice amendments and compare their impact on modeled candidate criteria.">
+  <title>NoticePatch | Recruitment amendment explorer</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./src/ui/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#results">Skip to results</a>
+  <header class="topbar">
+    <div class="brand"><span class="mark" aria-hidden="true">N<span>+</span></span><div><strong>NoticePatch</strong><small>Recruitment amendment explorer</small></div></div>
+    <div class="top-actions"><span class="private"><span aria-hidden="true">●</span> Local analysis</span><button id="import-open" class="button secondary">Import JSON <span aria-hidden="true">↑</span></button></div>
+  </header>
+  <main class="shell">
+    <div class="case-nav"><label for="case-picker">Explore a case</label><select id="case-picker" disabled><option>Loading cases…</option></select></div>
+    <section id="case-heading" class="case-heading" aria-live="polite"><p>Loading the notice and amendment data…</p></section>
+    <details id="history-section" class="history-section" open><summary>Notice history</summary><section id="history" class="history" aria-label="Notice history"></section></details>
+    <div class="workspace">
+      <aside class="panel candidate" aria-labelledby="candidate-title">
+        <div class="panel-head"><h2 id="candidate-title">Candidate facts</h2><p>Try a fictional profile or edit the facts. Inputs stay in this browser session.</p></div>
+        <div id="profile"></div>
+        <form id="facts" novalidate></form>
+        <div id="fact-errors" role="status"></div>
+        <div id="rule-overview"></div>
+      </aside>
+      <div class="results" id="results" tabindex="-1">
+        <section class="panel impact" aria-labelledby="impact-title">
+          <div class="panel-head"><h2 id="impact-title">Criterion impact</h2><p>Same candidate facts, evaluated before and after the amendment.</p></div>
+          <div id="impact-summary" aria-live="polite"></div>
+          <div id="impact-list"></div>
+          <p class="coverage-note">Only modeled criteria are evaluated. Results do not establish overall eligibility.</p>
+        </section>
+        <section class="panel rules" id="rule-section" aria-labelledby="rules-title" tabindex="-1">
+          <div class="panel-head"><h2 id="rules-title">What changed in the notice?</h2><p>Expand any rule to inspect its source, dependency and version history.</p></div>
+          <div id="rule-summary"></div>
+          <div id="rule-list"></div>
+        </section>
+      </div>
+    </div>
+    <footer>NoticePatch · Structured, source-linked historical analysis · All candidate inputs and imports are processed locally.</footer>
+  </main>
+  <dialog id="import-dialog" aria-labelledby="import-title">
+    <div class="dialog-header"><div><h2 id="import-title">Import a structured case</h2><p>Review a JSON file before evaluating its rules.</p></div><button id="import-close" class="button secondary" aria-label="Close import">Close</button></div>
+    <div class="import-body">
+      <ol class="steps"><li>Download the fictional example and replace its document, evidence, rules and amendment records.</li><li>Use schema version 1, declared rule IDs, explicit amendment predecessors and HTTPS source URLs. <a href="./docs/architecture.md" target="_blank" rel="noopener noreferrer">Read the schema contract ↗</a></li><li>Choose a UTF-8 JSON file (up to 1 MiB), check the preview, then activate it.</li></ol>
+      <a class="button secondary download" href="./cases/import-example.json" download>Download example JSON ↓</a>
+      <label class="file-label" for="import-file">Choose local JSON file</label>
+      <input id="import-file" type="file" accept=".json,application/json">
+      <p class="muted">Source claims in imported cases are unverified. This workflow uses manually structured data.</p>
+      <div id="import-preview" aria-live="polite"></div>
+      <button id="import-use" class="button primary" disabled>Use this case</button>
+    </div>
+  </dialog>
+</body>
+</html>

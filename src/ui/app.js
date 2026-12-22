@@ -1,0 +1,333 @@
+import {parseCase, evaluateCase} from '../core/index.js';
+import {el, labels, pill, dateLabel, valueLines, definitionLabel, sourceLink, evidenceList, ruleClass, ruleTrace} from './render.js';
+import {renderFacts} from './facts.js';
+
+const byId = id => document.getElementById(id);
+const picker = byId('case-picker');
+const profile = byId('profile');
+const factsForm = byId('facts');
+const dialog = byId('import-dialog');
+const preview = byId('import-preview');
+const useImport = byId('import-use');
+const narrow = window.matchMedia('(max-width: 760px)');
+byId('history-section').open = !narrow.matches;
+narrow.addEventListener('change', event => { byId('history-section').open = !event.matches; });
+const cases = new Map();
+let presets = {};
+let active, facts, pendingImport, importGeneration = 0;
+
+function option(value, text) {
+  const node = el('option', '', text);
+  node.value = value;
+  return node;
+}
+
+function caseOption(entry, key) {
+  return option(key, entry.case.title + (entry.origin === 'imported' ? ' · Imported' : ''));
+}
+
+function caseOrigin(entry) {
+  if (entry.origin === 'imported') return 'Imported · sources declared by importer';
+  if (entry.origin === 'synthetic') return 'Synthetic case · fictional';
+  return 'Historical case study · manually normalized official notices';
+}
+
+function renderHeading(entry, report) {
+  const heading = byId('case-heading');
+  const origin = el('div', 'eyebrow' + (entry.origin !== 'reviewed-manual' ? ' synthetic' : ''), caseOrigin(entry));
+  const jump = el('a','mobile-jump','View candidate impact ↓');
+  jump.href = '#results';
+  heading.replaceChildren(origin, el('h1', '', entry.case.title),
+    el('p', '', 'Snapshot as of ' + dateLabel(entry.case.asOf) + ' · ' + entry.case.scope), jump);
+  const history = byId('history');
+  history.replaceChildren();
+  const doc = id => report.documents.find(d => d.id === id);
+  function card(document, title, summary, amendment) {
+    const node = el('article', 'history-card' + (amendment ? ' amendment' : ''));
+    node.append(el('small', '', title + ' · ' + dateLabel(document.publishedOn) + ' · ' + (document.origin === 'synthetic' ? 'Synthetic' : entry.origin === 'imported' ? 'Declared official' : 'Official notice')),
+      el('strong', '', document.title));
+    if (summary) node.append(el('p', '', summary));
+    node.append(sourceLink(document));
+    return node;
+  }
+  history.append(card(doc(entry.case.original.documentId), 'Original notice', '', false));
+  const presented = new Set([entry.case.original.documentId]);
+  for (const id of report.amendmentOrder) {
+    const amendment = entry.case.amendments.find(item => item.id === id);
+    const detail = amendment.summary + ' · ' + amendment.changes.length + ' direct update(s)' +
+      (entry.case.amendments.length > 1 ? ' · Predecessors: ' + (amendment.after.join(', ') || 'none declared') : '');
+    history.append(card(doc(amendment.documentId), 'Amendment ' + amendment.id, detail, true));
+    presented.add(amendment.documentId);
+  }
+  for (const document of report.documents.filter(d => !presented.has(d.id))) {
+    history.append(card(document, 'Supporting document', document.description ?? '', false));
+  }
+}
+
+function renderProfile() {
+  profile.replaceChildren();
+  const examples = active.origin === 'imported' ? [] : presets[active.case.id] ?? [];
+  const select = el('select');
+  select.id = 'profile-picker';
+  const label = el('label', '', 'Fictional example profile');
+  label.htmlFor = select.id;
+  const custom = option('custom','Custom · edited facts');
+  custom.disabled = true;
+  select.append(option('blank','Blank facts'), custom, ...examples.map((example, index) => option(String(index), example.label)));
+  if (examples.length) select.value = '0';
+  const setProfile = () => {
+    facts = select.value === 'blank' ? {} : structuredClone(examples[Number(select.value)].facts);
+    drawFacts(); refresh();
+  };
+  select.addEventListener('change', setProfile);
+  profile.append(label, select);
+  setProfile();
+}
+
+function drawFacts() {
+  renderFacts(factsForm, active.case.factDefinitions, facts, (id, value) => {
+    facts[id] = value;
+    byId('profile-picker').value = 'custom';
+    refresh();
+  });
+}
+
+function header(parent) {
+  const node = el('div','list-head');
+  for (const word of ['Criterion / rule','Before','After','Impact']) node.append(el('span','',word));
+  parent.append(node);
+}
+
+function compareRow(id, title, before, after, impact, detail) {
+  const row = el('details', 'comparison');
+  row.dataset.row = id;
+  const summary = el('summary','compare-row');
+  const first = el('span','row-name',title);
+  first.append(el('small','', 'Inspect evidence'));
+  summary.append(first);
+  for (const [label, value] of [['Before',before],['After',after]]) {
+    const cell = el('span','value');
+    cell.dataset.label = label;
+    cell.append(...value);
+    summary.append(cell);
+  }
+  summary.append(pill(impact));
+  const body = el('div','detail-body');
+  body.append(...detail);
+  row.append(summary, body);
+  return row;
+}
+
+function sourceDetail(title, ids, report) {
+  return [el('h3','',title), ...evidenceList(ids, report)];
+}
+
+function valueCells(snapshot) {
+  return snapshot.status === 'resolved'
+    ? valueLines(snapshot).map(line => el('span','',line))
+    : [pill(snapshot.status)];
+}
+
+function impactReport(report) {
+  const area = byId('impact-list');
+  const summary = byId('impact-summary');
+  const open = new Set([...area.querySelectorAll('details[open]')].map(d => d.dataset.row));
+  const visible = report.checks.filter(c => c.impact !== 'notApplicable');
+  const grid = el('div','summary-grid');
+  const categories = ['gained','lost','unchanged','unresolved'];
+  for (const category of categories) {
+    const count = visible.filter(c => c.impact === category).length;
+    const tile = el('div','summary-tile ' + category);
+    tile.append(el('strong','',String(count)), el('span','',labels[category]));
+    grid.append(tile);
+  }
+  summary.replaceChildren(grid);
+  area.replaceChildren();
+  if (report.coverage) area.append(el('p','issues',report.coverage.message));
+  if (!visible.length) area.append(el('p','empty','No applicable criterion is available. Review candidate scope or rule changes below.'));
+  const order = new Map(active.case.checks.map((check, i) => [check.id,i]));
+  visible.sort((a,b) => order.get(a.id)-order.get(b.id));
+  if (visible.length) header(area);
+  for (const check of visible) {
+    const rule = report.rules.find(r => r.id === check.ruleId);
+    const fact = active.case.factDefinitions.find(f => f.id === check.factId);
+    const supplied = facts[fact.id];
+    const factText = Array.isArray(supplied)
+      ? supplied.map(p => p.from + ' to ' + p.through + ' (' + p.status + ')').join(' / ')
+      : supplied || 'Not supplied';
+    const detail = [
+      el('p','', fact.label + ' · ' + factText + '. Before: ' + check.original.reason + ' After: ' + check.amended.reason),
+      el('div','trace','Rule before — ' + valueLines(rule.original).join(' / ') + ' · Rule after — ' + valueLines(rule.amended).join(' / ')),
+      ...sourceDetail('Before evidence', check.original.evidenceIds,report),
+      ...sourceDetail('After evidence', check.amended.evidenceIds,report),
+      ruleTrace(rule,report)
+    ];
+    const row = compareRow(check.id,check.label,[pill(check.original.status)],[pill(check.amended.status)],check.impact,detail);
+    row.open = open.has(check.id);
+    area.append(row);
+  }
+  const outside = report.checks.filter(c => c.impact === 'notApplicable');
+  if (outside.length) {
+    const group = el('details','outside');
+    group.append(el('summary','group-title',outside.length + ' criteria outside the supplied scope'));
+    for (const check of outside) {
+      const rule = report.rules.find(r => r.id === check.ruleId);
+      group.append(compareRow(check.id, check.label, [pill('notApplicable')], [pill('notApplicable')], 'notApplicable',
+        [el('p','','Applicability conditions do not match the supplied facts.'), ruleTrace(rule,report),
+          ...sourceDetail('Before evidence',check.original.evidenceIds,report), ...sourceDetail('After evidence',check.amended.evidenceIds,report)]));
+    }
+    area.append(group);
+  }
+}
+
+function rulesReport(report) {
+  const area = byId('rule-list');
+  const counts = el('div','rule-counts');
+  const groups = ['unresolved','direct','dependent','unchanged'];
+  for (const group of groups) {
+    const amount = report.rules.filter(r => ruleClass(r) === group).length;
+    const tag = pill(group);
+    const name = labels[group].toLowerCase();
+    tag.textContent = amount + ' ' + name + (amount !== 1 && name.endsWith('change') ? 's' : '');
+    counts.append(tag);
+  }
+  byId('rule-summary').replaceChildren(counts);
+  const overview = byId('rule-overview');
+  const anchor = el('a','rule-jump','Inspect all rule values and dependencies ↓');
+  anchor.href = '#rule-section';
+  overview.replaceChildren(el('h3','','Notice rule impact'),counts.cloneNode(true),anchor);
+  area.replaceChildren();
+  if (!report.rules.length) area.append(el('p','empty','No modeled rules.'));
+  else header(area);
+  const ordered = new Map(active.case.original.rules.map((rule,index) => [rule.id,index]));
+  for (const group of groups) {
+    const matching = report.rules.filter(r => ruleClass(r) === group).sort((a,b) => ordered.get(a.id)-ordered.get(b.id));
+    if (!matching.length) continue;
+    area.append(el('h3','group-title',labels[group] + ' · ' + matching.length));
+    for (const rule of matching) {
+      area.append(compareRow(rule.id,rule.original.label,valueCells(rule.original),valueCells(rule.amended),group,
+        [ruleTrace(rule,report), ...sourceDetail('Original evidence',rule.original.evidenceIds,report),
+          ...sourceDetail('Amended evidence',rule.amended.evidenceIds,report)]));
+    }
+  }
+}
+
+function refresh() {
+  const report = evaluateCase(active.case,facts);
+  impactReport(report);
+  const errors = byId('fact-errors');
+  errors.replaceChildren(...report.factErrors.map(error => el('p','issues',error.path + ' · ' + error.message)));
+}
+
+function activate(entry) {
+  active = entry;
+  const report = evaluateCase(entry.case);
+  renderHeading(entry,report);
+  rulesReport(report);
+  renderProfile();
+}
+
+picker.addEventListener('change', () => activate(cases.get(picker.value)));
+factsForm.addEventListener('submit', event => event.preventDefault());
+
+function resetImport() {
+  ++importGeneration;
+  pendingImport = null;
+  useImport.disabled = true;
+  preview.replaceChildren();
+  byId('import-file').value = '';
+}
+
+byId('import-open').addEventListener('click', () => { resetImport(); dialog.showModal(); });
+byId('import-close').addEventListener('click', () => dialog.close());
+dialog.addEventListener('close', resetImport);
+
+function displayImportError(errors) {
+  const block = el('div','issues');
+  block.append(el('strong','','Case rejected. Correct the file and try again.'));
+  for (const error of errors) block.append(el('p','',error.code + ' · ' + error.path + ' · ' + error.message));
+  preview.replaceChildren(block);
+}
+
+function importReview(entry) {
+  const c = entry.case;
+  const report = evaluateCase(c);
+  const box = el('div','preview');
+  box.append(el('strong','','Validated structure · ready for review'),
+    el('h3','',c.title),el('p','',c.scope),
+    el('p','',c.documents.length + ' documents · ' + c.original.rules.length + (c.original.rules.length === 1 ? ' rule · ' : ' rules · ') + c.checks.length + (c.checks.length === 1 ? ' criterion' : ' criteria')));
+  const list = el('ul');
+  for (const document of c.documents) list.append(el('li','',document.title + ' · ' + document.origin + ' · ' + document.publishedOn));
+  box.append(el('h3','','Declared sources'),list);
+  const changes = el('ul');
+  for (const amendment of c.amendments) for (const change of amendment.changes) {
+    changes.append(el('li','',amendment.id + ' · ' + change.ruleId + ' · ' + definitionLabel(change.before) + ' → ' + definitionLabel(change.after) + ' · expects ' + change.expectedVersion));
+  }
+  box.append(el('h3','','Proposed changes'),changes);
+  const unresolved = report.rules.filter(rule => rule.amended.status !== 'resolved');
+  if (unresolved.length) box.append(el('p','issues',unresolved.length + ' final rule(s) unresolved: ' + unresolved.map(rule => rule.original.label + ' (' + rule.amended.status + ')').join(', ')));
+  preview.replaceChildren(box);
+}
+
+byId('import-file').addEventListener('change', async event => {
+  const generation = ++importGeneration;
+  const file = event.target.files[0];
+  pendingImport = null;
+  useImport.disabled = true;
+  preview.replaceChildren();
+  if (!file) return;
+  if (file.size > 1024 * 1024) {
+    displayImportError([{code:'LIMIT_EXCEEDED',path:'$',message:'Choose a JSON file of at most 1 MiB.'}]);
+    return;
+  }
+  preview.append(el('p','muted','Validating file…'));
+  try {
+    const text = new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+    if (generation !== importGeneration) return;
+    const validated = parseCase(text);
+    if (!validated.case) { displayImportError(validated.errors); return; }
+    pendingImport = {case:validated.case,origin:'imported'};
+    importReview(pendingImport);
+    useImport.disabled = false;
+  } catch {
+    if (generation === importGeneration) displayImportError([{code:'FILE_READ',path:'$',message:'The file could not be read as UTF-8 JSON.'}]);
+  }
+});
+
+useImport.addEventListener('click', () => {
+  if (!pendingImport) return;
+  const key = 'imported';
+  cases.set(key,pendingImport);
+  picker.querySelector('option[value="imported"]')?.remove();
+  picker.append(caseOption(pendingImport,key));
+  picker.disabled = false;
+  picker.value = key;
+  activate(pendingImport);
+  dialog.close();
+});
+
+async function readFile(path) {
+  const response = await fetch(new URL(path,import.meta.url));
+  if (!response.ok) throw new Error('Could not load ' + path + ' (' + response.status + ')');
+  return response.text();
+}
+
+async function start() {
+  try {
+    const manifest = JSON.parse(await readFile('../../cases/manifest.json'));
+    presets = JSON.parse(await readFile('../../cases/presets.json'));
+    const entries = await Promise.all(manifest.map(async item => {
+      const validated = parseCase(await readFile('../../cases/' + item.file));
+      if (!validated.case) throw new Error('Bundled case invalid: ' + item.id);
+      return {case:validated.case,origin:item.origin};
+    }));
+    for (const entry of entries) cases.set(entry.case.id,entry);
+    picker.replaceChildren(...entries.map(entry => caseOption(entry,entry.case.id)));
+    picker.disabled = false;
+    activate(entries[0]);
+  } catch (error) {
+    picker.replaceChildren(option('', 'Bundled cases unavailable'));
+    byId('case-heading').replaceChildren(el('p','issues',error.message + '. Serve NoticePatch through a local HTTP server or import a structured JSON case.'));
+  }
+}
+start();

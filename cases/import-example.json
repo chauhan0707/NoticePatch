@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "fictional-library",
+  "title": "Fictional library assistant deadline",
+  "scope": "Synthetic example for structured imports. All notices and dates are fictional.",
+  "asOf": "2026-09-10",
+  "timeZone": "Asia/Kolkata",
+  "documents": [
+    {"id":"first","title":"Fictional library notice","publishedOn":"2026-09-01","origin":"synthetic"},
+    {"id":"update","title":"Fictional deadline amendment","publishedOn":"2026-09-10","origin":"synthetic"}
+  ],
+  "evidence": [
+    {"id":"old-date","documentId":"first","locator":"Clause 2","statement":"Applications close on 15 September.","representation":"synthetic"},
+    {"id":"new-date","documentId":"update","locator":"Clause 1","statement":"Applications close on 20 September.","representation":"synthetic"}
+  ],
+  "original": {"documentId":"first","rules":[
+    {"id":"library-deadline","label":"Library assistant closing date","kind":"date","value":{"type":"literal","value":"2026-09-15"},"evidenceIds":["old-date"]}
+  ]},
+  "amendments": [
+    {"id":"extension","documentId":"update","after":[],"summary":"Five-day deadline extension.","changes":[
+      {"ruleId":"library-deadline","expectedVersion":"original:library-deadline","before":{"type":"literal","value":"2026-09-15"},"after":{"type":"literal","value":"2026-09-20"},"evidenceIds":["new-date"]}
+    ]}
+  ],
+  "factDefinitions": [{"id":"filing-day","label":"Application date","kind":"date","description":"Fictional date of application."}],
+  "checks": [{"id":"on-time","label":"Application date criterion","ruleId":"library-deadline","factId":"filing-day","operator":"dateOnOrBefore","evidenceIds":["old-date"]}]
+}
