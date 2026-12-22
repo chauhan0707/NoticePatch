@@ -1,6 +1,6 @@
 # NoticePatch | Project state
 
-22 December 2026, India Standard Time. Understand, Plan, Build and Test complete. Independent Review is next.
+23 December 2026, India Standard Time. Understand, Plan, Build, Test and Review complete. Documentation is next.
 
 ## Current status
 
@@ -17,6 +17,11 @@
 - Task 05 independently rechecked all 53 primary and four quality oracle expectations against official-source extracts and the synthetic contract. No oracle changes. The existing suite initially passed 94/94; final clean code commit passed 124/124. The benchmark passed 53/53 (latest-write baseline 38/53) on clean commit `ff68dfe2a38b811976da4040897de2fe2f4e85ab`. Full per-row results and reproduction are in `benchmarks/results.json` and `docs/test-verification.md`. The baseline is a specified deterministic comparator, and these results are limited to the fixed oracles.
 - Eight timing expectations on the previously unseen official Delhi Police Constable (Driver)-Male 2025 correction amendment passed. Additional adversarial cases and regression tests passed. Three genuine defects were reproduced and fixed: text/object import limit inconsistency, inherited-property candidate fact IDs crashing activation, and status-history input ID collisions. No new product capabilities were added.
 - Clean Edge 159 headless browser run passed 12/12 checks at root/subpath and desktop/mobile sizes, including rendering against engine values, imports, conflicts, keyboard and labels, state reset, and no unexpected page requests/errors. Measured scripted walkthrough 0.802 seconds with local server and cache disabled; no human participant or remote PDF download. Chrome launch failed before test execution, so cross-browser coverage is still pending. Live deployment and GitHub Actions remain pending (Ship and Automate).
+
+- Task 06 began at the expected clean commit `cd0450cbcc27423022ba550977f32026216d273a`. Baseline reproduced 124/124 tests and benchmark 53/53 versus 38/53; Task 05 completed user-facing transcript and final observed telemetry are archived privately. Task 06 model/effort observed in turn metadata: GPT-6.2 Sol, High, selected for independent correctness/security and product-quality decisions. Dedicated CLI review initialization failed with access denied; direct independent review and reproductions were preserved before edits.
+- Review corrections enforce actual string operators, create evidence DOM only when opened, require explicit status on new periods, identify the derived ESM date interpretation and avoid repeated freezing of shared conflict evidence. Review commits `1ecdd71849c325f11197a0592cd5bed631fc272f` and `cb2bf326f02c9ee3da2fafbfe0c3bdc2cbb03822`. No frozen oracle changes.
+- Product commit `eecb5a2542f3e827d7073240e47601402f619a3f` brings the value proposition, actual before/after deadline, rule change counts, recalculated criterion reference, current fictional impact and evidence action to the opening viewport. It adds the previously tested SSC Constable Driver 2025 case using the same existing fixture and eight prior expectations, with three fictional profiles. The benchmark scope remains the original 53 rows.
+- Clean product commit passed 127/127 automated tests, 32/32 independent/review tests, 53/53 engine and 38/53 latest-write. Edge 159 browser passed 15/15 named checks at 1366x768 and 390x844, root and strict project subpath, zero unexpected requests or page errors. Chrome could not initialize a debugging target. Before-and-after screenshots, source audit, original review, stress and final verifications remain private. See `docs/review.md` for the findings, fixes, source limits and human walkthrough.
 
 ## Environment and outstanding risks
 
@@ -44,13 +49,13 @@ Target daily checkpoints around 22–23 December core, 24–25 December UI/tests
 
 ## Run the local application
 
-From the NoticePatch repository root, run `python -m http.server 8000 --bind 127.0.0.1` and open `http://127.0.0.1:8000/`. The default CGL profile shows gained application timing, lost correction timing, unchanged qualification timing and unresolved OBC status. Inspect the rule-impact link for the four dependent changes and two fixed dates. Select Selection Post and change BL to BA for ER11526; select the fictional conflict case for blocked and unaffected rules. The import dialog provides a fictional library assistant JSON file; activate it after review and enter 18 September 2026 to observe a gained date criterion.
+From the NoticePatch repository root, run `python -m http.server 8000 --bind 127.0.0.1` and open `http://127.0.0.1:8000/`. The default CGL profile shows gained application timing, lost correction timing, unchanged qualification timing and unresolved OBC status. Use the supporting-evidence action to inspect both application windows, and the rule-change link for four dependent changes and two fixed dates. Select Selection Post and change BL to BA for ER11526; select Constable Driver and the 31 October example for the unspecified opening hour; select the fictional conflict case for blocked and unaffected rules. The import dialog provides a fictional library assistant JSON file; activate it after review and enter 18 September 2026 to observe a gained date criterion.
 
-## Next task — independent Review
+## Next task — Document
 
-1. Inspect the changes and tests at and after `ff68dfe2a38b811976da4040897de2fe2f4e85ab`, including shared benchmark operators, maximal valid imports, safe DOM rendering and accessibility, source coverage and independent limitations.
-2. Verify the official-source interpretation and provenance where possible, especially the missing Selection portal history, derived ESM deadline and time precision. Review any additional confirmed defects with regression evidence.
-3. Preserve Task 05's final completed transcript/telemetry privately after this turn closes. Keep publication deferred until authorized Ship and workflow implementation deferred to Automate.
+1. Prepare a public-facing README, source-linked case/engine explanation, local setup, structured import guide and a short judge demo. Distinguish historical modeled criteria, derived dates and missing coverage. Review license, source attribution and the competition submission requirements.
+2. Execute or obtain a human walkthrough and preserve actual observations. Keep the scripted timing labeled automated. Prepare a sanitized, truthful evidence pack with authentic stage artifacts, model/effort and available usage. Archive this task's final completed transcript and usage after the turn closes.
+3. Confirm publication authorization during Ship, then verify exact public Pages deployment. Implement and verify CI during Automate.
 
 ## Lifecycle
 
@@ -60,7 +65,7 @@ From the NoticePatch repository root, run `python -m http.server 8000 --bind 127
 | Plan | Complete |
 | Build | Complete; deterministic core and verified browser application |
 | Test | Complete; independent source audit, benchmark, adversarial regressions and browser verification |
-| Review | Pending |
+| Review | Complete; independent findings, corrections, product polish and clean local verification |
 | Document | Pending |
 | Ship | Pending |
 | Automate | Pending |

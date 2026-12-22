@@ -29,7 +29,7 @@ Once Build creates the ES-module package and Test creates its tests, use Node 24
 node --test
 npm test
 npm run benchmark
-python -m http.server 8000
+python -m http.server 8000 --bind 127.0.0.1
 ```
 
 The benchmark is a required reproducible test-stage command with the scope in `docs/acceptance.md`. The last command serves the static demo locally from the repository root. Commands other than Git checks are pending implementation at Plan completion. Do not treat a command that discovers zero tests as successful verification.
