@@ -354,6 +354,9 @@ try {
     await js("document.querySelector('#case-picker').focus()");
     const focusStyle=await js("({style:getComputedStyle(document.activeElement).outlineStyle,width:getComputedStyle(document.activeElement).outlineWidth})");
     assert.ok(focusStyle.style!=='none'&&Number.parseFloat(focusStyle.width)>0);
+    await js("document.querySelector('#import-open').focus()");
+    assert.equal(await js("getComputedStyle(document.activeElement).outlineColor"),'rgb(223, 174, 98)');
+
     await keyboardActivate('#impact-list [data-row=application-timing] summary');
     assert.equal(await js("document.querySelector('#impact-list [data-row=application-timing]').open"),true);
     const layout=await js("({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,body:document.body.scrollWidth,overflow:[...document.querySelectorAll('main input,main select,main button')].filter(e=>e.getBoundingClientRect().width>document.documentElement.clientWidth).length})");
