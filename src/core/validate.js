@@ -196,7 +196,7 @@ function validateCaseData(c) {
     string(check.label, `${p}.label`);
     const r = reference(rules, check.ruleId, `${p}.ruleId`);
     const f = reference(facts, check.factId, `${p}.factId`);
-    requireThat(own(operators, check.operator) && operators[check.operator][0] === r.kind && operators[check.operator][1] === f.kind, p, 'Incompatible check operator or kinds.', 'WRONG_KIND');
+    requireThat(typeof check.operator === 'string' && own(operators, check.operator) && operators[check.operator][0] === r.kind && operators[check.operator][1] === f.kind, p, 'Incompatible check operator or kinds.', 'WRONG_KIND');
     evidenceRefs(check.evidenceIds, `${p}.evidenceIds`);
     if (own(check, 'appliesWhen')) {
       array(check.appliesWhen, `${p}.appliesWhen`, 128);

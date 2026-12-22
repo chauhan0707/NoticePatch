@@ -60,8 +60,12 @@ function statusControl(definition, value, update) {
         const id = 'fact-' + definition.id + ':' + index + ':' + field;
         const input = el(field === 'status' ? 'select' : 'input');
         input.id = id;
-        if (field === 'status') input.append(selectOption('met','Met'), selectOption('unmet','Unmet'));
-        else input.type = 'date';
+        if (field === 'status') input.append(selectOption('','Choose status'), selectOption('met','Met'), selectOption('unmet','Unmet'));
+        else {
+          input.type = 'date';
+          input.min = '0001-01-01';
+          input.max = '9999-12-31';
+        }
         input.value = period[field];
         input.addEventListener('change', () => { period[field] = input.value; notify(); });
         row.append(labelFor(name, id), input);
@@ -75,7 +79,7 @@ function statusControl(definition, value, update) {
     add.disabled = periods.length >= 128;
   }
   add.addEventListener('click', () => {
-    periods.push({from:'',through:'',status:'met'});
+    periods.push({from:'',through:'',status:''});
     render(); notify();
     list.lastElementChild.querySelector('input').focus();
   });

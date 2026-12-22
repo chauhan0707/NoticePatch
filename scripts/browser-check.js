@@ -210,8 +210,9 @@ try {
   await run('invalid imports preserve selected valid case and facts',async()=>{
     await click('#import-open');
     const bad = structuredClone(template); bad.documents[0].url='javascript:alert(1)';
+    const wrongOperator = structuredClone(template); wrongOperator.checks[0].operator=['dateOnOrBefore'];
     const credentialed = structuredClone(template); credentialed.documents[0].url='https://user:pass@example.org/';
-    for(const text of ['{bad','{"id":1,"id":2}',JSON.stringify(bad),JSON.stringify(credentialed),'x'.repeat(1048577)]) {
+    for(const text of ['{bad','{"id":1,"id":2}',JSON.stringify(bad),JSON.stringify(credentialed),JSON.stringify(wrongOperator),'x'.repeat(1048577)]) {
       await importText(text);
       assert.equal(await js("document.querySelector('#import-use').disabled"),true);
       assert.ok(await js("document.querySelector('#import-preview').innerText.includes('Case rejected')"));
@@ -227,6 +228,8 @@ try {
     hostile.evidence[0].statement='<a href=javascript:alert(1)>text</a>';
     await activateImport(hostile);
     assert.equal(await js("document.querySelector('h1').textContent"),hostile.title);
+    await click('#rule-list [data-row=library-deadline] summary');
+    await wait("document.querySelector('#rule-list [data-row=library-deadline] .detail-body')");
     assert.equal(await js("Boolean(window.injected) || Boolean(document.querySelector('h1 img, #rule-list script'))"),false);
     assert.deepEqual(await rowStatus('on-time'),['unknown','unknown','unresolved']);
     await set('#fact-filing-day','2026-09-18');
@@ -265,6 +268,42 @@ try {
     assert.equal(new Set(info.ids).size,info.ids.length,'Duplicate input IDs: '+info.ids.join(', '));
     assert.ok(info.labels.every(label=>label.id===label.control),'Missing label association');
     assert.ok(info.fields.every(Boolean),'Label points outside its own field');
+  });
+  await run('review regression: large valid import only renders evidence on demand',async()=>{
+    const data=structuredClone(template);
+    data.amendments=[];
+    data.evidence=Array.from({length:256},(_,i)=>({...data.evidence[0],id:'e'+i,statement:'Fictional source note '+('x'.repeat(1800))}));
+    const ids=data.evidence.map(e=>e.id);
+    data.original.rules=Array.from({length:128},(_,i)=>({...data.original.rules[0],id:'r'+i,evidenceIds:ids}));
+    data.checks=Array.from({length:128},(_,i)=>({...data.checks[0],id:'c'+i,ruleId:'r'+i,evidenceIds:ids}));
+    const bytes=Buffer.byteLength(JSON.stringify(data));
+    assert.ok(bytes<1024*1024);
+    const start=performance.now();
+    await activateImport(data);
+    const hidden=await js("({cards:document.querySelectorAll('.detail-body .evidence').length,nodes:document.querySelectorAll('main *').length})");
+    assert.equal(hidden.cards,0);
+    summary.largeImport={bytes,activationMs:Math.round(performance.now()-start),...hidden};
+    await click('#rule-list [data-row=r0] summary');
+    await wait("document.querySelectorAll('#rule-list [data-row=r0] .evidence').length===512");
+    assert.equal(await js("document.querySelectorAll('.detail-body .evidence').length"),512);
+    await click('#rule-list [data-row=r0] summary');
+    await wait("document.querySelectorAll('.detail-body .evidence').length===0");
+    await set('#fact-filing-day','2026-09-10');
+    assert.deepEqual(await rowStatus('c0'),['met','met','unchanged']);
+    assert.equal(await js("document.querySelectorAll('.detail-body .evidence').length"),0);
+  });
+  await run('review regression: date periods require explicit status',async()=>{
+    const data=structuredClone(template);
+    data.factDefinitions[0].kind='statusHistory';
+    data.checks[0].operator='statusAt';
+    await activateImport(data);
+    await click('.status-history button');
+    await set('.status-period input:first-of-type','2026-09-01');
+    await set('.status-period input:nth-of-type(2)','2026-09-30');
+    assert.equal(await js("document.querySelector('.status-period select').value"),'');
+    assert.deepEqual(await rowStatus('on-time'),['unknown','unknown','unresolved']);
+    await set('.status-period select','met');
+    assert.deepEqual(await rowStatus('on-time'),['met','met','unchanged']);
   });
   await run('keyboard, focus, mobile layout and local-only candidate state',async()=>{
     await choose(cgl.id);

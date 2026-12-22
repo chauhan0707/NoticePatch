@@ -99,7 +99,7 @@ function header(parent) {
   parent.append(node);
 }
 
-function compareRow(id, title, before, after, impact, detail) {
+function compareRow(id, title, before, after, impact, buildDetail, expanded = false) {
   const row = el('details', 'comparison');
   row.dataset.row = id;
   const summary = el('summary','compare-row');
@@ -113,9 +113,21 @@ function compareRow(id, title, before, after, impact, detail) {
     summary.append(cell);
   }
   summary.append(pill(impact));
-  const body = el('div','detail-body');
-  body.append(...detail);
-  row.append(summary, body);
+  row.append(summary);
+  // Evidence can be shared across many rules. Materialize just the inspected row.
+  function syncDetail() {
+    const body = row.querySelector(':scope > .detail-body');
+    if (row.open && !body) {
+      const content = el('div','detail-body');
+      content.append(...buildDetail());
+      row.append(content);
+    } else if (!row.open && body) {
+      body.remove();
+    }
+  }
+  row.addEventListener('toggle', syncDetail);
+  row.open = expanded;
+  syncDetail();
   return row;
 }
 
@@ -132,7 +144,8 @@ function valueCells(snapshot) {
 function impactReport(report) {
   const area = byId('impact-list');
   const summary = byId('impact-summary');
-  const open = new Set([...area.querySelectorAll('details[open]')].map(d => d.dataset.row));
+  const open = new Set([...area.querySelectorAll('.comparison[open]')].map(d => d.dataset.row));
+  const outsideOpen = area.querySelector('.outside')?.open ?? false;
   const visible = report.checks.filter(c => c.impact !== 'notApplicable');
   const grid = el('div','summary-grid');
   const categories = ['gained','lost','unchanged','unresolved'];
@@ -156,26 +169,25 @@ function impactReport(report) {
     const factText = Array.isArray(supplied)
       ? supplied.map(p => p.from + ' to ' + p.through + ' (' + p.status + ')').join(' / ')
       : supplied || 'Not supplied';
-    const detail = [
+    const detail = () => [
       el('p','', fact.label + ' · ' + factText + '. Before: ' + check.original.reason + ' After: ' + check.amended.reason),
       el('div','trace','Rule before — ' + valueLines(rule.original).join(' / ') + ' · Rule after — ' + valueLines(rule.amended).join(' / ')),
       ...sourceDetail('Before evidence', check.original.evidenceIds,report),
       ...sourceDetail('After evidence', check.amended.evidenceIds,report),
       ruleTrace(rule,report)
     ];
-    const row = compareRow(check.id,check.label,[pill(check.original.status)],[pill(check.amended.status)],check.impact,detail);
-    row.open = open.has(check.id);
-    area.append(row);
+    area.append(compareRow(check.id,check.label,[pill(check.original.status)],[pill(check.amended.status)],check.impact,detail,open.has(check.id)));
   }
   const outside = report.checks.filter(c => c.impact === 'notApplicable');
   if (outside.length) {
     const group = el('details','outside');
+    group.open = outsideOpen;
     group.append(el('summary','group-title',outside.length + ' criteria outside the supplied scope'));
     for (const check of outside) {
       const rule = report.rules.find(r => r.id === check.ruleId);
       group.append(compareRow(check.id, check.label, [pill('notApplicable')], [pill('notApplicable')], 'notApplicable',
-        [el('p','','Applicability conditions do not match the supplied facts.'), ruleTrace(rule,report),
-          ...sourceDetail('Before evidence',check.original.evidenceIds,report), ...sourceDetail('After evidence',check.amended.evidenceIds,report)]));
+        () => [el('p','','Applicability conditions do not match the supplied facts.'), ruleTrace(rule,report),
+          ...sourceDetail('Before evidence',check.original.evidenceIds,report), ...sourceDetail('After evidence',check.amended.evidenceIds,report)],open.has(check.id)));
     }
     area.append(group);
   }
@@ -207,7 +219,7 @@ function rulesReport(report) {
     area.append(el('h3','group-title',labels[group] + ' · ' + matching.length));
     for (const rule of matching) {
       area.append(compareRow(rule.id,rule.original.label,valueCells(rule.original),valueCells(rule.amended),group,
-        [ruleTrace(rule,report), ...sourceDetail('Original evidence',rule.original.evidenceIds,report),
+        () => [ruleTrace(rule,report), ...sourceDetail('Original evidence',rule.original.evidenceIds,report),
           ...sourceDetail('Amended evidence',rule.amended.evidenceIds,report)]));
     }
   }
@@ -222,6 +234,7 @@ function refresh() {
 
 function activate(entry) {
   active = entry;
+  byId('impact-list').replaceChildren();
   const report = evaluateCase(entry.case);
   renderHeading(entry,report);
   rulesReport(report);

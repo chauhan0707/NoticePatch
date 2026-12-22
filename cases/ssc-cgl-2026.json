@@ -61,7 +61,7 @@
       "id": "esm",
       "documentId": "cgl-original",
       "locator": "§5.6, p. 8",
-      "statement": "One-year reference from application closing date for the specified ESM timing condition.",
+      "statement": "Section 5.6 states the original 22 June 2027 date and defines it relative to application closing. The amended date is a derived interpretation of the reopening notice, section 4, and excludes status already acquired at application and documentary evidence.",
       "representation": "manual-normalization"
     },
     {
@@ -207,7 +207,7 @@
       },
       {
         "id": "esm",
-        "label": "ESM one-year timing reference",
+        "label": "ESM one-year reference (derived amended date)",
         "kind": "date",
         "value": {
           "type": "addCalendarYears",
