@@ -576,6 +576,87 @@ try {
       [['https://example.org/original','_blank','noopener noreferrer'],['https://example.org/amendment','_blank','noopener noreferrer']]);
     assert.match(await js("document.querySelector('#history').textContent"),/Declared official/);
   });
+  await run('guided predicates are explicit at creation, review and candidate entry',async()=>{
+    await click('#builder-open');
+    try {
+      await click('#builder-example');
+      await nextBuilder();
+      const rules = await js("document.querySelector('.builder-step:not([hidden])').innerText");
+      assert.match(rules,/on or before/i);
+      assert.match(rules,/status on a date/i);
+      await nextBuilder(); await nextBuilder();
+      const review = await js("Array.from(document.querySelectorAll('.builder-review-rule'),e=>e.innerText)");
+      assert.equal(review.length,3);
+      for (const rule of review) assert.match(rule,/on or before.*calendar date/i);
+      await click('#builder-use');
+      const facts = await js("Array.from(document.querySelectorAll('#facts input'),e=>document.getElementById(e.getAttribute('aria-describedby'))?.innerText)");
+      assert.equal(facts.length,3);
+      for (const hint of facts) {
+        assert.match(hint,/on or before/i);
+        assert.match(hint,/exact times/i);
+      }
+      assert.match(await js("document.querySelector('#impact-list [data-row=dependent] summary').innerText"),/calendar date/i);
+    } finally {
+      if (await js("document.querySelector('#builder-dialog').open")) await click('#builder-close');
+    }
+  });
+  await run('guided official claims stay unverified in evidence, download, reimport and bundled-ID collision',async()=>{
+    await click('#builder-open');
+    try {
+      await fillDeadline({title:'Declared-source round-trip',origin:'official',
+        originalUrl:'https://example.org/original',amendmentUrl:'https://example.org/amendment'});
+      assert.equal(await js("document.querySelector('#builder-use').disabled"),false);
+      const reviewLabels = await js("Array.from(document.querySelectorAll('#builder-preview .evidence small'),e=>e.innerText)");
+      assert.equal(reviewLabels.length,2);
+      assert.ok(reviewLabels.every(s=>/declared official.*unverified/i.test(s)));
+      await click('#builder-use');
+    } finally {
+      if (await js("document.querySelector('#builder-dialog').open")) await click('#builder-close');
+    }
+    const verifyEvidence = async () => {
+      await click('#rule-list [data-row=primary] summary');
+      await wait("document.querySelector('#rule-list [data-row=primary] .detail-body')");
+      const labels = await js("Array.from(document.querySelectorAll('#rule-list [data-row=primary] .evidence small'),e=>e.innerText)");
+      assert.ok(labels.length >= 2);
+      assert.ok(labels.every(s=>/unverified/i.test(s)),JSON.stringify(labels));
+    };
+    await verifyEvidence();
+    await datesFacts();
+    const claimDirectory=path.join(output,'declared-source');
+    await mkdir(claimDirectory,{recursive:true});
+    await send('Browser.setDownloadBehavior',{behavior:'allow',downloadPath:claimDirectory});
+    await click('#case-heading button');
+    const claimFile=path.join(claimDirectory,'noticepatch-guided-case.json');
+    let data;
+    for(let i=0;i<60;i++) {
+      try { data=JSON.parse(await readFile(claimFile,'utf8')); break; } catch {}
+      await sleep(100);
+    }
+    assert.ok(data,'Official-claim JSON download not found');
+    assert.ok(!Object.hasOwn(data,'facts'));
+    await click('#import-open');
+    const {root}=await send('DOM.getDocument');
+    const {nodeId}=await send('DOM.querySelector',{nodeId:root.nodeId,selector:'#import-file'});
+    await send('DOM.setFileInputFiles',{nodeId,files:[claimFile]});
+    await wait("!document.querySelector('#import-use').disabled");
+    assert.match(await js("document.querySelector('#import-preview').innerText"),/Declared official.*unverified/i);
+    await click('#import-use');
+    assert.match(await js("document.querySelector('#case-heading').innerText"),/Imported.*unverified/i);
+    await verifyEvidence();
+    assert.deepEqual(await rowStatus('primary'),['unknown','unknown','unresolved']);
+    await datesFacts();
+    await compareAll(data,guidedProfile);
+    await activateImport({...data,id:cgl.id,title:cgl.title});
+    assert.match(await js("document.querySelector('#case-heading').innerText"),/Imported.*unverified/i);
+    assert.deepEqual(await js("Array.from(document.querySelectorAll('#profile-picker option'),e=>e.value)"),['blank','custom']);
+    await verifyEvidence();
+    await choose(cgl.id);
+    assert.match(await js("document.querySelector('#case-heading').innerText"),/Historical example/);
+    await click('#rule-list [data-row=application] summary');
+    await wait("document.querySelector('#rule-list [data-row=application] .detail-body')");
+    const labels = await js("Array.from(document.querySelectorAll('#rule-list [data-row=application] .evidence small'),e=>e.innerText)");
+    assert.ok(labels.length >= 2 && labels.every(s=>s==='Manually normalized source'));
+  });
   await run('no page errors, failed assets, or unexpected external requests',async()=>{
     await sleep(150);
     assert.deepEqual(errors,[]);

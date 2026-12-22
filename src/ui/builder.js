@@ -100,7 +100,7 @@ export function setupBuilder(dialog, openButton, activate) {
   source(sources,'original','Original notice');
   source(sources,'amendment','Amendment notice');
   field(rules,'pattern','What changed?',{options:[['','Choose rule pattern'],['deadline','A date-only application or correction deadline'],['suitability','A post-specific category suitability list']]});
-  const dates = section(rules,'Deadline values','Use this pattern only for a calendar-date cutoff. It includes the cutoff day.');
+  const dates = section(rules,'Deadline values','Use this pattern when the notice requires a date on or before a calendar-day cutoff, including the cutoff day. Exact times and opening dates are outside this pattern.');
   field(dates,'deadlineType','Deadline type',{options:[['application','Application closing date'],['correction','Correction closing date']]});
   const datePair = el('div','builder-source-grid');
   dates.append(datePair);
@@ -115,14 +115,14 @@ export function setupBuilder(dialog, openButton, activate) {
   clause(section(rules,'Original rule evidence'),'original');
   clause(section(rules,'Amended rule evidence'),'amendment');
 
-  const conditions = section(rules,'Other date conditions','Include only conditions explicitly supported by the notices and continuing under the amendment.');
+  const conditions = section(rules,'Other date conditions','Include only clauses that continue under the amendment and require a candidate date on or before a cutoff. This pattern cannot assess minimum dates or status on a date.');
   const yesNo = {options:[['no','No'],['yes','Yes']]};
-  field(conditions,'dependent','Does another date follow the closing date?',yesNo);
-  const dependent = section(conditions,'Linked date','Use this when the source says the condition uses the same closing date.');
+  field(conditions,'dependent','Does another on-or-before cutoff follow the closing date?',yesNo);
+  const dependent = section(conditions,'Linked date','Use this when the source requires a completed event on or before the same closing date.');
   field(dependent,'dependentLabel','Condition name',{max:200});
   clause(dependent,'dependent');
-  field(conditions,'fixed','Is an independent reference date retained?',yesNo);
-  const fixed = section(conditions,'Fixed date','Use this when the reference date remains the same after the amendment.');
+  field(conditions,'fixed','Is an independent on-or-before cutoff retained?',yesNo);
+  const fixed = section(conditions,'Fixed date','Use this when the source requires a completed event on or before an unchanged date.');
   field(fixed,'fixedLabel','Condition name',{max:200});
   field(fixed,'fixedDate','Unchanged date',{type:'date'});
   clause(fixed,'fixed');
@@ -215,13 +215,20 @@ export function setupBuilder(dialog, openButton, activate) {
       const card = el('article','builder-review-rule');
       card.append(el('strong','',rule.original.label),el('span','',labels[ruleClass(rule)]),
         el('p','',valueLines(rule.original).join(' / ')+' → '+valueLines(rule.amended).join(' / ')));
+      const check = c.checks.find(item => item.ruleId === definition.id);
+      if (check.operator === 'dateOnOrBefore') {
+        const fact = c.factDefinitions.find(item => item.id === check.factId);
+        card.append(el('p','muted',fact.label + ': on or before the cutoff (inclusive calendar date).'));
+      }
       list.append(card);
     }
     preview.append(list,el('h3','','Candidate facts'),el('p','',c.factDefinitions.map(f=>f.label).join(' · ')),
       el('h3','','Declared sources and clauses'));
     for (const document of c.documents) {
       const box = el('div','evidence');
-      box.append(el('strong','',document.title+' · '+document.publishedOn),sourceLink(document));
+      box.append(el('strong','',document.title+' · '+document.publishedOn),
+        el('small','',document.origin === 'synthetic' ? 'Fictional document' : 'Declared official · unverified'),
+        sourceLink(document));
       for (const entry of c.evidence.filter(e=>e.documentId===document.id)) {
         box.append(el('p','',entry.locator+' — '+entry.statement));
       }

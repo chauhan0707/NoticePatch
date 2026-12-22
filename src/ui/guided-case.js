@@ -22,8 +22,11 @@ export function buildGuidedCase(fields) {
   }
   function addRule(id, label, kind, value, evidenceId, factLabel, operator, options) {
     rules.push({id,label,kind,value,evidenceIds:[evidenceId],...(options ? {domain:options} : {})});
-    factDefinitions.push({id,label:factLabel,kind:options ? 'code' : 'date',...(options ? {options} : {})});
-    checks.push({id,label,ruleId:id,factId:id,operator,evidenceIds:[evidenceId]});
+    const fact = {id,label:factLabel,kind:options ? 'code' : 'date'};
+    if (options) fact.options = options;
+    else fact.description = 'Calendar date only. Met when on or before the cutoff, including the cutoff day. Exact times, opening dates and status on a date are outside this check.';
+    factDefinitions.push(fact);
+    checks.push({id,label:kind === 'date' ? label + ' (calendar date only)' : label,ruleId:id,factId:id,operator,evidenceIds:[evidenceId]});
   }
   const originalEvidence = cite('original-value','original','original');
   const amendedEvidence = cite('revised-value','amendment','amendment');
@@ -46,7 +49,7 @@ export function buildGuidedCase(fields) {
       const id = cite('fixed-clause','original','fixed');
       addRule('fixed',read('fixedLabel'),'date',literal(read('fixedDate')),id,read('fixedFact'),'dateOnOrBefore');
     }
-    scope = 'Calendar-date cutoff criteria only. The entered date comparisons include the cutoff day; exact times, opening dates and other conditions are outside scope.';
+    scope = 'Calendar-date cutoff criteria only. Each candidate date must be on or before its cutoff, including the cutoff day. Exact times, opening dates, minimum dates and status on a date are outside scope.';
   } else if (read('pattern') === 'suitability') {
     if (!read('post') || !read('group')) return {case:null,errors:[{path:'Post and category group',message:'Enter both the post and the category group.'}]};
     before = {type:'codes',members:codes('oldCodes')};

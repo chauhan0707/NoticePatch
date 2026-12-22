@@ -61,15 +61,17 @@ export function sourceLink(doc) {
   }
 }
 
-export function evidenceList(ids, report) {
+export function evidenceList(ids, report, unverified) {
   const docs = new Map(report.documents.map(doc => [doc.id, doc]));
   const wanted = new Set(ids);
   return report.evidence.filter(e => wanted.has(e.id)).map(e => {
     const doc = docs.get(e.documentId);
+    const representation = e.representation === 'synthetic' ? 'Synthetic evidence'
+      : unverified ? 'User-declared official source · unverified' : 'Manually normalized source';
     const card = el('div', 'evidence');
     card.append(el('strong', '', doc.title + ' · ' + e.locator),
       el('p', '', e.statement),
-      el('small', '', e.representation === 'synthetic' ? 'Synthetic evidence' : 'Manually normalized source'),
+      el('small', '', representation),
       sourceLink(doc));
     return card;
   });

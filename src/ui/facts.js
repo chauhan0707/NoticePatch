@@ -39,7 +39,12 @@ function control(definition, value, update) {
   const wrapper = el('div', 'field');
   wrapper.append(labelFor(definition.label, id), input);
   if (definition.kind === 'instant') wrapper.append(el('p', 'hint', 'India Standard Time (IST)'));
-  if (definition.description) wrapper.append(el('p', 'hint', definition.description));
+  if (definition.description) {
+    const description = el('p','hint',definition.description);
+    description.id = id + ':description';
+    input.setAttribute('aria-describedby',description.id);
+    wrapper.append(description);
+  }
   return wrapper;
 }
 

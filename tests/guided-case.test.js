@@ -83,3 +83,38 @@ test('hostile content is preserved as literal data and cannot introduce keys',()
   assert.equal({}.polluted,undefined);
   assert.ok(evaluateCase(c,profile).caseId);
 });
+
+
+test('date-only guided predicates remain explicit after export and import',()=>{
+  const c = canonical(shared);
+  const exported = JSON.stringify(c);
+  const imported = parseCase(exported).case;
+  assert.ok(imported);
+  assert.deepEqual(imported,c);
+  for (const check of imported.checks) {
+    assert.equal(check.operator,'dateOnOrBefore');
+    assert.match(check.label,/calendar date/i);
+    const fact = imported.factDefinitions.find(f=>f.id===check.factId);
+    assert.match(fact.description,/on or before/i);
+    assert.match(fact.description,/exact times/i);
+  }
+});
+
+test('guided dates use inclusive calendar boundaries and reject exact-time facts',()=>{
+  const c = canonical({...shared,oldDate:'2028-02-28',newDate:'2028-02-29',fixedDate:'2028-02-29'});
+  const scenarios = [
+    ['2028-02-27',['met','met','unchanged']],
+    ['2028-02-28',['met','met','unchanged']],
+    ['2028-02-29',['unmet','met','gained']],
+    ['2028-03-01',['unmet','unmet','unchanged']],
+    ['2028-02-29T23:00:00+05:30',['unknown','unknown','unresolved']]
+  ];
+  for (const [date,expected] of scenarios) {
+    const result = impacts(evaluateCase(c,{primary:date,dependent:date,fixed:date}));
+    assert.deepEqual(result.primary,expected);
+    assert.deepEqual(result.dependent,expected);
+    assert.deepEqual(result.fixed,date.includes('T') ? expected : date<='2028-02-29'
+      ? ['met','met','unchanged'] : ['unmet','unmet','unchanged']);
+  }
+  assert.equal(buildGuidedCase({...shared,oldDate:'2026-10-12T23:00:00+05:30'}).case,null);
+});

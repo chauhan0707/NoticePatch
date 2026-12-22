@@ -27,7 +27,7 @@ function caseOption(entry, key) {
 function caseOrigin(entry) {
   if (entry.origin === 'guided') return 'Created locally · user-supplied sources unverified' +
     (entry.case.documents.every(d => d.origin === 'synthetic') ? ' · Fictional' : '');
-  if (entry.origin === 'imported') return 'Imported · sources declared by importer' +
+  if (entry.origin === 'imported') return 'Imported · sources declared by importer · unverified' +
     (entry.case.documents.every(d => d.origin === 'synthetic') ? ' · Fictional' : '');
   if (entry.origin === 'synthetic') return 'Synthetic case · fictional';
   return 'Historical example · supported criteria only';
@@ -53,7 +53,7 @@ function renderHeading(entry, report) {
   const doc = id => report.documents.find(d => d.id === id);
   function card(document, title, summary, amendment) {
     const node = el('article', 'history-card' + (amendment ? ' amendment' : ''));
-    node.append(el('small', '', title + ' · ' + dateLabel(document.publishedOn) + ' · ' + (document.origin === 'synthetic' ? 'Synthetic' : ['imported','guided'].includes(entry.origin) ? 'Declared official' : 'Official notice')),
+    node.append(el('small', '', title + ' · ' + dateLabel(document.publishedOn) + ' · ' + (document.origin === 'synthetic' ? 'Synthetic' : ['imported','guided'].includes(entry.origin) ? 'Declared official · unverified' : 'Official notice')),
       el('strong', '', document.title));
     if (summary) node.append(el('p', '', summary));
     node.append(sourceLink(document));
@@ -141,7 +141,8 @@ function compareRow(id, title, before, after, impact, buildDetail, expanded = fa
 }
 
 function sourceDetail(title, ids, report) {
-  return [el('h3','',title), ...evidenceList(ids, report)];
+  const unverified = ['imported','guided'].includes(active.origin);
+  return [el('h3','',title), ...evidenceList(ids, report, unverified)];
 }
 
 function valueCells(snapshot) {
@@ -355,7 +356,10 @@ function importReview(entry) {
     el('h3','',c.title),el('p','',c.scope),
     el('p','',c.documents.length + ' documents · ' + c.original.rules.length + (c.original.rules.length === 1 ? ' rule · ' : ' rules · ') + c.checks.length + (c.checks.length === 1 ? ' criterion' : ' criteria')));
   const list = el('ul');
-  for (const document of c.documents) list.append(el('li','',document.title + ' · ' + document.origin + ' · ' + document.publishedOn));
+  for (const document of c.documents) {
+    const origin = document.origin === 'synthetic' ? 'Fictional' : 'Declared official · unverified';
+    list.append(el('li','',document.title + ' · ' + origin + ' · ' + document.publishedOn));
+  }
   box.append(el('h3','','Declared sources'),list);
   const changes = el('ul');
   for (const amendment of c.amendments) for (const change of amendment.changes) {
