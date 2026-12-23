@@ -1,6 +1,6 @@
 # NoticePatch | Project state
 
-24 December 2026, India Standard Time. Understand, Plan, Build, Test, Review, Document and Ship complete. Guided case creation and Codex-assisted notice normalization have been independently reviewed, corrected and integrated by fast-forward. Automate remains pending.
+24 December 2026, India Standard Time. Understand, Plan, Build, Test, Review, Document and Ship complete. Guided case creation and Codex-assisted notice normalization have been independently reviewed, corrected and integrated by fast-forward. Automate verification complete; the protected PR and workflow history record integration.
 
 ## Current status
 
@@ -68,7 +68,7 @@ From the NoticePatch repository root, run `python -m http.server 8000 --bind 127
 | Review | Complete; independent findings, corrections, product polish and clean local verification |
 | Document | Complete locally; judge-facing README, source/engineering guides and evidence map |
 | Ship | Complete; public source, deployed browser verification and downloaded runnable release |
-| Automate | Pending |
+| Automate | Complete; actual passing push/PR and intentional failing check, Git-free snapshot and main protection |
 
 ## Task 06B | Guided case preparation
 
@@ -140,7 +140,15 @@ Started on clean main `661a4f93fefd5128042eb226b3520bb553349803`. Task 07 comple
 - [v0.1.0 release](https://github.com/chauhan0707/NoticePatch/releases/tag/v0.1.0) and [verified source ZIP](https://github.com/chauhan0707/NoticePatch/releases/download/v0.1.0/NoticePatch-v0.1.0.zip) use `9f91eced221a223765eff57dff891752a009da3c`. The public download returned 200 without authentication and matched the separately extracted and verified archive (156,544 bytes; SHA-256 `2b358231651698790394f73d679f17f891f0aec0e1a3353e04e78b8c0e15af59`). The clean archive passed 149/149 tests, 53/53 vs 38/53 benchmark and 24/24 local Edge checks; the documented Python server returned eight matching assets. The fixed tag identifies the released code; Pages tracks main, so this subsequent documentation commit can differ from the published tag while preserving application bytes.
 - Publication and signed-out delivery gates passed. Private evidence includes account identity verification, repository push and Pages build metadata, public URL/asset comparisons, release digest, browser screenshots and both failed and successful attempts. Automate remains pending.
 
+## Task 09 | Verified automation (24 December 2026)
+
+Started at clean local and remote main `42cc98bb1469e9a0f771c9ba041c063b247cd432`. Task 08 completed resumed-turn transcript and final observed telemetry are archived privately. GPT-6.2 Sol, Medium was observed for Task 09.
+
+- [Automation implementation](https://github.com/chauhan0707/NoticePatch/commit/d2ad762edc1320c9a310662dcbd44a124a238553) adds a read-only Ubuntu/Node 24 push and PR workflow, exact per-row oracle and comparator parity against the source-reviewed historical report, and a Git-metadata-free tracked snapshot check. Full tests (149/149), frozen benchmark (53/53 vs 38/53), independent primary, quality and RCF expectations, and snapshot verification all passed locally and in the [push](https://github.com/chauhan0707/NoticePatch/actions/runs/51442102563) and [PR](https://github.com/chauhan0707/NoticePatch/actions/runs/51442438903) runs. Historical expectations and runtime code are untouched.
+- Controlled mutation `3807543e911418699aa964f4dfca63f995751a7a` removes the before-value check only. X04 incorrectly produced a resolved deadline and gained status. Full suite, benchmark and independent assertion steps failed (exit 1) in the actual [negative run](https://github.com/chauhan0707/NoticePatch/actions/runs/51442192140). The isolated branch is explicitly excluded from merge and deployment.
+- Main branch protection was enabled and read back through GitHub's API. Required check **NoticePatch correctness and release** is tied to the GitHub Actions app; strict up-to-date checks and PRs apply to admins, zero approving reviews are required, force pushes and deletion disabled. The isolated [negative PR #2](https://github.com/chauhan0707/NoticePatch/pull/2) was conflict-free but server-blocked after its [failing PR check](https://github.com/chauhan0707/NoticePatch/actions/runs/51443393050), and closed unmerged. [PR #1](https://github.com/chauhan0707/NoticePatch/pull/1) records correct-branch integration. Native Codex review was requested using the official comment; the connected diagnostics capability returned an unavailable/changed connection and no reaction or review was observed after more than five minutes. Structured independent diff, contract, permission and run-log review was performed.
+- [Workflow history](https://github.com/chauhan0707/NoticePatch/actions/workflows/verify.yml) records subsequent pushes to main. Exact execution, logs, private metadata and delivery checks are archived outside Git. No application-release bump.
+
 ## Next tasks and gates
 
-1. **Automate (pending).** Implement the agreed GitHub Actions push/PR tests and frozen benchmark, confirm genuine workflow/run results and inspect permissions. Preserve any failure/recovery and actual run evidence.
-2. **Submission (pending).** Confirm invitation eligibility, deadlines, required Evidence Pack format and exact 10 MB limit. Prepare one sanitized file with genuine selected stage evidence, reproducibility links, observed model metadata and final Ship/Automate results. Verify size, readability and privacy; human walkthrough and wider accessibility/browser coverage are still incomplete. Internal hard deadline 28 December 2026 at 23:59 IST, official deadline 29 December 2026 (developer-supplied).
+1. **Submission (pending).** Confirm invitation eligibility, deadlines, required Evidence Pack format and exact 10 MB limit. Prepare one sanitized file with genuine selected stage evidence, reproducibility links, observed model metadata and final Ship/Automate results. Verify size, readability and privacy; human walkthrough and wider accessibility/browser coverage are still incomplete. Internal hard deadline 28 December 2026 at 23:59 IST, official deadline 29 December 2026 (developer-supplied).

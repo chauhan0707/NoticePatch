@@ -29,8 +29,9 @@ From the repository root with Node 24, no dependency install is required.
 
 ~~~sh
 npm test
-node --test tests/rcf-holdout.test.js
+node --test tests/oracles.test.js tests/rcf-holdout.test.js
 npm run benchmark
+python scripts/verify-release.py
 git diff --check
 python -m http.server 8000 --bind 127.0.0.1
 ~~~
@@ -39,4 +40,10 @@ Run the actual browser harness for behavioral UI changes and release verificatio
 
 Verify current Git status and expected base, review changed paths, inspect diff, confirm all tests were discovered, check fixture/oracle integrity, preserve actual output and update project state before declaring work complete. Document failures and limitations. Do not create new product features, deploy or automate during documentation-only scope.
 
-Ship requires developer authorization, license/submission decision, clean release verification, public repository and exact deployed path smoke (or verified runnable fallback). Automate requires a verified push/PR Actions workflow with minimal permissions, Node tests and frozen benchmark. Ship is verified as recorded in PROJECT_STATE.md. Automate remains pending; claim verified automation only from actual workflow results.
+Ship requires developer authorization, license/submission decision, clean release verification, public repository and exact deployed path smoke (or verified runnable fallback). Automate uses [the verified push/PR workflow](.github/workflows/verify.yml) with read-only contents access, SHA-pinned actions, complete Node tests, frozen benchmark, independent source-reviewed assertions and a Git-metadata-free tracked source snapshot. Run the snapshot check after committing the files to verify, since git archive reads HEAD. Require the actual GitHub Actions check **NoticePatch correctness and release** before merging through a PR; main protection also applies to administrators and requires zero approvals. Keep the benchmark oracle, historical exact results, comparator, quality and RCF expectations independently established. Any future methodology or fixture coverage revision needs a separately documented and source-reviewed change. Do not regenerate the historical report just to clear a failed gate.
+
+## Code review rules
+
+- Flag any change that allows stale or incomparable amendments, inconsistent before-values, or conflicted dependency results to appear as confirmed. Require evidence against the explicit version and replay contract.
+- Flag any change that weakens the frozen oracle, comparator parity, exit status or tracked-archive verification without a separately reviewed methodology revision.
+- Flag any workflow change that hands untrusted PR code elevated repository access or deploys a deliberate test mutation. Use the read-only verification job and merge only the passing correct branch.
