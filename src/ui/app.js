@@ -30,7 +30,7 @@ function caseOrigin(entry) {
   if (entry.origin === 'imported') return 'Imported · sources declared by importer · unverified' +
     (entry.case.documents.every(d => d.origin === 'synthetic') ? ' · Fictional' : '');
   if (entry.origin === 'synthetic') return 'Synthetic case · fictional';
-  return 'Historical example · supported criteria only';
+  return 'Historical example · source-reviewed · supported criteria only';
 }
 
 function renderHeading(entry, report) {

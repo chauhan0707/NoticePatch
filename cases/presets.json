@@ -15,6 +15,11 @@
     {"label":"Original correction · 24 October noon","facts":{"correction-at":"2025-10-24T12:00:00+05:30"}},
     {"label":"Unspecified opening · 31 October noon","facts":{"correction-at":"2025-10-31T12:00:00+05:30"}}
   ],
+  "rcf-mt-2026": [
+    {"label":"Both timing criteria gained","facts":{"qualification-attained":"2026-08-01","application-at":"2026-09-10T17:00:00+05:30"}},
+    {"label":"Original boundary · 24 August","facts":{"qualification-attained":"2026-02-01","application-at":"2026-08-24T17:00:00+05:30"}},
+    {"label":"After the revised cutoffs","facts":{"qualification-attained":"2026-08-02","application-at":"2026-09-10T17:00:01+05:30"}}
+  ],
   "synthetic-conflict": [
     {"label":"Fictional attempt · 16 June","facts":{"attempt":"2026-06-16"}}
   ]

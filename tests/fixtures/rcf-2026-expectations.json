@@ -1,0 +1,18 @@
+{
+  "source": "RCF Advertisement 16022026, original p.48 §III, p.68 §XV(hh), p.69 §XVI(1); 24 August 2026 official corrigendum points 1–2 and retained terms.",
+  "basis": "Independently read from downloaded original PDF and official HTML before skill proposal. Qualification timing assumes the qualification is otherwise the applicable required one. Application timing concerns a completed submission (including applicable fee and uploads); inclusive bounds and IST follow engine contract. Age reference only, not age eligibility.",
+  "assertions": [
+    {"id":"R01","rule":"qualification","before":"2026-02-01","after":"2026-08-01"},
+    {"id":"R02","rule":"age","before":"2026-02-01","after":"2026-02-01"},
+    {"id":"R03","rule":"application","before":{"start":"2026-08-08T08:00:00+05:30","end":"2026-08-24T17:00:00+05:30"},"after":{"start":"2026-08-08T08:00:00+05:30","end":"2026-09-10T17:00:00+05:30"}},
+    {"id":"R04","criterion":"qualification","fact":"2026-02-01","expected":["met","met","unchanged"]},
+    {"id":"R05","criterion":"qualification","fact":"2026-08-01","expected":["unmet","met","gained"]},
+    {"id":"R06","criterion":"qualification","fact":"2026-08-02","expected":["unmet","unmet","unchanged"]},
+    {"id":"R07","criterion":"qualification","fact":null,"expected":["unknown","unknown","unresolved"]},
+    {"id":"R08","criterion":"application","fact":"2026-08-08T07:59:59+05:30","expected":["unmet","unmet","unchanged"]},
+    {"id":"R09","criterion":"application","fact":"2026-08-08T08:00:00+05:30","expected":["met","met","unchanged"]},
+    {"id":"R10","criterion":"application","fact":"2026-08-24T17:00:00+05:30","expected":["met","met","unchanged"]},
+    {"id":"R11","criterion":"application","fact":"2026-09-10T17:00:00+05:30","expected":["unmet","met","gained"]},
+    {"id":"R12","criterion":"application","fact":"2026-09-10T17:00:01+05:30","expected":["unmet","unmet","unchanged"]}
+  ]
+}

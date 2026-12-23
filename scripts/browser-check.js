@@ -42,6 +42,7 @@ const load = async name => JSON.parse(await readFile(path.join(repo,'cases',name
 const presets = await load('presets');
 const cgl = await load('ssc-cgl-2026'), selection = await load('ssc-selection-xiv'), synthetic = await load('synthetic-conflict');
 const template = await load('import-example'), driver = await load('ssc-driver-2025');
+const rcf = await load('rcf-mt-2026');
 const log = message => console.log(message);
 
 try {
@@ -656,6 +657,52 @@ try {
     await wait("document.querySelector('#rule-list [data-row=application] .detail-body')");
     const labels = await js("Array.from(document.querySelectorAll('#rule-list [data-row=application] .evidence small'),e=>e.innerText)");
     assert.ok(labels.length >= 2 && labels.every(s=>s==='Manually normalized source'));
+  });
+  await run('RCF reviewed non-SSC example preserves source and independent candidate outcomes',async()=>{
+    await choose(rcf.id);
+    assert.match(await js("document.querySelector('#case-heading').innerText"),/Historical example.*source-reviewed/);
+    assert.deepEqual(await rowStatus('application-timing'),['unmet','met','gained']);
+    assert.deepEqual(await rowStatus('education-timing'),['unmet','met','gained']);
+    await compareAll(rcf,presets[rcf.id][0].facts);
+    await click('#rule-list [data-row=age-reference] summary');
+    await wait("document.querySelector('#rule-list [data-row=age-reference] .detail-body')");
+    assert.match(await js("document.querySelector('#rule-list [data-row=age-reference]').innerText"),/Age reckoning date.*reference only/is);
+    assert.match(await js("document.querySelector('#rule-list [data-row=age-reference]').innerText"),/Point 1/i);
+    await js("window.scrollTo({top:0,behavior:'instant'})");
+    await shot('desktop-rcf');
+    await set('#profile-picker','1');
+    assert.deepEqual(await rowStatus('application-timing'),['met','met','unchanged']);
+    assert.deepEqual(await rowStatus('education-timing'),['met','met','unchanged']);
+    await set('#profile-picker','2');
+    assert.deepEqual(await rowStatus('application-timing'),['unmet','unmet','unchanged']);
+    assert.deepEqual(await rowStatus('education-timing'),['unmet','unmet','unchanged']);
+    await compareAll(rcf,presets[rcf.id][2].facts);
+  });
+  await run('RCF exact file imports as unverified with fresh local facts and preparation guide',async()=>{
+    await click('#import-open');
+    assert.match(await js("document.querySelector('#import-dialog').innerText"),/Codex-assisted proposals/);
+    const guide = await js("document.querySelector('#import-dialog a[href$=\"notice-normalization.md\"]').href");
+    assert.equal(guide,origin+'/NoticePatch/docs/notice-normalization.md');
+    const {root}=await send('DOM.getDocument');
+    const {nodeId}=await send('DOM.querySelector',{nodeId:root.nodeId,selector:'#import-file'});
+    await send('DOM.setFileInputFiles',{nodeId,files:[path.join(repo,'cases','rcf-mt-2026.json')]});
+    await wait("!document.querySelector('#import-use').disabled");
+    assert.match(await js("document.querySelector('#import-preview').innerText"),/Declared official.*unverified/i);
+    await click('#import-use');
+    assert.match(await js("document.querySelector('#case-heading').innerText"),/Imported.*unverified/i);
+    assert.deepEqual(await rowStatus('application-timing'),['unknown','unknown','unresolved']);
+    assert.deepEqual(await rowStatus('education-timing'),['unknown','unknown','unresolved']);
+    await set('#fact-qualification-attained','2026-08-01');
+    await set('#fact-application-at','2026-09-10T17:00');
+    await compareAll(rcf,presets[rcf.id][0].facts);
+    await click('#impact-list [data-row=education-timing] summary');
+    await wait("document.querySelector('#impact-list [data-row=education-timing] .detail-body')");
+    assert.match(await js("document.querySelector('#impact-list [data-row=education-timing]').innerText"),/User-declared official source.*unverified/i);
+    assert.deepEqual(await js("[localStorage.length,sessionStorage.length]"),[0,0]);
+    await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+    await js("window.scrollTo({top:0,behavior:'instant'})");
+    await shot('mobile-rcf-import');
+    await send('Emulation.setDeviceMetricsOverride',{width:1366,height:768,deviceScaleFactor:1,mobile:false});
   });
   await run('no page errors, failed assets, or unexpected external requests',async()=>{
     await sleep(150);

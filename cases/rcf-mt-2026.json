@@ -1,0 +1,243 @@
+{
+  "schemaVersion": 1,
+  "id": "rcf-mt-2026",
+  "title": "RCF Management Trainee 2026",
+  "scope": "Historical source-reviewed case for Advertisement 16022026 as amended on 24 August 2026. Codex-assisted preparation, followed by engineering source review. Covers qualification attainment timing and online application timing; the fixed age reckoning date is a reference only. Continuous extension from the original opening is supported by the wording and unchanged terms. Times are normalized to IST with inclusive stated endpoints. A completed application requires applicable fee receipt and photograph/signature uploads; already-submitted applicants need not apply again. Degree, marks, institution, actual submission, age calculation, relaxations, reservation, fee entitlement and other conditions are outside modeled coverage. Later updates and current vacancy status are outside this historical snapshot.",
+  "asOf": "2026-08-24",
+  "timeZone": "Asia/Kolkata",
+  "documents": [
+    {
+      "id": "notice",
+      "title": "RCF Management Trainee Advertisement No. 16022026",
+      "publishedOn": "2026-08-08",
+      "origin": "official",
+      "url": "https://rcfltd.com/files/MT%202026(1).pdf",
+      "description": "Official 70-page PDF directly retrieved and inspected on 24 December 2026. Issuance date is stated in the corrigendum. Relevant pages are 1, 3, 48, 49, 68 and 69."
+    },
+    {
+      "id": "corrigendum",
+      "title": "Amendment to revise the reckoning date for Educational Qualification for RCF Recruitment Advertisement No. 16022026",
+      "publishedOn": "2026-08-24",
+      "origin": "official",
+      "url": "https://rcfltd.com/hrrecruitment/recruitment-1",
+      "description": "Official recruitment page HTML directly retrieved and inspected on 24 December 2026. Corrigendum dated 24 August 2026, Executive Director – Human Resources. The page is dynamic."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "identity",
+      "documentId": "notice",
+      "locator": "p. 1, heading and §I",
+      "statement": "RCF Ltd Advertisement No. 16022026 invites applications for Management Trainee in various disciplines.",
+      "representation": "manual-normalization"
+    },
+    {
+      "id": "original-reckoning",
+      "documentId": "notice",
+      "locator": "p. 48, §III",
+      "statement": "Minimum educational qualification and age are reckoned as of 01.02.2026.",
+      "representation": "manual-normalization"
+    },
+    {
+      "id": "original-window",
+      "documentId": "notice",
+      "locator": "p. 68, §XV(hh), schedule rows 1–2",
+      "statement": "Online registration commences 08/08/2026 at 8:00 am and closes 24/08/2026 at 5:00 pm.",
+      "representation": "manual-normalization"
+    },
+    {
+      "id": "completion",
+      "documentId": "notice",
+      "locator": "p. 69, §XVI(1)–(2)",
+      "statement": "Online application is deemed submitted only upon receipt of applicable fee and upload of photograph and signature within the prescribed time limit; complete registration, fee and final submission in advance.",
+      "representation": "manual-normalization"
+    },
+    {
+      "id": "amendment-identity",
+      "documentId": "corrigendum",
+      "locator": "Heading, opening paragraph, date and issuing designation",
+      "statement": "RCF corrigendum refers to notification dated 08.08.2026, Advertisement 16022026, for Management Trainees; dated 24.08.2026 by Executive Director – Human Resources.",
+      "representation": "manual-normalization"
+    },
+    {
+      "id": "revised-education",
+      "documentId": "corrigendum",
+      "locator": "point 1",
+      "statement": "Minimum educational qualification reckoning date revised from 01.02.2026 to 01.08.2026.",
+      "representation": "manual-normalization"
+    },
+    {
+      "id": "retained-age",
+      "documentId": "corrigendum",
+      "locator": "point 1",
+      "statement": "Age reckoning date remains unchanged.",
+      "representation": "manual-normalization"
+    },
+    {
+      "id": "extended-window",
+      "documentId": "corrigendum",
+      "locator": "point 2",
+      "statement": "Online application receipt deadline extended to 10 September 2026 at 17:00.",
+      "representation": "manual-normalization"
+    },
+    {
+      "id": "retained-terms",
+      "documentId": "corrigendum",
+      "locator": "concluding paragraph on terms",
+      "statement": "All other terms and conditions in Advertisement 16022026 remain unchanged.",
+      "representation": "manual-normalization"
+    },
+    {
+      "id": "no-repeat",
+      "documentId": "corrigendum",
+      "locator": "concluding paragraph on submitted applications",
+      "statement": "Applicants who have already submitted applications need not apply again.",
+      "representation": "manual-normalization"
+    }
+  ],
+  "original": {
+    "documentId": "notice",
+    "rules": [
+      {
+        "id": "education-cutoff",
+        "label": "Minimum educational qualification reckoning date",
+        "kind": "date",
+        "value": {
+          "type": "literal",
+          "value": "2026-02-01"
+        },
+        "evidenceIds": [
+          "original-reckoning"
+        ]
+      },
+      {
+        "id": "age-reference",
+        "label": "Age reckoning date (reference only)",
+        "kind": "date",
+        "value": {
+          "type": "literal",
+          "value": "2026-02-01"
+        },
+        "evidenceIds": [
+          "original-reckoning",
+          "retained-age"
+        ]
+      },
+      {
+        "id": "application-window",
+        "label": "Online application timing window",
+        "kind": "windows",
+        "value": {
+          "type": "windows",
+          "intervals": [
+            {
+              "start": {
+                "precision": "instant",
+                "value": "2026-08-08T08:00:00+05:30"
+              },
+              "end": "2026-08-24T17:00:00+05:30"
+            }
+          ]
+        },
+        "evidenceIds": [
+          "original-window"
+        ]
+      }
+    ]
+  },
+  "amendments": [
+    {
+      "id": "rcf-corrigendum",
+      "documentId": "corrigendum",
+      "after": [],
+      "summary": "Revise the educational qualification reckoning date; extend online application receipt deadline; retain age date and all other terms. Already-submitted applicants need not reapply.",
+      "changes": [
+        {
+          "ruleId": "education-cutoff",
+          "expectedVersion": "original:education-cutoff",
+          "before": {
+            "type": "literal",
+            "value": "2026-02-01"
+          },
+          "after": {
+            "type": "literal",
+            "value": "2026-08-01"
+          },
+          "evidenceIds": [
+            "revised-education"
+          ]
+        },
+        {
+          "ruleId": "application-window",
+          "expectedVersion": "original:application-window",
+          "before": {
+            "type": "windows",
+            "intervals": [
+              {
+                "start": {
+                  "precision": "instant",
+                  "value": "2026-08-08T08:00:00+05:30"
+                },
+                "end": "2026-08-24T17:00:00+05:30"
+              }
+            ]
+          },
+          "after": {
+            "type": "windows",
+            "intervals": [
+              {
+                "start": {
+                  "precision": "instant",
+                  "value": "2026-08-08T08:00:00+05:30"
+                },
+                "end": "2026-09-10T17:00:00+05:30"
+              }
+            ]
+          },
+          "evidenceIds": [
+            "extended-window",
+            "retained-terms",
+            "no-repeat"
+          ]
+        }
+      ]
+    }
+  ],
+  "factDefinitions": [
+    {
+      "id": "qualification-attained",
+      "label": "Date relevant minimum educational qualification attained",
+      "kind": "date",
+      "description": "Fictional or self-reported date when all relevant minimum educational qualification conditions were met; date comparison only. Determine degree, marks and supporting evidence independently."
+    },
+    {
+      "id": "application-at",
+      "label": "Hypothetical completed application time",
+      "kind": "instant",
+      "description": "IST timestamp of a fictional or self-reported completed submission, assuming applicable fee receipt and photograph/signature uploads. The check evaluates timing only."
+    }
+  ],
+  "checks": [
+    {
+      "id": "education-timing",
+      "label": "Minimum educational qualification timing only",
+      "ruleId": "education-cutoff",
+      "factId": "qualification-attained",
+      "operator": "dateOnOrBefore",
+      "evidenceIds": [
+        "original-reckoning"
+      ]
+    },
+    {
+      "id": "application-timing",
+      "label": "Online application timing only",
+      "ruleId": "application-window",
+      "factId": "application-at",
+      "operator": "instantInWindows",
+      "evidenceIds": [
+        "original-window",
+        "completion"
+      ]
+    }
+  ]
+}

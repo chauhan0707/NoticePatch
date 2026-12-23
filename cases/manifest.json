@@ -15,6 +15,11 @@
     "origin": "reviewed-manual"
   },
   {
+    "id": "rcf-mt-2026",
+    "file": "rcf-mt-2026.json",
+    "origin": "reviewed-manual"
+  },
+  {
     "id": "synthetic-conflict",
     "file": "synthetic-conflict.json",
     "origin": "synthetic"

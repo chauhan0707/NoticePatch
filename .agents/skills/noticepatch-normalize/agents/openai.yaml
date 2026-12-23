@@ -1,0 +1,4 @@
+interface:
+  display_name: "NoticePatch notice normalization"
+  short_description: "Prepare source-reviewed NoticePatch case proposals"
+  default_prompt: "Use $noticepatch-normalize to prepare a proposed case from official recruitment notices."

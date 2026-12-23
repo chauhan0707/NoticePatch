@@ -24,6 +24,9 @@ for (const item of manifest) {
     } else if (item.id === 'ssc-driver-2025-holdout') {
       assert.equal(first.checks.find(check => check.id === 'correction-timing').impact, 'gained');
       assert.equal(first.checks.find(check => check.id === 'fee-timing').impact, 'unchanged');
+    } else if (item.id === 'rcf-mt-2026') {
+      assert.equal(first.checks.filter(check => check.impact === 'gained').length, 2);
+      assert.equal(first.rules.find(rule => rule.id === 'age-reference').valueChanged, false);
     } else {
       assert.equal(first.checks.filter(check => check.amended.status === 'conflict').length, 2);
     }
