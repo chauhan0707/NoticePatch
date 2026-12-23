@@ -85,6 +85,21 @@ Try a new case with [the downloadable example](cases/import-example.json) or [gu
 
 Both engines use the same normalized fixtures and candidate operators. Latest-write applies direct changes and reuses original resolved values for expressions, while NoticePatch resolves dependencies and validates amendment authority and preconditions. Selection Post consists of direct scoped set replacements, explaining the tie. This small fixed benchmark measures the specified rule behaviors on manually normalized examples. [Per-row results](benchmarks/results.json) · [Comparator](scripts/latest-write.js) · [Methodology](docs/test-verification.md)
 
+## Automated correctness and delivery
+
+Every push and pull request runs [NoticePatch verification](.github/workflows/verify.yml) on Ubuntu with Node 24, a read-only contents token and no persisted checkout credentials. From a committed checkout, reproduce the gates with:
+
+~~~sh
+npm test
+npm run benchmark
+node --test tests/oracles.test.js tests/rcf-holdout.test.js
+python scripts/verify-release.py
+~~~
+
+The benchmark checks each of the 53 frozen C01–C27, S01–S18 and X01–X08 outcomes against the historical source-reviewed report and checks comparator parity. It exits 1 with the affected row and expected/actual values on regression. The snapshot check extracts public tracked files without Git metadata, reruns the documented commands and verifies null commit/dirty metadata.
+
+A deliberate isolated removal of the before-value precondition caused X04 to fail locally and in the [negative push run](https://github.com/chauhan0707/NoticePatch/actions/runs/51442192140). The correct [push](https://github.com/chauhan0707/NoticePatch/actions/runs/51442102563) and [pull request](https://github.com/chauhan0707/NoticePatch/actions/runs/51442438903) passed all gates with 149 tests and 53/53 vs 38/53 benchmark. Main requires the actual GitHub Actions check **NoticePatch correctness and release**, up-to-date branches and a PR, including administrators, with zero required approvals. See [engineering evidence](docs/engineering-evidence.md#verified-automation).
+
 ## Engineering documentation
 
 - [Architecture, schema and behavior contract](docs/architecture.md) — supported types, chronology, dependency resolution, conflicts, candidate semantics and validation.
@@ -97,4 +112,4 @@ Both engines use the same normalized fixtures and candidate operators. Latest-wr
 
 Manual or Codex-assisted normalization and independent source review are required. There is no universal PDF extraction, live recruitment feed, runtime model, or overall eligibility decision. History is limited to the cited notice pairs, with missing or unsupported information surfaced explicitly. The ESM reference in CGL is a derived date interpretation. The fixed evaluations are small and correlated. Actual Edge coverage includes local and signed-out deployed runs; broader browser and accessibility coverage remains incomplete.
 
-SSC and RCF source material is attributed through official links and clause locators in each JSON case. The repository carries structured interpretations and short paraphrases. The developer authorized this public delivery with no new software license grant. Ship is complete. Automate remains pending.
+SSC and RCF source material is attributed through official links and clause locators in each JSON case. The repository carries structured interpretations and short paraphrases. The developer authorized this public delivery with no new software license grant. Ship and Automate verification are complete. See the [automation pull request](https://github.com/chauhan0707/NoticePatch/pull/1) and [workflow history](https://github.com/chauhan0707/NoticePatch/actions/workflows/verify.yml).
