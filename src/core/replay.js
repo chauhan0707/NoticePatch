@@ -29,7 +29,6 @@ export function replay(c) {
     if (state.conflicts.length) diagnostics.push(diagnostic('BLOCKED_TARGET','Target remains disputed; no automatic override.'));
     if (!state.conflicts.length && !competing.length) {
       if (change.expectedVersion !== state.version) diagnostics.push(diagnostic('STALE_VERSION','Expected version differs from last confirmed definition.'));
-      else if (!equal(change.before,state.definition)) diagnostics.push(diagnostic('BEFORE_MISMATCH','Claimed old value differs from confirmed definition.'));
     }
     state.history.push({amendmentId:amendment.id,documentId:amendment.documentId,expectedVersion:change.expectedVersion,proposedVersion,before:change.before,after:change.after,evidenceIds:change.evidenceIds,outcome:diagnostics.length?'blocked':'applied',diagnostics});
     if (diagnostics.length) state.conflicts.push(...diagnostics);
