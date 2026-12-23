@@ -17,7 +17,7 @@
 
 Data flows from a bundled or imported JSON case through validation, direct amendment replay, independent original/amended dependency resolution, and evaluation of the same candidate facts in both snapshots. The browser renders returned data. The original is never mutated. A caller can reproduce a report using the same case and facts without networking, wall-clock time or random state.
 
-Suggested entry points (signatures to implement during Build) are `parseCase(jsonText) -> {case, errors}`, `evaluateCase(case, facts) -> report`, and `validateFacts(case, facts) -> {facts, errors}`. A structurally invalid case cannot produce a normal report. Candidate field errors carry stable codes and paths; affected fields resolve as unknown, while valid fields remain usable. A malformed candidate container is treated as an empty profile with a diagnostic. Validated cases with semantic conflicts can produce partial reports. Include `caseId`, `schemaVersion`, scope, rule history, original and final direct/derived values, check results, evidence IDs and diagnostics in the report. Sort output by stable IDs, except display order explicitly supplied by the UI/data. No hidden mutable caches.
+Implemented pure entry points in src/core/index.js are `parseCase(jsonText) -> {case, errors}`, `evaluateCase(case, facts) -> report`, and `validateFacts(case, facts) -> {facts, errors}`. A structurally invalid case cannot produce a normal report. Candidate field errors carry stable codes and paths; affected fields resolve as unknown, while valid fields remain usable. A malformed candidate container is treated as an empty profile with a diagnostic. Validated cases with semantic conflicts can produce partial reports. Include `caseId`, `schemaVersion`, scope, rule history, original and final direct/derived values, check results, evidence IDs and diagnostics in the report. Sort output by stable IDs, except display order explicitly supplied by the UI/data. No hidden mutable caches.
 
 ## Structured case schema
 
@@ -90,23 +90,39 @@ Use a bounded import (`<= 1 MiB` UTF-8, at most 128 rules, 64 amendments, 256 ch
 
 Guided path for source preparation and import:
 
-1. Download or inspect official original and amendments outside the application. Identify document, page/section/row, stable rule ID, exact value precision and source references. Use a downloadable supported JSON template/sample from the app during Build.
+1. Download or inspect official original and amendments outside the application. Identify document, page/section/row, stable rule ID, exact value precision and source references. Use the downloadable supported JSON template/sample from the app or the repository case example.
 2. Add original values and applicable checks; declare dependencies deliberately (closing-date reference versus fixed date). Verify old and new values, version and amendment predecessors against the official source, and keep synthetic records labeled.
 3. Choose a local JSON file. Show validation errors or a review summary with source list, direct changes, version preconditions, covered rules and conflict/unknown warnings. Require an explicit `Use this case` action on a valid candidate case. It is labeled **Imported · sources declared by importer**. The evaluator does not authenticate or download source claims.
-4. Load the reviewed case using the same core as bundled data, allow exporting the structured case if time permits, and use a fresh or sample candidate profile. New valid structured cases require no engine modifications. Invalid import must not replace an already loaded case. Broader extraction is a future optional preparation tool.
+4. Load the reviewed case using the same core as bundled data, use the guided case download to retain a structured case, and use a fresh or sample candidate profile. New valid structured cases require no engine modifications. Invalid import must not replace an already loaded case. Broader extraction is a future optional preparation tool.
 
 ## Bundled scope and judge workflow
 
 - CGL original + 23 June reopening, scope limited to application/fee/correction windows, closing-date-based status and OBC non-creamy-layer cutoffs, fixed age/education dates, and derived §5.6 ESM timing reference. A full age/post/relaxation eligibility calculator is excluded. The ESM derived cutoff is a date expression, not a complete ESM assessment.
 - Selection Post Phase XIV Eastern Region corrigendum for all twelve affected post codes, with one set per affected category group. The old values are stated by the corrigendum; the historical portal's detailed records remain unverified. Missing groups and codes outside the supported domain stay unknown. Do not model vacancy entitlement or general post eligibility. Use only covered suitability values.
+- SSC Constable Driver 2025 original and correction notice, covering eight held-out timing expectations and an unknown opening hour. RCF Management Trainee 2026 original and August corrigendum, with qualification and application timing, fixed age reference, and explicitly disclosed continuity/history limits. See the [review](review.md) and [RCF source guide](notice-normalization.md).
 - One visibly synthetic contradictory/stale amendment case and a synthetic template for imports. Real case inputs stay separate from synthetic amendments. See the independently checkable oracles in `docs/acceptance.md`.
 
-Default to CGL with a hypothetical 24 June submission and optional category status sample. Show the original and reopened schedule, new category cutoff and the two fixed dates immediately. Selecting Selection Post and changing from BL to BA on ER11526 should expose gained then lost suitability without page reload. Display concise evidence beside each rule; expand for clause, before/after, dependency path, competing updates and scope. Provide keyboard-operable controls, visible focus, accessible labels and non-color-only status indicators. Make the first walkthrough comfortably fit a 60-second interaction; measure during Test.
+Default to CGL with a hypothetical 24 June submission and optional category status sample. Show the original and reopened schedule, new category cutoff and the two fixed dates immediately. Selecting Selection Post and changing from BL to BA on ER11526 should expose gained then lost suitability without page reload. Display concise evidence beside each rule; expand for clause, before/after, dependency path, competing updates and scope. Provide keyboard-operable controls, visible focus, accessible labels and non-color-only status indicators. The local browser harness measures automated interactions; a timed human walkthrough remains pending.
 
-## Build, CI and release
+## Local setup and pending release gates
 
-Create `package.json` with `type: module`, `test` as `node --test`, `benchmark` as `node scripts/benchmark.js`, private package and no dependencies. Serve locally via `python -m http.server 8000 --bind 127.0.0.1`. Relative module/data links must work under `/NoticePatch/`; no client routing or deployment secrets. Keep assets local. CI GitHub Actions on pushes and pull requests runs Node tests and the benchmark with read-only contents permission. Add Pages deployment through a separate manual or main-branch workflow using the static site files and minimal permissions when Ship is authorized. Verify the live URL and provide an offline runnable release with setup instructions as a fallback.
+The implemented `package.json` has `type: module`, `test` as `node --test`, `benchmark` as `node scripts/benchmark.js`, private package and no dependencies. Serve locally via `python -m http.server 8000 --bind 127.0.0.1`. Relative module/data links must work under `/NoticePatch/`; no client routing or deployment secrets. Keep assets local. Ship and Automate are pending. The planned push/PR workflow will run Node tests and the benchmark with minimal read-only contents permission. The planned Pages deployment must be authorized and verified at its actual URL or replaced by a verified offline runnable release.
 
 ### Guided case creation
 
 A bounded browser form can construct a new v1 case from two user-described sources and the supported date or suitability patterns. It passes generated JSON through the existing parser and validator, evaluates the same core for review, and uses the existing activation pathway. Consult [the guided case workflow](guided-case-builder.md) for controls, supported shapes, independent expected outcomes and verification. The schema and engine contracts above remain applicable.
+
+## Reproduce the architecture
+
+~~~text
+Official documents → manual/Codex-assisted preparation → source review
+    → v1 case JSON → parseCase/validateCase
+    → replay original and amended direct definitions
+    → resolve each snapshot's dependencies
+    → evaluate the same candidate facts
+    → criterion impacts, rule history, evidence and diagnostics
+~~~
+
+The core shares deterministic behavior between the Node suite and browser. The browser's structured importer and guided builder use these same entry points. The source URLs and locators are declared data; the browser does not retrieve or authenticate notices. Candidate facts stay in memory, and the app stores no applicant files. The only network activity required is static asset delivery; source navigation is optional. Codex preparation and development assistance occur outside runtime.
+
+For actual commands and review evidence, use the [engineering evidence record](engineering-evidence.md), [skill guide](notice-normalization.md) and [guided builder](guided-case-builder.md). The [downloadable JSON](../cases/import-example.json) is a complete fictional structured example.

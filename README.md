@@ -1,0 +1,94 @@
+# NoticePatch
+
+**When a recruitment notice changes, find out which rules changed, which conditions follow those changes, and what that means for a candidate.**
+
+Recruitment authorities publish corrections separately from long original notices. Applicants must reconcile old dates, new windows, linked conditions and post-specific requirements. A summary of the newest notice can omit a dependency. Replacing every date with the newest date can also change a condition the authority explicitly preserved.
+
+NoticePatch is a **versioned recruitment rule-change engine**. It replays structured amendments, recalculates linked conditions and compares the same fictional or self-reported facts against both versions. Every result carries its rule history, source clauses and unresolved issues.
+
+### A real example — SSC CGL 2026
+
+The [original notice](https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_cgl_2026.pdf#page=1) and [23 June reopening notice](https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/CGLE_Reopen_23062026.pdf#page=1) illustrate three different effects.
+
+| Rule | Original | Amended | Why |
+| --- | --- | --- | --- |
+| Application closing | 22 June, 23:00 | 25 June, 23:00 | Direct amendment, with a reopening interval beginning 23 June at 23:00 |
+| Relevant category-status reference | 22 June | 25 June | Original §6.4 and amendment §4 link the date to the application closing |
+| Essential education cutoff | 1 August | 1 August | The original §8 and amendment §5 retain the fixed date |
+
+A fictional applicant submitting on 24 June at noon gains the modeled application-timing criterion. A qualification obtained on 2 August remains late. An attempt in the gap between windows remains outside both. All dates are 2026, times IST. See the [actual case](cases/ssc-cgl-2026.json) and [source audit](docs/test-verification.md).
+
+## Run and verify locally
+
+Requires Node.js 24, npm, Python 3 and a modern browser. Tested on Windows with Node 24.11.1 and Python 3.13.17. No package installation, API key or account is needed to run the application.
+
+From the repository root:
+
+~~~sh
+npm test
+npm run benchmark
+python -m http.server 8000 --bind 127.0.0.1
+~~~
+
+Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/). Keep the server running during exploration. Public deployment is pending.
+
+**Verified local application release** — 149/149 Node tests, 53/53 frozen primary assertions versus 38/53 for a specified latest-write comparator, 12/12 separate RCF source-derived assertions and 24/24 named Edge browser checks. The application commit verified before documentation is `7f0f881f4f3d7c31945be9ac7ef3bb55745f7475`. See the [evidence map](docs/engineering-evidence.md) for commands, historical failures and limits.
+
+## Judge walkthrough
+
+Use the case and fictional profile selectors. Expand a result's evidence to inspect original and amended values, clause locators and dependencies.
+
+| Explore a case | Select or change | Verify |
+| --- | --- | --- |
+| SSC CGL 2026 | Reopening · 24 June noon; then Gap · 23 June noon | Submission gained in reopened window; gap outside both. Inspect the category cutoff and unchanged education/age dates. |
+| SSC Selection Post Phase XIV | ER11526 · BL (gained); then ER11526 · BA (lost) | The revised OH list substitutes BL for BA; OL remains unchanged. Compare corrigendum row 3. |
+| RCF Management Trainee 2026 | Both timing criteria gained; then After the revised cutoffs | Education timing 1 February → 1 August; application closing 24 August → 10 September, 17:00 IST. Age reference remains 1 February. |
+| Fictional conflict | Fictional attempt · 16 June | Competing writes and dependent checks remain unresolved; independent rules remain usable. |
+| Create a case / Import JSON | Open the fictional template and follow review to activation | New supported cases use the same engine. Source claims await verification. Invalid imports retain the active case. |
+
+RCF is a historical source-pair comparison with a modeled continuous **scheduled** window. Actual posting time and portal continuity are unverified. Selection's old values come from the corrigendum; the historical portal details were unavailable. The walkthrough uses hypothetical facts and evaluates specific criteria only.
+
+## How it works
+
+~~~mermaid
+flowchart LR
+  A[Official original and amendments] --> B[Manual or Codex-assisted preparation]
+  B --> C[Human source verification]
+  C --> D[Structured v1 case JSON]
+  D --> E[Validation]
+  E --> F[Deterministic replay]
+  F --> G[Original and amended dependency resolution]
+  H[Same candidate facts] --> I[Criterion comparison]
+  G --> I
+  I --> J[Impact, diagnostics and source evidence]
+~~~
+
+Codex helped research, plan, implement, independently test and review the project. Maintainers can also invoke the reusable repository skill **`$noticepatch-normalize`** to prepare proposed case JSON with a clause review checklist. Review source fidelity before selecting **Import JSON**, choosing a valid local file and explicitly activating it. The application itself uses vanilla JavaScript, HTML and CSS, shared browser/Node core modules and local in-memory facts. It makes no AI inference or automatic document requests. Source links are optional navigation.
+
+Try a new case with [the downloadable example](cases/import-example.json) or [guided creation](docs/guided-case-builder.md). Use the [skill guide](docs/notice-normalization.md) for discovery, invocation, validation and the observed RCF evaluation.
+
+## Why these tests matter
+
+| Frozen assertion family | NoticePatch | Latest-write |
+| --- | ---: | ---: |
+| CGL (real, 27) | 27/27 | 20/27 |
+| Selection Post (real, 18) | 18/18 | 18/18 |
+| Real subtotal | 45/45 | 38/45 |
+| Synthetic replay (8) | 8/8 | 0/8 |
+| Total | **53/53** | **38/53** |
+
+Both engines use the same normalized fixtures and candidate operators. Latest-write applies direct changes and reuses original resolved values for expressions, while NoticePatch resolves dependencies and validates amendment authority and preconditions. Selection Post consists of direct scoped set replacements, explaining the tie. This small fixed benchmark measures the specified rule behaviors on manually normalized examples. [Per-row results](benchmarks/results.json) · [Comparator](scripts/latest-write.js) · [Methodology](docs/test-verification.md)
+
+## Engineering documentation
+
+- [Architecture, schema and behavior contract](docs/architecture.md) — supported types, chronology, dependency resolution, conflicts, candidate semantics and validation.
+- [Source preparation and reusable Codex skill](docs/notice-normalization.md) — workflow, RCF evaluation, provenance and limitations.
+- [Guided case creation](docs/guided-case-builder.md) — supported form patterns, file export/import and independent fictional example.
+- [Judge-verifiable engineering record](docs/engineering-evidence.md) — scoring criteria, lifecycle, commits, reproducible commands, failures and model decisions.
+- [Discovery](docs/discovery.md), [frozen acceptance criteria](docs/acceptance.md), [Test audit](docs/test-verification.md) and [Review](docs/review.md) — decisions and evidence established earlier in development.
+
+## Scope and publication
+
+Manual or Codex-assisted normalization and independent source review are required. There is no universal PDF extraction, live recruitment feed, runtime model, or overall eligibility decision. History is limited to the cited notice pairs, with missing or unsupported information surfaced explicitly. The ESM reference in CGL is a derived date interpretation. The fixed evaluations are small and correlated. Actual Edge coverage is local; broader browser and accessibility coverage remains incomplete.
+
+SSC and RCF source material is attributed through official links and clause locators in each JSON case. The repository carries structured interpretations and short paraphrases. Project licensing requires the developer's decision before publication. Ship and Automate remain pending.
