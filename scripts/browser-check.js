@@ -10,8 +10,12 @@ import {evaluateCase} from '../src/core/index.js';
 import {valueLines} from '../src/ui/render.js';
 
 const repo = fileURLToPath(new URL('..',import.meta.url));
-const [browserPath, artifactPath] = process.argv.slice(2);
-if (!browserPath || !artifactPath) throw new Error('Usage: node scripts/browser-check.js <Chromium browser executable> <private output directory>');
+const [browserPath, artifactPath, deployedUrl] = process.argv.slice(2);
+const deployed = deployedUrl ? new URL(deployedUrl) : null;
+if (deployed && (deployed.protocol !== 'https:' || deployed.username || deployed.password || deployed.search || deployed.hash || !deployed.pathname.endsWith('/NoticePatch/'))) {
+  throw new Error('Expected credential-free HTTPS project URL ending in /NoticePatch/');
+}
+if (!browserPath || !artifactPath) throw new Error('Usage: node scripts/browser-check.js <Chromium browser executable> <private output directory> [deployed project URL]');
 const output = path.resolve(artifactPath);
 await mkdir(output,{recursive:true});
 const profile = await mkdtemp(path.join(tmpdir(),'noticepatch-browser-'));
@@ -30,14 +34,16 @@ const server = http.createServer(async (req,res) => {
     res.writeHead(404); res.end();
   }
 });
-await new Promise((resolve,reject)=>{server.on('error',reject); server.listen(0,'127.0.0.1',resolve);});
-const origin = 'http://127.0.0.1:'+server.address().port;
+if (!deployed) await new Promise((resolve,reject)=>{server.on('error',reject); server.listen(0,'127.0.0.1',resolve);});
+const origin = deployed ? deployed.origin : 'http://127.0.0.1:'+server.address().port;
+const rootUrl = deployed ? deployed.href : origin+'/';
+const projectUrl = deployed ? deployed.href : origin+'/NoticePatch/';
 const browser = spawn(browserPath,['--headless=new','--disable-gpu','--no-first-run','--no-default-browser-check',
   '--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'],{stdio:'ignore',windowsHide:true});
 let ws;
 const sleep = ms => new Promise(resolve=>setTimeout(resolve,ms));
-const results = [], errors = [], requests = [];
-const summary = {browser:null,viewport:[1366,768],mobileViewport:[390,844],walkthroughMs:null,results,errors,requests};
+const results = [], errors = [], requests = [], requestMethods = [];
+const summary = {browser:null,viewport:[1366,768],mobileViewport:[390,844],walkthroughMs:null,location:deployed ? deployed.href : 'loopback',results,errors,requests,requestMethods};
 const load = async name => JSON.parse(await readFile(path.join(repo,'cases',name+'.json'),'utf8'));
 const presets = await load('presets');
 const cgl = await load('ssc-cgl-2026'), selection = await load('ssc-selection-xiv'), synthetic = await load('synthetic-conflict');
@@ -68,7 +74,11 @@ try {
     }
     if(m.method==='Runtime.exceptionThrown') errors.push({type:'exception',text:m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text});
     if(m.method==='Log.entryAdded' && m.params.entry.level==='error') errors.push({type:'console',text:m.params.entry.text});
-    if(m.method==='Network.requestWillBeSent') requests.push(m.params.request.url);
+    if(m.method==='Network.requestWillBeSent') {
+      const request = m.params.request;
+      requests.push(request.url);
+      requestMethods.push({url:request.url,method:request.method,hasPostData:!!request.hasPostData});
+    }
     if(m.method==='Network.responseReceived' && m.params.response.status>=400) errors.push({type:'response',text:m.params.response.status+' '+m.params.response.url});
     if(m.method==='Network.loadingFailed' && !m.params.canceled) errors.push({type:'network',text:m.params.errorText});
   };
@@ -146,8 +156,8 @@ try {
   await send('Page.enable'); await send('Runtime.enable'); await send('Log.enable'); await send('Network.enable');
   summary.browser = await send('Browser.getVersion');
   await send('Emulation.setDeviceMetricsOverride',{width:1366,height:768,deviceScaleFactor:1,mobile:false});
-  await run('root default and complete displayed check statuses match engine',async()=>{
-    await navigate(origin+'/');
+  await run(deployed ? 'deployed initial load and complete displayed check statuses match engine' : 'root default and complete displayed check statuses match engine',async()=>{
+    await navigate(rootUrl);
     assert.deepEqual(await rowStatus('application-timing'),['unmet','met','gained']);
     assert.deepEqual(await rowStatus('obc-status'),['unknown','unknown','unresolved']);
     await compareAll(cgl,presets[cgl.id][0].facts);
@@ -176,7 +186,7 @@ try {
     await send('Page.navigate',{url:'about:blank'});
     await send('Network.setCacheDisabled',{cacheDisabled:true});
     const start = performance.now();
-    await navigate(origin+'/NoticePatch/');
+    await navigate(projectUrl);
     assert.deepEqual(await rowStatus('application-timing'),['unmet','met','gained']);
     await keyboardActivate('#impact-list [data-row=application-timing] summary');
     assert.equal(await js("document.querySelector('#impact-list [data-row=application-timing]').open"),true);
@@ -368,7 +378,7 @@ try {
     summary.mobileLayout=layout;
     assert.deepEqual(await js("[localStorage.length,sessionStorage.length,document.cookie]"),[0,0,'']);
     await shot('mobile');
-    await navigate(origin+'/NoticePatch/');
+    await navigate(projectUrl);
     await wait('scrollY===0');
     await shot('mobile-top-final');
   });
@@ -704,7 +714,7 @@ try {
     await click('#import-open');
     assert.match(await js("document.querySelector('#import-dialog').innerText"),/Codex-assisted proposals/);
     const guide = await js("document.querySelector('#import-dialog a[href$=\"notice-normalization.md\"]').href");
-    assert.equal(guide,origin+'/NoticePatch/docs/notice-normalization.md');
+    assert.equal(guide,new URL('docs/notice-normalization.md',projectUrl).href);
     const guideResponse = await js("fetch(" + JSON.stringify(guide) + ").then(async r=>({ok:r.ok,body:await r.text()}))");
     assert.equal(guideResponse.ok,true);
     assert.match(guideResponse.body,/Codex-assisted notice preparation/);
@@ -757,7 +767,11 @@ try {
   await run('no page errors, failed assets, or unexpected external requests',async()=>{
     await sleep(150);
     assert.deepEqual(errors,[]);
-    assert.deepEqual(requests.filter(url=>!url.startsWith(origin+'/')&&!url.startsWith('data:')&&!url.startsWith('blob:'+origin+'/')),[]);
+    const allowedBase = deployed ? projectUrl : origin+'/';
+    assert.deepEqual(requestMethods.filter(request => {
+      if (request.url.startsWith('data:') || request.url.startsWith('blob:'+origin+'/')) return false;
+      return !request.url.startsWith(allowedBase) || !['GET','HEAD'].includes(request.method) || request.hasPostData || !!new URL(request.url).search;
+    }),[]);
   });
   await send('Browser.close').catch(()=>{});
 } catch(e) {
@@ -766,7 +780,7 @@ try {
 } finally {
   if(ws) ws.close();
   browser.kill();
-  server.close();
+  if (!deployed) server.close();
   await writeFile(path.join(output,'results.json'),JSON.stringify(summary,null,2)+'\n');
   log(JSON.stringify({product:summary.browser?.product,walkthroughMs:summary.walkthroughMs,passed:results.filter(r=>r.pass).length,failed:results.filter(r=>!r.pass).length,errors:errors.length,requests:requests.length}));
   if(results.some(r=>!r.pass)) process.exitCode=1;

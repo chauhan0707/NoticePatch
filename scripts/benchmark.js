@@ -1,5 +1,5 @@
 import {execFileSync} from 'node:child_process';
-import {writeFileSync} from 'node:fs';
+import {existsSync, writeFileSync} from 'node:fs';
 import {isDeepStrictEqual} from 'node:util';
 import {evaluateCase} from '../src/core/index.js';
 import {evaluateLatestWrite} from './latest-write.js';
@@ -36,8 +36,10 @@ function summarize(items) {
     baselineOnly:items.filter(row => !row.engine.pass && row.baseline.pass).map(row => row.id)};
 }
 const families = [...new Set(results.map(row => row.family))];
+const hasGitMetadata = existsSync(new URL('../.git',import.meta.url));
 const report = {
-  schemaVersion:1, commit:git(['rev-parse','HEAD']), dirty:git(['status','--porcelain']) !== '',
+  schemaVersion:1, commit:hasGitMetadata ? git(['rev-parse','HEAD']) : null,
+  dirty:hasGitMetadata ? git(['status','--porcelain']) !== '' : null,
   node:process.version, oracle:'docs/acceptance.md primary C01–C27, S01–S18, X01–X08',
   total:summarize(results),
   families:Object.fromEntries(families.map(family => [family,summarize(results.filter(row => row.family === family))])),

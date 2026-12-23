@@ -30,6 +30,8 @@ npm run benchmark
 python -m http.server 8000 --bind 127.0.0.1
 ~~~
 
+Downloaded source archives support the same commands. Their benchmark reports `commit` and `dirty` as `null` because Git metadata is absent.
+
 Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/). Keep the server running during exploration. Public deployment is pending.
 
 **Verified local application release** — 149/149 Node tests, 53/53 frozen primary assertions versus 38/53 for a specified latest-write comparator, 12/12 separate RCF source-derived assertions and 24/24 named Edge browser checks. The application commit verified before documentation is `7f0f881f4f3d7c31945be9ac7ef3bb55745f7475`. See the [evidence map](docs/engineering-evidence.md) for commands, historical failures and limits.

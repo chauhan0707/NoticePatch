@@ -14,7 +14,7 @@ git diff --check
 python -m http.server 8000 --bind 127.0.0.1
 ~~~
 
-The RCF command runs 13 tests (one structural/replay check and 12 expectation rows). The full suite includes those tests. The frozen benchmark prints exact expected/actual values, categories, per-row pass/fail, family totals, Node version, commit and dirty-worktree status. To save machine-readable output outside the repository:
+The RCF command runs 13 tests (one structural/replay check and 12 expectation rows). The full suite includes those tests. The frozen benchmark prints exact expected/actual values, categories, per-row pass/fail, family totals, Node version, commit and dirty-worktree status. Source archives without Git metadata report `null` for the last two fields; the release tag identifies their source. To save machine-readable output outside the repository:
 
 ~~~sh
 node scripts/benchmark.js ../noticepatch-benchmark.json
@@ -26,7 +26,7 @@ Optional actual browser verification on Windows with installed Edge; choose a wr
 node scripts/browser-check.js 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe' '..\noticepatch-browser-evidence'
 ~~~
 
-The harness starts its own loopback server, uses a disposable browser profile, tests strict project subpath and root paths, and saves named results, screenshots and downloaded case files. The [reviewed application commit](../PROJECT_STATE.md) `7f0f881f4f3d7c31945be9ac7ef3bb55745f7475` passed 149/149 Node tests, 53/53 frozen primary assertions versus 38/53 baseline, 12/12 RCF assertions and 24/24 actual Edge 159 checks (66 local requests, zero page errors or unexpected external requests). Task 07 reran the actual Edge harness with the same 24/24 result, 66 local requests and zero errors, and rechecked the Python local server, skill validator and CLI discovery. Browser output is a bounded automated observation, including 1366×768 and 390×844. The prior Chrome attempt failed to expose a debugging target before navigation. Full cross-browser, assistive-technology and human usability verification remain incomplete.
+The harness starts its own loopback server, uses a disposable browser profile, tests strict project subpath and root paths, and saves named results, screenshots and downloaded case files. To verify a deployed project, pass its credential-free HTTPS URL ending in `/NoticePatch/` as the third argument. This targets the public application directly and checks for unexpected requests, request methods and submitted data. The [reviewed application commit](../PROJECT_STATE.md) `7f0f881f4f3d7c31945be9ac7ef3bb55745f7475` passed 149/149 Node tests, 53/53 frozen primary assertions versus 38/53 baseline, 12/12 RCF assertions and 24/24 actual Edge 159 checks (66 local requests, zero page errors or unexpected external requests). Task 07 reran the actual Edge harness with the same 24/24 result, 66 local requests and zero errors, and rechecked the Python local server, skill validator and CLI discovery. Browser output is a bounded automated observation, including 1366×768 and 390×844. The prior Chrome attempt failed to expose a debugging target before navigation. Full cross-browser, assistive-technology and human usability verification remain incomplete.
 
 ## What differentiates the engine
 
