@@ -339,7 +339,8 @@ function resetImport() {
 
 byId('import-open').addEventListener('click', () => { resetImport(); dialog.showModal(); });
 byId('import-close').addEventListener('click', () => dialog.close());
-dialog.addEventListener('close', resetImport);
+// A queued close event must leave a reopened import and its validation intact.
+dialog.addEventListener('close', () => { if (!dialog.open) resetImport(); });
 
 function displayImportError(errors) {
   const block = el('div','issues');

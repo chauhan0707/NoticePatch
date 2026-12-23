@@ -490,8 +490,17 @@ try {
     await set('#builder-originalDate','2026-02-30');
     await nextBuilder();
     assert.match(await js("document.querySelector('#builder-progress').innerText"),/Step 1/);
-    await click('#builder-close');
-    await click('#builder-open');
+    // A queued close event from the old dialog must not erase a reopened draft.
+    await js(`new Promise(resolve => {
+      const dialog = document.querySelector('#builder-dialog');
+      dialog.addEventListener('close',() => resolve(true),{once:true});
+      document.querySelector('#builder-close').click();
+      document.querySelector('#builder-open').click();
+      const title = document.querySelector('#builder-title');
+      title.value = 'Reopened draft';
+      title.dispatchEvent(new Event('input',{bubbles:true}));
+    })`);
+    assert.equal(await js("document.querySelector('#builder-title').value"),'Reopened draft');
     await fillDeadline({origin:'official',originalUrl:'https://user:pass@example.org/',amendmentUrl:'https://example.org/notice'});
     assert.equal(await js("document.querySelector('#builder-use').disabled"),true);
     assert.equal(await js("document.querySelector('#builder-download').disabled"),true);
@@ -664,6 +673,19 @@ try {
     assert.deepEqual(await rowStatus('application-timing'),['unmet','met','gained']);
     assert.deepEqual(await rowStatus('education-timing'),['unmet','met','gained']);
     await compareAll(rcf,presets[rcf.id][0].facts);
+    const schedule = await js("Array.from(document.querySelectorAll('#rule-list [data-row=application-window] summary .value'), e=>e.innerText)");
+    assert.deepEqual(schedule,[
+      '8 Aug 2026, 08:00 IST → 24 Aug 2026, 17:00 IST',
+      '8 Aug 2026, 08:00 IST → 10 Sep 2026, 17:00 IST'
+    ]);
+    assert.equal(await js("document.querySelector('#rule-list [data-row=age-reference] summary > .pill').innerText"),'Unchanged');
+    assert.equal(await js("document.querySelector('#impact-list [data-row=age-reference]')"),null);
+    await click('#history-section > summary');
+    const scope = await js("document.querySelector('#case-scope').innerText");
+    assert.match(scope,/retrieved advertisement/i);
+    assert.match(scope,/version history.*unverified/i);
+    assert.match(scope,/portal continuity.*posting time.*unverified/i);
+    await click('#history-section > summary');
     await click('#rule-list [data-row=age-reference] summary');
     await wait("document.querySelector('#rule-list [data-row=age-reference] .detail-body')");
     assert.match(await js("document.querySelector('#rule-list [data-row=age-reference]').innerText"),/Age reckoning date.*reference only/is);
@@ -683,6 +705,22 @@ try {
     assert.match(await js("document.querySelector('#import-dialog').innerText"),/Codex-assisted proposals/);
     const guide = await js("document.querySelector('#import-dialog a[href$=\"notice-normalization.md\"]').href");
     assert.equal(guide,origin+'/NoticePatch/docs/notice-normalization.md');
+    const guideResponse = await js("fetch(" + JSON.stringify(guide) + ").then(async r=>({ok:r.ok,body:await r.text()}))");
+    assert.equal(guideResponse.ok,true);
+    assert.match(guideResponse.body,/Codex-assisted notice preparation/);
+    await js(`new Promise(resolve => {
+      const dialog = document.querySelector('#import-dialog');
+      dialog.addEventListener('close',() => resolve(true),{once:true});
+      document.querySelector('#import-close').click();
+      document.querySelector('#import-open').click();
+      const file = document.querySelector('#import-file');
+      const transfer = new DataTransfer();
+      transfer.items.add(new File([${JSON.stringify(JSON.stringify(rcf))}],'rcf.json',{type:'application/json'}));
+      file.files = transfer.files;
+      file.dispatchEvent(new Event('change'));
+    })`);
+    assert.equal(await js("document.querySelector('#import-file').files.length"),1);
+    await wait("!document.querySelector('#import-use').disabled");
     const {root}=await send('DOM.getDocument');
     const {nodeId}=await send('DOM.querySelector',{nodeId:root.nodeId,selector:'#import-file'});
     await send('DOM.setFileInputFiles',{nodeId,files:[path.join(repo,'cases','rcf-mt-2026.json')]});
@@ -695,6 +733,18 @@ try {
     await set('#fact-qualification-attained','2026-08-01');
     await set('#fact-application-at','2026-09-10T17:00');
     await compareAll(rcf,presets[rcf.id][0].facts);
+    for (const [instant,expected] of [
+      ['2026-08-08T07:59:59',['unmet','unmet','unchanged']],
+      ['2026-08-08T08:00:00',['met','met','unchanged']],
+      ['2026-08-24T17:00:00',['met','met','unchanged']],
+      ['2026-08-24T17:00:01',['unmet','met','gained']],
+      ['2026-09-10T17:00:01',['unmet','unmet','unchanged']],
+      ['', ['unknown','unknown','unresolved']]
+    ]) {
+      await set('#fact-application-at',instant);
+      assert.deepEqual(await rowStatus('application-timing'),expected);
+    }
+    await set('#fact-application-at','2026-09-10T17:00');
     await click('#impact-list [data-row=education-timing] summary');
     await wait("document.querySelector('#impact-list [data-row=education-timing] .detail-body')");
     assert.match(await js("document.querySelector('#impact-list [data-row=education-timing]').innerText"),/User-declared official source.*unverified/i);

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "rcf-mt-2026",
   "title": "RCF Management Trainee 2026",
-  "scope": "Historical source-reviewed case for Advertisement 16022026 as amended on 24 August 2026. Codex-assisted preparation, followed by engineering source review. Covers qualification attainment timing and online application timing; the fixed age reckoning date is a reference only. Continuous extension from the original opening is supported by the wording and unchanged terms. Times are normalized to IST with inclusive stated endpoints. A completed application requires applicable fee receipt and photograph/signature uploads; already-submitted applicants need not apply again. Degree, marks, institution, actual submission, age calculation, relaxations, reservation, fee entitlement and other conditions are outside modeled coverage. Later updates and current vacancy status are outside this historical snapshot.",
+  "scope": "Historical source-reviewed case for Advertisement 16022026 comparing the retrieved advertisement and the 24 August 2026 corrigendum. The published schedule is corroborated by the official recruitment listing; complete notice version history remains unverified. Codex-assisted preparation, followed by engineering source review. Covers qualification attainment timing and completed online application timing; the fixed age reckoning date is a reference only. The scheduled extension is modeled as continuous because the closing date was extended and other terms retained. Actual portal continuity and amendment posting time remain unverified. Times are normalized to IST with inclusive stated endpoints. A completed application requires applicable fee receipt and photograph/signature uploads; already-submitted applicants need not apply again. Degree, marks, institution, actual submission, age calculation, relaxations, reservation, fee entitlement and other conditions are outside modeled coverage. Later updates and current vacancy status are outside this historical snapshot.",
   "asOf": "2026-08-24",
   "timeZone": "Asia/Kolkata",
   "documents": [
@@ -12,7 +12,7 @@
       "publishedOn": "2026-08-08",
       "origin": "official",
       "url": "https://rcfltd.com/files/MT%202026(1).pdf",
-      "description": "Official 70-page PDF directly retrieved and inspected on 24 December 2026. Issuance date is stated in the corrigendum. Relevant pages are 1, 3, 48, 49, 68 and 69."
+      "description": "Official 70-page PDF directly retrieved and inspected on 24 December 2026. Issuance date is identified by the corrigendum. The retrieved PDF's printed schedule is also shown on the official recruitment listing. Relevant pages are 1, 3, 48, 49, 68 and 69."
     },
     {
       "id": "corrigendum",

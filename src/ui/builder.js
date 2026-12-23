@@ -238,7 +238,8 @@ export function setupBuilder(dialog, openButton, activate) {
   }
   openButton.addEventListener('click',()=>{ reset(); dialog.showModal(); panels[0].querySelector('h3').focus(); });
   dialog.querySelector('#builder-close').addEventListener('click',()=>dialog.close());
-  dialog.addEventListener('close',reset);
+  // The close event can arrive after a new dialog session has started.
+  dialog.addEventListener('close',()=>{if (!dialog.open) reset();});
   exampleButton.addEventListener('click',()=>{
     form.reset();
     for (const [name,value] of Object.entries(example)) controls.get(name).value = value;

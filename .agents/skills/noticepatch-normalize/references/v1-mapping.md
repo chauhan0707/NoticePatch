@@ -6,7 +6,7 @@ Use schemaVersion 1 and Asia/Kolkata only for sources compatible with that timez
 
 - Calendar cutoff: date/literal and dateOnOrBefore with a date fact.
 - Exact cutoff: instant/literal and instantOnOrBefore, using the stated local time and +05:30 only when justified.
-- Application or correction interval: windows/intervals and instantInWindows. Preserve gaps, inclusive stated endpoints, and date-only start precision if no opening hour is given. Never invent a midnight or closing time.
+- Application or correction interval: windows/intervals and instantInWindows. Preserve gaps, inclusive stated endpoints, and date-only start precision if no opening hour is given. For an extension, distinguish an inferred continuous scheduled window from confirmed portal availability. Disclose missing intervening notices or opening/reopening times and do not fill unsupported gaps. Never invent a midnight or closing time.
 - Unchanged fixed reference dates can be represented as rules without checks. Do not fabricate a candidate age calculation, threshold, degree equivalence or unsupported condition.
 - Explicit dependent date: ref, latestWindowEndDate or addCalendarYears only where source wording supports the expression. A statusAt fact requires supplied status history, not just a certificate issue date.
 - Complete suitability list: codeSet/codes with an explicit domain and codeInSet. Limit applicable checks to the actual post/category with code fact conditions. Unknown coverage stays unknown.
