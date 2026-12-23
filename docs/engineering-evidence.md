@@ -1,6 +1,6 @@
 # Engineering evidence for judges
 
-NoticePatch was built to reconcile recruitment rule versions and expose the candidate consequences of amendments. The project uses case-independent deterministic evaluation plus Codex-assisted preparation for supported structured data. This record connects the implemented behavior and documented workflow to verifiable artifacts. The repository is presently local; deployment and automation are pending.
+NoticePatch was built to reconcile recruitment rule versions and expose the candidate consequences of amendments. The project uses case-independent deterministic evaluation plus Codex-assisted preparation for supported structured data. This record connects the implemented behavior and documented workflow to verifiable artifacts. The [public repository](https://github.com/chauhan0707/NoticePatch), [deployed application](https://chauhan0707.github.io/NoticePatch/) and [runnable v0.1.0 release](https://github.com/chauhan0707/NoticePatch/releases/tag/v0.1.0) are verified. Automation remains pending.
 
 ## Reproduce the release
 
@@ -27,6 +27,20 @@ node scripts/browser-check.js 'C:\Program Files (x86)\Microsoft\Edge\Application
 ~~~
 
 The harness starts its own loopback server, uses a disposable browser profile, tests strict project subpath and root paths, and saves named results, screenshots and downloaded case files. To verify a deployed project, pass its credential-free HTTPS URL ending in `/NoticePatch/` as the third argument. This targets the public application directly and checks for unexpected requests, request methods and submitted data. The [reviewed application commit](../PROJECT_STATE.md) `7f0f881f4f3d7c31945be9ac7ef3bb55745f7475` passed 149/149 Node tests, 53/53 frozen primary assertions versus 38/53 baseline, 12/12 RCF assertions and 24/24 actual Edge 159 checks (66 local requests, zero page errors or unexpected external requests). Task 07 reran the actual Edge harness with the same 24/24 result, 66 local requests and zero errors, and rechecked the Python local server, skill validator and CLI discovery. Browser output is a bounded automated observation, including 1366×768 and 390×844. The prior Chrome attempt failed to expose a debugging target before navigation. Full cross-browser, assistive-technology and human usability verification remain incomplete.
+
+## Verified public delivery
+
+The public source, application and release can be inspected without an account. GitHub Pages publishes `main` from `/` with `.nojekyll` and HTTPS. The initial successful deployment and fixed release tag both identify [commit `9f91ece`](https://github.com/chauhan0707/NoticePatch/commit/9f91eced221a223765eff57dff891752a009da3c); subsequent documentation commits on main can advance the Pages deployment without changing the application.
+
+- Signed-out clone at the release commit: 23 commits, 52 tracked files, 149/149 Node tests and 53/53 vs 38/53; the public Git tree matched.
+- Signed-out live checks returned HTTP 200 for 23 deployed assets, all byte-identical to the verified commit. Edge 159 first passed 23/24 checks with an initial-load wait timeout; a new signed-out profile passed 24/24, 65 requests, zero page errors or unexpected requests. Automated walkthrough time on the passing run was 832 ms, with desktop and mobile coverage. Fictional candidate facts were used.
+- [Release archive](https://github.com/chauhan0707/NoticePatch/releases/download/v0.1.0/NoticePatch-v0.1.0.zip) returned HTTP 200 without credentials; SHA-256 `2b358231651698790394f73d679f17f891f0aec0e1a3353e04e78b8c0e15af59` (156,544 bytes). The separately extracted matching archive passed all 149 tests, 53 frozen rows against 38 comparator rows and 24 local Edge checks. The release source is fixed at v0.1.0; there is no dependency installation or paid runtime service.
+
+To repeat the deployed browser verification from the repository root on Windows:
+
+~~~powershell
+node scripts/browser-check.js 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe' '..\noticepatch-deployed-evidence' 'https://chauhan0707.github.io/NoticePatch/'
+~~~
 
 ## What differentiates the engine
 
@@ -59,7 +73,7 @@ Each row is one assertion, sometimes grouped across multiple posts. Four additio
 | Test | `ff68dfe`, [independent tests](../tests/independent.test.js), [verification](test-verification.md) | Three actual defects fixed; source-derived Driver holdout and frozen comparison. No universal source-completeness claim |
 | Review | `1ecdd71`, `cb2bf32`, `eecb5a2`, [review record](review.md); `d3cca4f`, `1340c1b` | Typed input, performance, provenance, UI and dialog regressions corrected; guided and skill workflows independently reviewed |
 | Document | [README](../README.md), this record, [skill guide](notice-normalization.md), [engineering contract](../AGENTS.md) | Local commands, source trace, methods, limitations and genuine artifacts exposed |
-| Ship | Pending | Developer authorization, repository/license decision, exact live URL or runnable release and deployment smoke |
+| Ship | [Public repository](https://github.com/chauhan0707/NoticePatch), [live app](https://chauhan0707.github.io/NoticePatch/), [v0.1.0](https://github.com/chauhan0707/NoticePatch/releases/tag/v0.1.0) | Verified public source, signed-out 24/24 deployed Edge checks on retry and byte-verified runnable download |
 | Automate | Pending | Push/PR workflow, confirmed test/benchmark run and public run evidence |
 
 Use `git show <commit>` to inspect a historical change after obtaining the repository. The listed commits are reachable from the reviewed application commit. Raw private logs, generated proposals and experiment artifacts are preserved in the developer's evidence workspace for the submission pack; public readers can reproduce current behavior and inspect code/history.
@@ -70,7 +84,7 @@ Weights are supplied in the competition task brief. The [organizer's public page
 
 | Criterion | Evidence | Verification and limits |
 | --- | --- | --- |
-| Lifecycle coverage and depth (30) | Stage table, incremental history, independent oracles, review fixes, this documentation | Compare Plan and Test commits via Git; six local stages evidenced. Ship/Automate pending |
+| Lifecycle coverage and depth (30) | Stage table, incremental history, independent oracles, review fixes, this documentation | Compare Plan and Test commits via Git; seven lifecycle stages evidenced including public delivery. Automate pending |
 | Codex capability use and fit (25) | [AGENTS.md](../AGENTS.md), [skill](../.agents/skills/noticepatch-normalize/SKILL.md), [skill review](notice-normalization.md), [browser harness](../scripts/browser-check.js) | Repository instructions, source research, code/terminal/test work, browser CDP, explicit skill invocation and skill-creator validation. Reusable preparation workflow; no runtime model |
 | Model and reasoning-effort discipline (20) | Observed choices below, bounded retrieval experiment, private completed-turn records | Match effort to task, independent source checks and evidence-based no-go. No comparative model cost/performance claim |
 | Working result and engineering craft (15) | [validate](../src/core/validate.js), [replay](../src/core/replay.js), [resolve](../src/core/resolve.js), [evaluate](../src/core/evaluate.js), [results](../benchmarks/results.json) | Run tests/benchmark/Edge, inspect history and conflict/unknown in app. 149 tests and 53-row fixed benchmark; coverage is finite |
@@ -113,6 +127,7 @@ Local named-turn metadata records GPT-6.2 Sol (`gpt-6.2-sol`) throughout the fol
 | 06D model feasibility | Medium | Bounded frozen comparison and measured gate, avoiding speculative integration |
 | 06E skill and native/forward evaluation / 06F independent review | Medium / High | Reusable preparation workflow and separate source/evidence, privacy and dialog review |
 | 07 Document | Medium | Synthesize existing contracts, independently check commands, source links, claims and release evidence |
+| 08 Ship (two turns) | Medium | Verify publication safety, authenticate intended account, publish, test signed-out delivery and reproduce runnable source archive |
 
 Private completed-turn projections preserve exact observed model, effort, timestamps and last available direct cumulative usage. Cached input is included in input; reasoning tokens are included in output. Distinguish per-turn and cumulative thread totals and treat interim snapshots as interim. High effort was applied to complex independent review and Medium to bounded synthesis and implementation. The evidence supports deliberate task selection and the measured NO-GO decision. It does not establish that different settings would have been worse or more expensive.
 
@@ -122,4 +137,4 @@ The source inventory and clause-level evidence live in each case JSON. The [Test
 
 The project uses manually normalized or Codex-assisted structured data, supported typed rules and fictional profiles. It has no general PDF extraction, runtime AI, age/degree equivalence calculation or overall candidate eligibility decision. A human must establish original and amendment authority, complete history, source fidelity and actual candidate facts. Unknown and conflict results are deliberately explicit. The ESM date is derived, the Selection old portal tables are missing, and RCF schedule continuity and corrigendum posting time are uncertain.
 
-The repository contains source references, short structured paraphrases and synthetic data. Raw notice files, private transcripts, model telemetry, credentials and personal candidate records belong outside Git. The application runs locally without candidate persistence or outbound requests during measured browser checks; following a source link visits that authority. The project license is undecided and requires developer authorization before granting redistribution rights. Publication and CI are separate pending release gates.
+The repository contains source references, short structured paraphrases and synthetic data. Raw notice files, private transcripts, model telemetry, credentials and personal candidate records belong outside Git. The application runs locally without candidate persistence or outbound requests during measured browser checks; following a source link visits that authority. The developer authorized public delivery and no new software license. CI remains a separate pending release gate.

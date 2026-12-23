@@ -6,6 +6,10 @@ Recruitment authorities publish corrections separately from long original notice
 
 NoticePatch is a **versioned recruitment rule-change engine**. It replays structured amendments, recalculates linked conditions and compares the same fictional or self-reported facts against both versions. Every result carries its rule history, source clauses and unresolved issues.
 
+**[Open the live application](https://chauhan0707.github.io/NoticePatch/)** · [Public source repository](https://github.com/chauhan0707/NoticePatch) · [Runnable v0.1.0 release](https://github.com/chauhan0707/NoticePatch/releases/tag/v0.1.0)
+
+The public application and source archive require no login, paid service or runtime API key.
+
 ### A real example — SSC CGL 2026
 
 The [original notice](https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_cgl_2026.pdf#page=1) and [23 June reopening notice](https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/CGLE_Reopen_23062026.pdf#page=1) illustrate three different effects.
@@ -22,7 +26,7 @@ A fictional applicant submitting on 24 June at noon gains the modeled applicatio
 
 Requires Node.js 24, npm, Python 3 and a modern browser. Tested on Windows with Node 24.11.1 and Python 3.13.17. No package installation, API key or account is needed to run the application.
 
-From the repository root:
+Clone the [public repository](https://github.com/chauhan0707/NoticePatch) or [download the verified release ZIP](https://github.com/chauhan0707/NoticePatch/releases/download/v0.1.0/NoticePatch-v0.1.0.zip) and extract it. From the repository or extracted archive root:
 
 ~~~sh
 npm test
@@ -32,9 +36,9 @@ python -m http.server 8000 --bind 127.0.0.1
 
 Downloaded source archives support the same commands. Their benchmark reports `commit` and `dirty` as `null` because Git metadata is absent.
 
-Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/). Keep the server running during exploration. Public deployment is pending.
+Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/). Keep the server running during exploration. The same application is available on [GitHub Pages](https://chauhan0707.github.io/NoticePatch/).
 
-**Verified local application release** — 149/149 Node tests, 53/53 frozen primary assertions versus 38/53 for a specified latest-write comparator, 12/12 separate RCF source-derived assertions and 24/24 named Edge browser checks. The application commit verified before documentation is `7f0f881f4f3d7c31945be9ac7ef3bb55745f7475`. See the [evidence map](docs/engineering-evidence.md) for commands, historical failures and limits.
+**Verified public delivery** — 149/149 Node tests, 53/53 frozen primary assertions versus 38/53 for the specified latest-write comparator, 12/12 separate RCF source-derived assertions and 24/24 deployed Edge browser checks on the successful signed-out retry. The v0.1.0 release and initial verified deployment use [commit `9f91ece`](https://github.com/chauhan0707/NoticePatch/commit/9f91eced221a223765eff57dff891752a009da3c). The release ZIP downloaded without authentication and matched SHA-256 `2b358231651698790394f73d679f17f891f0aec0e1a3353e04e78b8c0e15af59`. GitHub Pages publishes `main` from the repository root; subsequent documentation commits can move the live source beyond the fixed release tag. See the [evidence map](docs/engineering-evidence.md) for commands, actual failures and limits.
 
 ## Judge walkthrough
 
@@ -91,6 +95,6 @@ Both engines use the same normalized fixtures and candidate operators. Latest-wr
 
 ## Scope and publication
 
-Manual or Codex-assisted normalization and independent source review are required. There is no universal PDF extraction, live recruitment feed, runtime model, or overall eligibility decision. History is limited to the cited notice pairs, with missing or unsupported information surfaced explicitly. The ESM reference in CGL is a derived date interpretation. The fixed evaluations are small and correlated. Actual Edge coverage is local; broader browser and accessibility coverage remains incomplete.
+Manual or Codex-assisted normalization and independent source review are required. There is no universal PDF extraction, live recruitment feed, runtime model, or overall eligibility decision. History is limited to the cited notice pairs, with missing or unsupported information surfaced explicitly. The ESM reference in CGL is a derived date interpretation. The fixed evaluations are small and correlated. Actual Edge coverage includes local and signed-out deployed runs; broader browser and accessibility coverage remains incomplete.
 
-SSC and RCF source material is attributed through official links and clause locators in each JSON case. The repository carries structured interpretations and short paraphrases. Project licensing requires the developer's decision before publication. Ship and Automate remain pending.
+SSC and RCF source material is attributed through official links and clause locators in each JSON case. The repository carries structured interpretations and short paraphrases. The developer authorized this public delivery with no new software license grant. Ship is complete. Automate remains pending.

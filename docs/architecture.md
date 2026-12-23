@@ -104,9 +104,9 @@ Guided path for source preparation and import:
 
 Default to CGL with a hypothetical 24 June submission and optional category status sample. Show the original and reopened schedule, new category cutoff and the two fixed dates immediately. Selecting Selection Post and changing from BL to BA on ER11526 should expose gained then lost suitability without page reload. Display concise evidence beside each rule; expand for clause, before/after, dependency path, competing updates and scope. Provide keyboard-operable controls, visible focus, accessible labels and non-color-only status indicators. The local browser harness measures automated interactions; a timed human walkthrough remains pending.
 
-## Local setup and pending release gates
+## Local setup and verified delivery
 
-The implemented `package.json` has `type: module`, `test` as `node --test`, `benchmark` as `node scripts/benchmark.js`, private package and no dependencies. Serve locally via `python -m http.server 8000 --bind 127.0.0.1`. Relative module/data links must work under `/NoticePatch/`; no client routing or deployment secrets. Keep assets local. Ship and Automate are pending. The planned push/PR workflow will run Node tests and the benchmark with minimal read-only contents permission. The planned Pages deployment must be authorized and verified at its actual URL or replaced by a verified offline runnable release.
+The implemented `package.json` has `type: module`, `test` as `node --test`, `benchmark` as `node scripts/benchmark.js`, private package and no dependencies. Serve locally via `python -m http.server 8000 --bind 127.0.0.1`. Relative module/data links must work under `/NoticePatch/`; no client routing or deployment secrets. Keep assets local. Ship has verified the [public Pages application](https://chauhan0707.github.io/NoticePatch/) and [runnable source release](https://github.com/chauhan0707/NoticePatch/releases/tag/v0.1.0). Automate remains pending. The planned push/PR workflow will run Node tests and the benchmark with minimal read-only contents permission.
 
 ### Guided case creation
 
