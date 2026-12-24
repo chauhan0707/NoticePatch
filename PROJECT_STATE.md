@@ -152,3 +152,12 @@ Started at clean local and remote main `42cc98bb1469e9a0f771c9ba041c063b247cd432
 ## Next tasks and gates
 
 1. **Submission (pending).** Confirm invitation eligibility, deadlines, required Evidence Pack format and exact 10 MB limit. Prepare one sanitized file with genuine selected stage evidence, reproducibility links, observed model metadata and final Ship/Automate results. Verify size, readability and privacy; human walkthrough and wider accessibility/browser coverage are still incomplete. Internal hard deadline 28 December 2026 at 23:59 IST, official deadline 29 December 2026 (developer-supplied).
+
+## Applicant journey review
+Feature branch based on 4620d5a. The notice picker starts with empty answers. All questions are visible, with a direct route to results and an explicit reset. Review the CGL reopening and dependent dates, Selection Post code changes and synthetic conflict before integration. Independent review and a personal walkthrough remain pending.
+
+## Task 13 | Independent applicant review
+
+Reviewed the applicant branch against protected main. Editing a fictional reopening profile kept its other dates and status periods while losing the example label. The selector, overview and results now identify edited fictional answers. Clear answers removes the full history and returns focus to the selector. Removing the final supplied answer restores the blank state.
+
+The complete Edge harness initially passed 16/24 after the switch to blank defaults. It now checks the empty opening and one-answer walkthrough, explicitly selects examples for the original comparisons, and checks edits, missing codes and resets. Local Edge passed 25/25 including guided creation and imports. These scripted observations cover keyboard and mobile emulation. Human walkthrough, screen reader and physical phone testing remain pending. Integration requires the protected PR check.
