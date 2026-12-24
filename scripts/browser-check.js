@@ -158,20 +158,22 @@ try {
   await send('Emulation.setDeviceMetricsOverride',{width:1366,height:768,deviceScaleFactor:1,mobile:false});
   await run(deployed ? 'deployed initial load and complete displayed check statuses match engine' : 'root default and complete displayed check statuses match engine',async()=>{
     await navigate(rootUrl);
-    assert.deepEqual(await rowStatus('application-timing'),['unmet','met','gained']);
+    await compareAll(cgl,{});
+    assert.equal(await js("document.querySelector('#profile-picker').value"),'blank');
+    assert.deepEqual(await rowStatus('application-timing'),['unknown','unknown','unresolved']);
     assert.deepEqual(await rowStatus('obc-status'),['unknown','unknown','unresolved']);
-    await compareAll(cgl,presets[cgl.id][0].facts);
+    assert.ok(await js("document.querySelector('#candidate-overview a').hash==='#facts'"));
     const opening = await js("({title:document.querySelector('h1').innerText,spotlight:document.querySelector('#spotlight').innerText,counts:[...document.querySelectorAll('#rule-overview [data-count]')].map(x=>[x.classList[1],Number(x.dataset.count)]),candidate:document.querySelector('#candidate-overview').innerText,caseTitle:document.querySelector('.case-title').innerText,historyOpen:document.querySelector('#history-section').open,bottom:document.querySelector('#candidate-overview').getBoundingClientRect().bottom,view:innerHeight})");
-    const expected=evaluateCase(cgl,presets[cgl.id][0].facts);
+    const expected=evaluateCase(cgl,{});
     assert.ok(opening.title.includes('know what changes for you'));
     assert.match(opening.spotlight,/22 Jun 2026, 23:00 IST/);
     assert.match(opening.spotlight,/25 Jun 2026, 23:00 IST/);
     const counts=Object.fromEntries(opening.counts);
     assert.equal(counts.direct,expected.rules.filter(r=>r.definitionChanged&&r.amended.status==='resolved').length);
     assert.equal(counts.dependent,expected.rules.filter(r=>!r.definitionChanged&&r.valueChanged&&r.amended.status==='resolved').length);
-    assert.match(opening.candidate,/Newly satisfied: Application timing/);
+    assert.match(opening.candidate,/Start your comparison/);
     assert.match(await js("document.querySelector('.dependent-example').innerText"),/22 Jun 2026.*25 Jun 2026/);
-    assert.match(opening.candidate,/No longer satisfied: Correction timing/);
+    assert.doesNotMatch(opening.candidate,/Newly satisfied|No longer satisfied/);
     assert.equal(opening.historyOpen,false);
     assert.ok(opening.bottom<=opening.view,'Desktop overview must fit viewport');
     assert.ok(!/[\u00c2\u00c3\u00e2]/.test(opening.spotlight+opening.candidate+opening.caseTitle),'Opening contains misdecoded characters');
@@ -187,6 +189,12 @@ try {
     await send('Network.setCacheDisabled',{cacheDisabled:true});
     const start = performance.now();
     await navigate(projectUrl);
+    await click('#candidate-overview a');
+    await wait("document.activeElement.id==='facts'");
+    await key('Tab','Tab',9);
+    assert.equal(await js("document.activeElement.id"),'fact-submission');
+    await set('#fact-submission','2026-06-24T12:00');
+    await compareAll(cgl,{submission:'2026-06-24T12:00:00+05:30'});
     assert.deepEqual(await rowStatus('application-timing'),['unmet','met','gained']);
     await keyboardActivate('#impact-list [data-row=application-timing] summary');
     assert.equal(await js("document.querySelector('#impact-list [data-row=application-timing]').open"),true);
@@ -209,30 +217,60 @@ try {
     await send('Network.setCacheDisabled',{cacheDisabled:false});
   });
   await run('CGL gap and exact endpoints, full rendered conclusions',async()=>{
+    await set('#profile-picker','0');
     const facts = {...presets[cgl.id][0].facts};
     for(const [date,expected] of [['2026-06-23T12:00',['unmet','unmet','unchanged']],['2026-06-23T23:00',['unmet','met','gained']],['2026-06-25T23:00:01',['unmet','unmet','unchanged']]]) {
       await set('#fact-submission',date);
       assert.deepEqual(await rowStatus('application-timing'),expected);
       facts.submission=date+(date.length===16?':00':'')+'+05:30';
       await compareAll(cgl,facts);
-      assert.match(await js("document.querySelector('#candidate-overview h3').innerText"),/Edited candidate facts/);
+      assert.match(await js("document.querySelector('#candidate-overview h3').innerText"),/Edited fictional example/);
     }
+  });
+  await run('fictional values stay identified through edits and clear removes every answer',async()=>{
+    await choose(cgl.id);
+    await set('#profile-picker','0');
+    await compareAll(cgl,presets[cgl.id][0].facts);
+    assert.match(await js("document.querySelector('#candidate-overview').innerText"),/No longer satisfied: Correction timing/);
+    await set('#fact-submission','2026-06-23T12:00');
+    assert.deepEqual(await rowStatus('application-timing'),['unmet','unmet','unchanged']);
+    assert.deepEqual(await rowStatus('correction-timing'),['met','unmet','lost']);
+    assert.match(await js("document.querySelector('#impact-summary').innerText"),/fictional example/i);
+    assert.match(await js("document.querySelector('#profile-picker').selectedOptions[0].text"),/example/i);
+    await click('#clear');
+    await compareAll(cgl,{});
+    assert.equal(await js("document.activeElement.id"),'profile-picker');
+    assert.ok(await js("Array.from(document.querySelectorAll('#facts input,#facts select')).every(field=>!field.value)"));
+    assert.equal(await js("document.querySelectorAll('.status-period').length"),0);
+    assert.doesNotMatch(await js("document.querySelector('#impact-summary').innerText"),/fictional example/i);
+    await set('#fact-submission','2026-06-24T12:00');
+    await set('#fact-submission','');
+    await compareAll(cgl,{});
+    assert.equal(await js("document.querySelector('#profile-picker').value"),'blank');
   });
   await run('Selection suitability, missing scope and reset on case switch',async()=>{
     await choose(selection.id);
+    await compareAll(selection,{});
+    await set('#profile-picker','0');
     assert.deepEqual(await rowStatus('check-ER11526-OH'),['unmet','met','gained']);
     await compareAll(selection,presets[selection.id][0].facts);
+    await set('#fact-code','');
+    assert.deepEqual(await rowStatus('check-ER11526-OH'),['unknown','unknown','unresolved']);
+    await set('#fact-code','OL');
+    assert.deepEqual(await rowStatus('check-ER11526-OH'),['met','met','unchanged']);
     await set('#fact-code','BA');
     assert.deepEqual(await rowStatus('check-ER11526-OH'),['met','unmet','lost']);
     await compareAll(selection,{...presets[selection.id][0].facts,code:'BA'});
     await set('#fact-post','ER11126'); await set('#fact-group','OH');
     assert.ok(await js("document.querySelector('#impact-list').innerText.includes('No modeled scoped criterion')"));
     await compareAll(selection,{post:'ER11126',group:'OH',code:'BA'});
-    await choose(cgl.id); assert.deepEqual(await rowStatus('application-timing'),['unmet','met','gained']);
-    await choose(selection.id); assert.deepEqual(await rowStatus('check-ER11526-OH'),['unmet','met','gained']);
+    await choose(cgl.id); await compareAll(cgl,{});
+    await choose(selection.id); await compareAll(selection,{});
   });
   await run('conflict, affected criterion and unaffected fixed rule',async()=>{
     await choose(synthetic.id);
+    await set('#profile-picker','0');
+    assert.match(await js("document.querySelector('#impact-summary').innerText"),/Conflicting changes/);
     assert.deepEqual(await rowStatus('deadline-check'),['unmet','conflict','unresolved']);
     assert.deepEqual(await rowStatus('dependent-check'),['unmet','conflict','unresolved']);
     assert.deepEqual(await rowStatus('fixed-check'),['met','met','unchanged']);
@@ -275,6 +313,7 @@ try {
   await run('third historical case uses fictional profiles and preserves holdout outcomes',async()=>{
     const imported=driver.id;
     await choose(imported);
+    await set('#profile-picker','0');
     await compareAll(driver,presets[imported][0].facts);
     assert.match(await js("document.querySelector('#spotlight').innerText"),/2 Nov 2025, 23:00 IST/);
     assert.deepEqual(await rowStatus('correction-timing'),['unmet','met','gained']);
@@ -679,6 +718,7 @@ try {
   });
   await run('RCF reviewed non-SSC example preserves source and independent candidate outcomes',async()=>{
     await choose(rcf.id);
+    await set('#profile-picker','0');
     assert.match(await js("document.querySelector('#case-heading').innerText"),/Historical example.*source-reviewed/);
     assert.deepEqual(await rowStatus('application-timing'),['unmet','met','gained']);
     assert.deepEqual(await rowStatus('education-timing'),['unmet','met','gained']);

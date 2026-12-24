@@ -12,6 +12,7 @@ const preview = byId('import-preview');
 const useImport = byId('import-use');
 const cases = new Map();
 let presets = {};
+let exampleInUse = false;
 let active, facts, pendingImport, importGeneration = 0;
 
 function option(value, text) {
@@ -78,13 +79,15 @@ function renderProfile() {
   const examples = ['imported','guided'].includes(active.origin) ? [] : presets[active.case.id] ?? [];
   const select = el('select');
   select.id = 'profile-picker';
-  const label = el('label', '', 'Try an example (replaces answers)');
+  const label = el('label', '', 'Try a fictional example (replaces answers)');
   label.htmlFor = select.id;
   const custom = option('custom','Edited answers');
   custom.disabled = true;
   select.append(option('blank','Enter my own answers'), custom, ...examples.map((example, index) => option(String(index), example.label)));
   select.value = 'blank';
   const setProfile = () => {
+    exampleInUse = select.value !== 'blank';
+    custom.textContent = exampleInUse ? 'Edited fictional example' : 'Edited answers';
     facts = Object.assign(Object.create(null),
       select.value === 'blank' ? {} : structuredClone(examples[Number(select.value)].facts));
     drawFacts(); refresh();
@@ -102,7 +105,11 @@ function renderProfile() {
 function drawFacts() {
   renderFacts(factsForm, active.case.factDefinitions, facts, (id, value) => {
     facts[id] = value;
-    byId('profile-picker').value = 'custom';
+    const hasAnswers = Object.values(facts).some(answer => answer !== null);
+    if (!hasAnswers) exampleInUse = false;
+    const select = byId('profile-picker');
+    select.value = hasAnswers ? 'custom' : 'blank';
+    if (!hasAnswers) select.querySelector('[value="custom"]').textContent = 'Edited answers';
     refresh();
   });
 }
@@ -179,7 +186,11 @@ function impactReport(report) {
   if (report.coverage) {
     guidance.append(' For checks that depend on a category or post, confirm your entries against the notice.');
   }
-  summary.replaceChildren(grid, guidance);
+  summary.replaceChildren();
+  if (exampleInUse) {
+    summary.append(el('p','issues','These results use a fictional example, including any edits. Use Clear answers before entering your own details.'));
+  }
+  summary.append(grid, guidance);
   area.replaceChildren();
   if (report.coverage) area.append(el('p','issues','Some checks depend on your category or post. ' + report.coverage.message));
   if (!visible.length) area.append(el('p','empty','No applicable criterion is available. Review candidate scope or rule changes below.'));
@@ -296,7 +307,7 @@ function overviewReport(report) {
   if (!highlights.length) highlights.push(unchanged ? unchanged + (unchanged === 1 ? ' assessed criterion unchanged.' : ' assessed criteria unchanged.') : 'No applicable criterion has been established.');
   const link = el('a','candidate-jump','View candidate results ↓');
   link.href = '#results';
-  const heading = profileSelect.value === 'custom' ? 'Edited candidate facts'
+  const heading = profileSelect.value === 'custom' ? profileSelect.selectedOptions[0].textContent
     : profileSelect.value === 'blank' ? 'Start your comparison' : 'Fictional profile: ' + profileSelect.selectedOptions[0].textContent;
   const candidateHeader = el('div','overview-header');
   const start = el('a','candidate-jump','Answer questions ↓');
