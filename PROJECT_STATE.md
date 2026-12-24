@@ -152,3 +152,6 @@ Started at clean local and remote main `42cc98bb1469e9a0f771c9ba041c063b247cd432
 ## Next tasks and gates
 
 1. **Submission (pending).** Confirm invitation eligibility, deadlines, required Evidence Pack format and exact 10 MB limit. Prepare one sanitized file with genuine selected stage evidence, reproducibility links, observed model metadata and final Ship/Automate results. Verify size, readability and privacy; human walkthrough and wider accessibility/browser coverage are still incomplete. Internal hard deadline 28 December 2026 at 23:59 IST, official deadline 29 December 2026 (developer-supplied).
+
+## Applicant journey review
+Feature branch based on 4620d5a. The notice picker starts with empty answers. All questions are visible, with a direct route to results and an explicit reset. Review the CGL reopening and dependent dates, Selection Post code changes and synthetic conflict before integration. Independent review and a personal walkthrough remain pending.

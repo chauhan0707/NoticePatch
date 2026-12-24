@@ -228,3 +228,18 @@ dialog::backdrop { background: #102c26a0; }
 @media (max-width:760px) {
   .builder-source-grid { grid-template-columns:1fr; gap:0; }
 }
+
+:focus-visible {
+  outline: 3px solid #995000;
+  outline-offset: 3px;
+}
+#facts, #results { scroll-margin-top: 16px; }
+#facts .field { margin-bottom: 14px; }
+#clear { margin: 12px 10px 0 0; }
+#facts :is(input, select, button), #clear { min-height: 44px; }
+#impact-summary .hint { padding: 8px 0; line-height: 1.5; }
+@media (max-width: 640px) {
+  .top-actions .private { display: none; }
+  .top-actions button { white-space: normal; }
+  .case-nav-head { flex-wrap: wrap; }
+}

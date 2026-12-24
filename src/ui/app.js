@@ -78,18 +78,23 @@ function renderProfile() {
   const examples = ['imported','guided'].includes(active.origin) ? [] : presets[active.case.id] ?? [];
   const select = el('select');
   select.id = 'profile-picker';
-  const label = el('label', '', 'Fictional example profile');
+  const label = el('label', '', 'Try an example (replaces answers)');
   label.htmlFor = select.id;
-  const custom = option('custom','Custom · edited facts');
+  const custom = option('custom','Edited answers');
   custom.disabled = true;
-  select.append(option('blank','Blank facts'), custom, ...examples.map((example, index) => option(String(index), example.label)));
-  if (examples.length) select.value = '0';
+  select.append(option('blank','Enter my own answers'), custom, ...examples.map((example, index) => option(String(index), example.label)));
+  select.value = 'blank';
   const setProfile = () => {
     facts = Object.assign(Object.create(null),
       select.value === 'blank' ? {} : structuredClone(examples[Number(select.value)].facts));
     drawFacts(); refresh();
   };
   select.addEventListener('change', setProfile);
+  byId('clear').onclick = () => {
+    select.value = 'blank';
+    setProfile();
+    select.focus();
+  };
   profile.append(label, select);
   setProfile();
 }
@@ -165,9 +170,18 @@ function impactReport(report) {
     tile.append(el('strong','',String(count)), el('span','',labels[category]));
     grid.append(tile);
   }
-  summary.replaceChildren(grid);
+  const next = report.checks.some(check => check.amended.status === 'conflict')
+    ? 'Conflicting changes block some answers. Compare both proposals in the rule details and seek clarification from the issuer.'
+    : visible.some(check => check.impact === 'unresolved')
+      ? 'Open an unresolved row to see what is missing. Check the dates or codes against the notice before relying on a result.'
+      : 'Compare the amended clause with your documents and check the issuer’s latest updates.';
+  const guidance = el('p', 'hint', next);
+  if (report.coverage) {
+    guidance.append(' For checks that depend on a category or post, confirm your entries against the notice.');
+  }
+  summary.replaceChildren(grid, guidance);
   area.replaceChildren();
-  if (report.coverage) area.append(el('p','issues',report.coverage.message));
+  if (report.coverage) area.append(el('p','issues','Some checks depend on your category or post. ' + report.coverage.message));
   if (!visible.length) area.append(el('p','empty','No applicable criterion is available. Review candidate scope or rule changes below.'));
   const order = new Map(active.case.checks.map((check, i) => [check.id,i]));
   visible.sort((a,b) => order.get(a.id)-order.get(b.id));
@@ -283,10 +297,17 @@ function overviewReport(report) {
   const link = el('a','candidate-jump','View candidate results ↓');
   link.href = '#results';
   const heading = profileSelect.value === 'custom' ? 'Edited candidate facts'
-    : profileSelect.value === 'blank' ? 'Blank candidate facts' : 'Fictional profile: ' + profileSelect.selectedOptions[0].textContent;
+    : profileSelect.value === 'blank' ? 'Start your comparison' : 'Fictional profile: ' + profileSelect.selectedOptions[0].textContent;
   const candidateHeader = el('div','overview-header');
-  candidateHeader.append(el('h3','',heading),link);
-  personal.replaceChildren(candidateHeader,...highlights.map(text => el('p','',text)));
+  const start = el('a','candidate-jump','Answer questions ↓');
+  start.href = '#facts';
+  candidateHeader.append(el('h3','',heading),profileSelect.value === 'blank' ? start : link);
+  personal.replaceChildren(candidateHeader);
+  if (profileSelect.value === 'blank') {
+    personal.append(el('p','','Leave uncertain answers blank. This example does not advertise a live vacancy.'));
+  } else {
+    personal.append(...highlights.map(text => el('p','',text)));
+  }
 }
 
 function rulesReport(report) {

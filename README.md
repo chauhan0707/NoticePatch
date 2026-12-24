@@ -42,7 +42,7 @@ Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/). Keep the server running d
 
 ## Judge walkthrough
 
-Use the case and fictional profile selectors. Expand a result's evidence to inspect original and amended values, clause locators and dependencies.
+Start with blank answers or pick a fictional example. Choosing a notice or example replaces your answers. Use Clear answers to start over. Expand a result's evidence to inspect original and amended values, clause locators and dependencies.
 
 | Explore a case | Select or change | Verify |
 | --- | --- | --- |

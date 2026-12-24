@@ -37,12 +37,27 @@ function control(definition, value, update) {
     update(next || null);
   });
   const wrapper = el('div', 'field');
-  wrapper.append(labelFor(definition.label, id), input);
-  if (definition.kind === 'instant') wrapper.append(el('p', 'hint', 'India Standard Time (IST)'));
+  const questions = new Map([
+    ['Application attempt', 'When did you try to apply?'],
+    ['Fee payment attempt', 'When did you try to pay the fee?'],
+    ['Correction attempt', 'When did you try to correct the form?'],
+    ['Relevant qualification completion', 'When did you complete the qualification?'],
+    ['Claimed category', 'Which category did you claim?'],
+    ['Post code', 'Which post code are you checking?'],
+    ['Suitability group', 'Which group is listed for you?'],
+    ['Suitability code', 'Which suitability code are you checking?']
+  ]);
+  wrapper.append(labelFor(questions.get(definition.label) ?? definition.label, id), input);
+  if (definition.kind === 'instant') {
+    const zone = el('p', 'hint', 'India Standard Time (IST)');
+    zone.id = id + '-zone';
+    input.setAttribute('aria-describedby', zone.id);
+    wrapper.append(zone);
+  }
   if (definition.description) {
     const description = el('p','hint',definition.description);
     description.id = id + ':description';
-    input.setAttribute('aria-describedby',description.id);
+    input.setAttribute('aria-describedby', [input.getAttribute('aria-describedby'), description.id].filter(Boolean).join(' '));
     wrapper.append(description);
   }
   return wrapper;
@@ -95,15 +110,13 @@ function statusControl(definition, value, update) {
 
 export function renderFacts(container, definitions, facts, update) {
   container.replaceChildren();
-  const advanced = el('details', 'more-facts');
-  advanced.append(el('summary', '', 'More candidate facts'));
-  definitions.forEach((definition, index) => {
+  definitions.forEach((definition) => {
     const change = value => update(definition.id, value);
     const field = definition.kind === 'statusHistory'
       ? statusControl(definition, facts[definition.id], change)
       : control(definition, facts[definition.id], change);
-    (definitions.length > 4 && index > 0 ? advanced : container).append(field);
+    container.append(field);
   });
-  if (definitions.length > 4) container.append(advanced);
+
   if (!definitions.length) container.append(el('p', 'hint', 'This case declares no candidate facts.'));
 }
