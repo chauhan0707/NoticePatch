@@ -1,3 +1,4 @@
+import {setupIntake} from './intake.js';
 import {buildGuidedCase} from './guided-case.js';
 import {evaluateCase} from '../core/index.js';
 import {el, valueLines, sourceLink, ruleClass, labels} from './render.js';
@@ -171,6 +172,14 @@ export function setupBuilder(dialog, openButton, activate) {
     panels[index].querySelector('h3').focus();
     dialog.scrollTop = 0;
   }
+  const clearIntake = setupIntake(identity,values=>{
+    reset();
+    for (const [name,value] of Object.entries(values)) controls.get(name).value = value;
+    sync();
+    controls.get('title').focus();
+  });
+  form.addEventListener('reset',clearIntake);
+
   function reset() {
     form.reset();
     clearReview();
