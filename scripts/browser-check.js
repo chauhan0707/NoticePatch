@@ -19,7 +19,7 @@ if (!browserPath || !artifactPath) throw new Error('Usage: node scripts/browser-
 const output = path.resolve(artifactPath);
 await mkdir(output,{recursive:true});
 const profile = await mkdtemp(path.join(tmpdir(),'noticepatch-browser-'));
-const mime = {'.html':'text/html','.css':'text/css','.js':'text/javascript','.json':'application/json','.svg':'image/svg+xml'};
+const mime = {'.html':'text/html','.css':'text/css','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.svg':'image/svg+xml'};
 let subpathOnly = false;
 const server = http.createServer(async (req,res) => {
   try {
@@ -462,6 +462,47 @@ try {
     assert.deepEqual(await rowStatus('dependent'),['unmet','met','gained']);
     assert.deepEqual(await rowStatus('fixed'),['unmet','unmet','unchanged']);
   }
+  if (!deployed) await run('local PDF: select two clauses, transfer and clear on reset',async()=>{
+    await click('#builder-open');
+    await keyboardActivate('.pdf-intake summary');
+    for (const [index,day] of ['10','18'].entries()) {
+      // ASCII-only fixture so string offsets equal PDF byte offsets.
+      const stream = 'BT /F1 12 Tf 20 100 Td (Apply by '+day+'.03.2026) Tj ET';
+      const objects = [
+        '<< /Type /Catalog /Pages 2 0 R >>',
+        '<< /Type /Pages /Count 1 /Kids [3 0 R] >>',
+        '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 200] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
+        '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+        '<< /Length '+stream.length+' >>\nstream\n'+stream+'\nendstream'
+      ];
+      let pdf = '%PDF-1.4\n';
+      const offsets = ['0000000000 65535 f '];
+      objects.forEach((body,i)=>{
+        offsets.push(String(pdf.length).padStart(10,'0')+' 00000 n ');
+        pdf += (i+1)+' 0 obj\n'+body+'\nendobj\n';
+      });
+      pdf += 'xref\n0 6\n'+offsets.join('\n')+'\ntrailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+pdf.length+'\n%%EOF';
+      const box = '.pdf-intake fieldset:nth-of-type('+(index+1)+')';
+      await js(`(()=>{
+        const input=document.querySelector('${box} input');
+        const files=new DataTransfer();
+        files.items.add(new File([${JSON.stringify(pdf)}],'test.pdf',{type:'application/pdf'}));
+        input.files=files.files;
+        input.dispatchEvent(new Event('change'));
+      })()`);
+      await wait(`document.querySelector('${box} textarea').value.includes('Apply by')`);
+      await js(`document.querySelector('${box} textarea').select()`);
+      await keyboardActivate(box+' button');
+      await set(box+' label:last-child select','2026-03-'+day);
+    }
+    await keyboardActivate('.pdf-intake .primary');
+    assert.equal(await js("document.querySelector('#builder-oldDate').value"),'2026-03-10');
+    assert.equal(await js("document.querySelector('#builder-newDate').value"),'2026-03-18');
+    assert.equal(await js("document.querySelector('#builder-originalLocator').value"),'Page 1');
+    assert.equal(await js("document.querySelector('#builder-amendmentClause').value"),'Apply by 18.03.2026');
+    assert.equal(await js("document.querySelector('.pdf-intake input').files.length"),0);
+    await click('#builder-close');
+  });
   await run('guided desktop: new deadline case, dependent and fixed values, source and downloaded reimport',async()=>{
     await send('Emulation.setDeviceMetricsOverride',{width:1366,height:768,deviceScaleFactor:1,mobile:false});
     await choose(cgl.id);
