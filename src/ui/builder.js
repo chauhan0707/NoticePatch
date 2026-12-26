@@ -89,12 +89,12 @@ export function setupBuilder(dialog, openButton, activate) {
   }
   function source(parent,prefix,title) {
     const box = section(parent,title);
-    field(box,prefix+'Title','Document title',{max:200});
-    field(box,prefix+'Date','Publication date',{type:'date'});
+    field(box,prefix+'Title','Document title',{max:200,hint:'Replace any private filename with a public title before sharing.'});
+    field(box,prefix+'Date','Publication date',{type:'date',hint:'Check the issue date on this notice separately from the deadline.'});
     field(box,prefix+'Url','Source URL',{optional:true,type:'url',hint:'Required for declared official notices. Use a credential-free HTTPS link.',max:1000});
   }
   const [identity, rules, facts, review] = panels;
-  field(identity,'title','Case name',{max:200});
+  field(identity,'title','Case name',{max:200,hint:'Name the recruitment and change. Match issuer and advertisement number across both documents.'});
   field(identity,'origin','Source type',{options:[['','Choose source type'],['official','Official notices (your declaration)'],['synthetic','Fictional example']]});
   const sources = el('div','builder-source-grid');
   identity.append(sources);
@@ -172,13 +172,22 @@ export function setupBuilder(dialog, openButton, activate) {
     panels[index].querySelector('h3').focus();
     dialog.scrollTop = 0;
   }
+  const receipt = el('p','hint');
+  receipt.id = 'transfer-status';
+  controls.get('title').setAttribute('aria-describedby',receipt.id);
+  receipt.role = 'status';
+  identity.querySelector('h3').after(receipt);
   const clearIntake = setupIntake(identity,values=>{
     reset();
     for (const [name,value] of Object.entries(values)) controls.get(name).value = value;
     sync();
+    receipt.textContent = 'Copied both quotes, page references and dates (' + values.oldDate + ' to ' + values.newDate + '). PDFs cleared. Name your case and enter publication details. Review the copied evidence in step 2.';
     controls.get('title').focus();
   });
-  form.addEventListener('reset',clearIntake);
+  form.addEventListener('reset',()=>{
+    receipt.textContent = '';
+    clearIntake();
+  });
 
   function reset() {
     form.reset();
@@ -245,11 +254,18 @@ export function setupBuilder(dialog, openButton, activate) {
     }
     download.disabled = use.disabled = false;
   }
-  openButton.addEventListener('click',()=>{ reset(); dialog.showModal(); panels[0].querySelector('h3').focus(); });
+  openButton.addEventListener('click',()=>{ dialog.showModal(); panels[step].querySelector('h3').focus(); });
   dialog.querySelector('#builder-close').addEventListener('click',()=>dialog.close());
-  // The close event can arrive after a new dialog session has started.
-  dialog.addEventListener('close',()=>{if (!dialog.open) reset();});
+  dialog.querySelector('#builder-discard').onclick = ()=>{
+    if (!confirm('Discard this draft and clear both PDFs?')) return;
+    reset();
+    dialog.close();
+  };
+  reset();
   exampleButton.addEventListener('click',()=>{
+    if ([...form.querySelectorAll('input[type=file]')].some(input=>input.files.length)) {
+      if (!confirm('Replace your draft and clear both PDFs with a fictional example?')) return;
+    }
     form.reset();
     for (const [name,value] of Object.entries(example)) controls.get(name).value = value;
     clearReview();
@@ -268,5 +284,11 @@ export function setupBuilder(dialog, openButton, activate) {
   });
   back.addEventListener('click',()=>{clearReview();show(step-1);});
   download.addEventListener('click',()=>{if (pending) downloadGuidedCase(pending);});
-  use.addEventListener('click',()=>{if (pending) {activate(pending);dialog.close();}});
+  use.addEventListener('click',()=>{
+    if (!pending) return;
+    const reviewed = pending;
+    dialog.close();
+    reset();
+    activate(reviewed);
+  });
 }
