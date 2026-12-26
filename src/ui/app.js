@@ -78,6 +78,7 @@ function renderProfile() {
   profile.replaceChildren();
   const examples = ['imported','guided'].includes(active.origin) ? [] : presets[active.case.id] ?? [];
   const select = el('select');
+  profile.hidden = examples.length === 0;
   select.id = 'profile-picker';
   const label = el('label', '', 'Try a fictional example (replaces answers)');
   label.htmlFor = select.id;
@@ -96,7 +97,8 @@ function renderProfile() {
   byId('clear').onclick = () => {
     select.value = 'blank';
     setProfile();
-    select.focus();
+    if (profile.hidden) factsForm.querySelector('input,select')?.focus();
+    else select.focus();
   };
   profile.append(label, select);
   setProfile();

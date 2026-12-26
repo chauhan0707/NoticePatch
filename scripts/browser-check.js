@@ -491,11 +491,21 @@ try {
         input.dispatchEvent(new Event('change'));
       })()`);
       await wait(`document.querySelector('${box} textarea').value.includes('Apply by')`);
+      assert.equal(await js("document.querySelector('.pdf-intake .primary').disabled"),true);
+      if (!index) {
+        await key('Escape','Escape',27);
+        await click('#builder-open');
+        assert.equal(await js("document.querySelector('.pdf-intake input').files.length"),1);
+      }
       await js(`document.querySelector('${box} textarea').select()`);
-      await keyboardActivate(box+' button');
+      await keyboardActivate(box+' details button');
       await set(box+' label:last-child select','2026-03-'+day);
     }
+    await click('#builder-close');
+    await click('#builder-open');
+    assert.equal(await js("document.querySelector('.pdf-intake .primary').disabled"),false);
     await keyboardActivate('.pdf-intake .primary');
+    assert.match(await js("document.querySelector('#transfer-status').innerText"),/Copied both quotes/);
     assert.equal(await js("document.querySelector('#builder-oldDate').value"),'2026-03-10');
     assert.equal(await js("document.querySelector('#builder-newDate').value"),'2026-03-18');
     assert.equal(await js("document.querySelector('#builder-originalLocator').value"),'Page 1');
@@ -601,6 +611,9 @@ try {
     await key('Escape','Escape',27);
     assert.equal(await js("document.querySelector('#builder-dialog').open"),false);
     await click('#builder-open');
+    assert.equal(await js("document.querySelector('#builder-title').value"),guidedInputs.title);
+    assert.match(await js("document.querySelector('#builder-progress').innerText"),/Step 4/);
+    for (let i=0;i<3;i++) await click('#builder-back');
     await click('#builder-example');
     await nextBuilder(); await nextBuilder(); await nextBuilder();
     assert.equal(await js("document.querySelector('#builder-use').disabled"),false);
@@ -608,6 +621,8 @@ try {
     await set('#builder-primaryFact','');
     await nextBuilder();
     assert.match(await js("document.querySelector('#builder-progress').innerText"),/Step 3/);
+    await click('#builder-back');
+    await click('#builder-back');
     await click('#builder-close');
     assert.equal(await js("document.querySelector('#case-heading').innerText"),before);
     assert.deepEqual(await rowStatus('primary'),['unmet','met','gained']);
@@ -659,7 +674,19 @@ try {
     assert.match(await js("document.querySelector('#builder-preview').innerText"),/<script>window.injected=true/);
     assert.equal(await js("Boolean(window.injected)||Boolean(document.querySelector('#builder-preview img,#builder-preview script'))"),false);
     await shot('guided-mobile-literal');
-    await click('#builder-close');
+    await js(`(()=>{
+      const previous = window.confirm;
+      try {
+        window.confirm = () => false;
+        document.querySelector('#builder-discard').click();
+        if (!document.querySelector('#builder-dialog').open) throw Error('Discard was cancelled');
+        window.confirm = () => true;
+        document.querySelector('#builder-discard').click();
+      } finally {
+        window.confirm = previous;
+      }
+    })()`);
+    assert.equal(await js("document.querySelector('#builder-title').value"),'');
     assert.deepEqual(await rowStatus('primary'),['met','unmet','lost']);
     assert.match(await js("document.querySelector('#case-heading').innerText"),/Northbank technician/);
   });
@@ -748,7 +775,7 @@ try {
     await compareAll(data,guidedProfile);
     await activateImport({...data,id:cgl.id,title:cgl.title});
     assert.match(await js("document.querySelector('#case-heading').innerText"),/Imported.*unverified/i);
-    assert.deepEqual(await js("Array.from(document.querySelectorAll('#profile-picker option'),e=>e.value)"),['blank','custom']);
+    assert.equal(await js("document.querySelector('#profile-picker').checkVisibility()"),false);
     await verifyEvidence();
     await choose(cgl.id);
     assert.match(await js("document.querySelector('#case-heading').innerText"),/Historical example/);

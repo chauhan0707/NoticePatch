@@ -6,6 +6,12 @@ test('keep distinct literal choices in source order without inferring a role',()
   assert.deepEqual(datesIn('Issued 4/2/2025. From 04.02.2025 to 12-03-2025.'),['2025-02-04','2025-03-12']);
 });
 
+test('preserve printed punctuation and reject timed ranges',()=>{
+  const quote = 'Last date for applications 10.03.2026–18.03.2026';
+  assert.equal(suggestions([quote+'• Fees payable separately.'])[0]?.excerpt,quote);
+  assert.deepEqual(suggestions([quote+' at 17:00']),[]);
+});
+
 test('reject invalid calendar values and partial dates',()=>{
   assert.deepEqual(datesIn('29.02.2025 31/04/2024 1.2-2024 12/23/2025 01.01.20255 00.01.2026'),[]);
   assert.deepEqual(datesIn('29.02.2024'),['2024-02-29']);

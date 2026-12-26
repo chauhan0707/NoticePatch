@@ -172,13 +172,22 @@ export function setupBuilder(dialog, openButton, activate) {
     panels[index].querySelector('h3').focus();
     dialog.scrollTop = 0;
   }
+  const receipt = el('p','hint');
+  receipt.id = 'transfer-status';
+  controls.get('title').setAttribute('aria-describedby',receipt.id);
+  receipt.role = 'status';
+  identity.querySelector('h3').after(receipt);
   const clearIntake = setupIntake(identity,values=>{
     reset();
     for (const [name,value] of Object.entries(values)) controls.get(name).value = value;
     sync();
+    receipt.textContent = 'Copied both quotes, page references and dates (' + values.oldDate + ' to ' + values.newDate + '). PDFs cleared. Name your case and enter publication details. Review the copied evidence in step 2.';
     controls.get('title').focus();
   });
-  form.addEventListener('reset',clearIntake);
+  form.addEventListener('reset',()=>{
+    receipt.textContent = '';
+    clearIntake();
+  });
 
   function reset() {
     form.reset();
@@ -245,11 +254,18 @@ export function setupBuilder(dialog, openButton, activate) {
     }
     download.disabled = use.disabled = false;
   }
-  openButton.addEventListener('click',()=>{ reset(); dialog.showModal(); panels[0].querySelector('h3').focus(); });
+  openButton.addEventListener('click',()=>{ dialog.showModal(); panels[step].querySelector('h3').focus(); });
   dialog.querySelector('#builder-close').addEventListener('click',()=>dialog.close());
-  // The close event can arrive after a new dialog session has started.
-  dialog.addEventListener('close',()=>{if (!dialog.open) reset();});
+  dialog.querySelector('#builder-discard').onclick = ()=>{
+    if (!confirm('Discard this draft and clear both PDFs?')) return;
+    reset();
+    dialog.close();
+  };
+  reset();
   exampleButton.addEventListener('click',()=>{
+    if ([...form.querySelectorAll('input[type=file]')].some(input=>input.files.length)) {
+      if (!confirm('Replace your draft and clear both PDFs with a fictional example?')) return;
+    }
     form.reset();
     for (const [name,value] of Object.entries(example)) controls.get(name).value = value;
     clearReview();
@@ -272,6 +288,7 @@ export function setupBuilder(dialog, openButton, activate) {
     if (!pending) return;
     const reviewed = pending;
     dialog.close();
+    reset();
     activate(reviewed);
   });
 }
