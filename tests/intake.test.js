@@ -38,3 +38,10 @@ test('bound results and preserve literal source characters', () => {
   assert.equal(hits.length,12);
   assert.equal(hits[0].excerpt,text);
 });
+
+test('keep submission qualifiers and stop before a payment deadline', () => {
+  const clause = 'Applications must be submitted by 2.5.2026 (17:00) including payment';
+  assert.deepEqual(suggestions([clause+'. Fee deadline 4.5.2026']),[
+    {index:0,excerpt:clause,dates:['2026-05-02']}
+  ]);
+});

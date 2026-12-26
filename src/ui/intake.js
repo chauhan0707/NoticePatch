@@ -28,7 +28,10 @@ export function suggestions(pages) {
       const lead = fragment.slice(0,span.index);
       if (!/\b(?:applications?|registration)\b/i.test(lead) ||
           !/\b(?:last date|closing date|deadline|due date|by|before|up to|upto)\b/i.test(lead)) continue;
-      const excerpt = lead + span[0];
+      // Preserve nearby time and payment qualifiers when present.
+      const tail = page.slice(start+span.index+span[0].length,start+span.index+span[0].length+90);
+      const qualifiers = tail.match(/^\)?(?:\s*\((?:[a-z]{3,10}|\d{1,2}[:.]?\d{2}[^()\d]{0,16})\))?(?:\s+including payment\b)?/i);
+      const excerpt = lead + span[0] + qualifiers[0];
       const dates = datesIn(excerpt);
       if (!dates.length) continue;
       const previous = results.at(-1);
@@ -134,6 +137,7 @@ function documentPicker(parent,title,update) {
     for (const {index,excerpt,dates} of matches) {
       const button = el('button','button secondary','Use quote · '+filename+' · Page '+(index+1));
       button.type = 'button';
+      button.setAttribute('aria-label',button.textContent+' · '+excerpt+' · '+dates.join(' / '));
       button.onclick = () => {
         page.selectedIndex = index;
         page.onchange();
@@ -198,6 +202,7 @@ export function setupIntake(parent,apply) {
   }
   const original = documentPicker(panel,'Original notice',update);
   const amendment = documentPicker(panel,'Amendment',update);
+  panel.append(el('p','hint','Check that both clauses cover the same action. For correction deadlines use manual selection. Confirm the source declaration and publication details in the draft.'));
   const kind = labeled(panel,'Calendar deadline only · excludes exact times','select');
   kind.add(new Option('Application','application'));
   kind.add(new Option('Correction','correction'));
