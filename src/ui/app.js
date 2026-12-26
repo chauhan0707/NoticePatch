@@ -445,7 +445,12 @@ function activateUserCase(key, entry) {
 }
 
 setupBuilder(byId('builder-dialog'),byId('builder-open'),
-  caseData => activateUserCase('guided',{case:caseData,origin:'guided'}));
+  caseData => {
+    activateUserCase('guided',{case:caseData,origin:'guided'});
+    if (caseData.factDefinitions.length === 1 && caseData.factDefinitions[0].kind === 'date') {
+      factsForm.querySelector('input')?.focus();
+    }
+  });
 
 async function readFile(path) {
   const response = await fetch(new URL(path,import.meta.url));

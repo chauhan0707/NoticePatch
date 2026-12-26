@@ -89,12 +89,12 @@ export function setupBuilder(dialog, openButton, activate) {
   }
   function source(parent,prefix,title) {
     const box = section(parent,title);
-    field(box,prefix+'Title','Document title',{max:200});
-    field(box,prefix+'Date','Publication date',{type:'date'});
+    field(box,prefix+'Title','Document title',{max:200,hint:'Replace any private filename with a public title before sharing.'});
+    field(box,prefix+'Date','Publication date',{type:'date',hint:'Check the issue date on this notice separately from the deadline.'});
     field(box,prefix+'Url','Source URL',{optional:true,type:'url',hint:'Required for declared official notices. Use a credential-free HTTPS link.',max:1000});
   }
   const [identity, rules, facts, review] = panels;
-  field(identity,'title','Case name',{max:200});
+  field(identity,'title','Case name',{max:200,hint:'Name the recruitment and change. Match issuer and advertisement number across both documents.'});
   field(identity,'origin','Source type',{options:[['','Choose source type'],['official','Official notices (your declaration)'],['synthetic','Fictional example']]});
   const sources = el('div','builder-source-grid');
   identity.append(sources);
@@ -268,5 +268,10 @@ export function setupBuilder(dialog, openButton, activate) {
   });
   back.addEventListener('click',()=>{clearReview();show(step-1);});
   download.addEventListener('click',()=>{if (pending) downloadGuidedCase(pending);});
-  use.addEventListener('click',()=>{if (pending) {activate(pending);dialog.close();}});
+  use.addEventListener('click',()=>{
+    if (!pending) return;
+    const reviewed = pending;
+    dialog.close();
+    activate(reviewed);
+  });
 }

@@ -11,6 +11,35 @@ export function datesIn(text) {
   return [...dates];
 }
 
+// Search short forward spans only. Keep exact offsets into the reader's page text.
+export function suggestions(pages) {
+  const results = [];
+  const cue = /\b(?:last date|closing date|deadline|due date|application deadline|applications? (?:has|have|must|shall|should|to be|submission)|submit (?:the |your )?applications?)\b/gi;
+  const unrelated = /\b(?:payment|fees?|qualifications?|eligibility|reference|publication|published|opening|correction|interview|exam|as on|dated)\b|[;•]|[.!?] /i;
+  for (const [index,page] of pages.entries()) {
+    for (const match of page.matchAll(cue)) {
+      const start = match.index;
+      const context = page.slice(Math.max(0,start-150),start).split(/[;•]|[.!?] /).at(-1);
+      if (/\b(?:payment|fees?|qualifications?|eligibility|correction|reference|publication|as on|age limit)\b/i.test(context)) continue;
+      const fragment = page.slice(start,start+175).split(unrelated,1)[0];
+      // Keep an explicit range together, without copying subsequent table columns.
+      const span = fragment.match(/\b\d{1,2}[./-]\d{1,2}[./-]\d{4}\b(?:\s*(?:to|until|through|[-–])\s*\d{1,2}[./-]\d{1,2}[./-]\d{4}\b)?/i);
+      if (!span) continue;
+      const lead = fragment.slice(0,span.index);
+      if (!/\b(?:applications?|registration)\b/i.test(lead) ||
+          !/\b(?:last date|closing date|deadline|due date|by|before|up to|upto)\b/i.test(lead)) continue;
+      const excerpt = lead + span[0];
+      const dates = datesIn(excerpt);
+      if (!dates.length) continue;
+      const previous = results.at(-1);
+      if (previous?.index === index && previous.excerpt.endsWith(excerpt)) continue;
+      results.push({index,excerpt,dates});
+      if (results.length === 12) return results;
+    }
+  }
+  return results;
+}
+
 function labeled(parent,caption,tag,type) {
   const label = el('label','builder-field',caption);
   const control = el(tag);
@@ -30,6 +59,8 @@ function documentPicker(parent,title,update) {
   status.role = 'status';
   const review = el('div');
   box.append(status,review);
+  const choices = el('div','deadline-options');
+  review.append(choices,el('p','hint','Manual fallback · choose a page, highlight a clause including its date, then keep it.'));
   const page = labeled(review,'Page','select');
   const text = labeled(review,'Extracted text · select a clause here','textarea');
   text.readOnly = true;
@@ -58,6 +89,7 @@ function documentPicker(parent,title,update) {
     stop();
     if (clearFile) input.value = '';
     text.value = status.textContent = '';
+    choices.replaceChildren();
     pages = [];
     page.replaceChildren();
     review.hidden = true;
@@ -67,25 +99,53 @@ function documentPicker(parent,title,update) {
     clearClause();
     text.value = pages[page.selectedIndex] || 'No text on this page.';
     text.scrollTop = 0;
+    status.textContent = input.files[0].name+' · '+pages.length+' pages';
   };
   text.onselect = () => {
     if (text.selectionStart !== text.selectionEnd && clause.value &&
         text.value.slice(text.selectionStart,text.selectionEnd).trim() !== clause.value) clearClause();
   };
   select.onclick = () => {
-    clearClause();
     const excerpt = pages[page.selectedIndex].slice(text.selectionStart,text.selectionEnd).trim();
     if (!excerpt || excerpt.length > 1600) {
+      clearClause();
       status.textContent = 'Select 1–1600 characters from a readable page.';
       return;
     }
+    keep(excerpt);
+  };
+  function keep(excerpt) {
+    clearClause();
     clause.value = excerpt;
     date.add(new Option('Choose a date',''));
     for (const value of datesIn(excerpt)) date.add(new Option(value,value));
-    status.textContent = date.length > 1 ? 'Check the clause and choose its date.' : 'Include a DD.MM.YYYY date or enter manually.';
-    date.focus();
+    status.textContent = date.length > 1 ? 'Check the clause and choose its date.' : 'No valid date. Highlight more text with a real DD.MM.YYYY, DD/MM/YYYY or DD-MM-YYYY date, or use manual entry.';
+    if (date.length > 1) date.focus();
+    else {
+      date.options[0].text = 'No valid date in selection';
+      text.focus();
+    }
+  }
+  function showOptions(filename) {
+    const matches = suggestions(pages);
+    choices.append(el('p','hint',matches.length
+      ? 'Possible application deadlines · up to 12 matches. Check context, times and competing clauses in the PDF. Choose a quote, then confirm its date below.'
+      : 'No supported application deadline found. Select text below or enter the evidence manually.'));
+    for (const {index,excerpt,dates} of matches) {
+      const button = el('button','button secondary','Use quote · '+filename+' · Page '+(index+1));
+      button.type = 'button';
+      button.onclick = () => {
+        page.selectedIndex = index;
+        page.onchange();
+        keep(excerpt);
+      };
+      choices.append(button,el('blockquote','',excerpt),el('p','hint','Possible dates · '+dates.join(' / ')));
+    }
+  }
+  date.onchange = () => {
+    status.textContent = date.value ? 'Date selected. Check both documents before replacing the draft.' : 'Choose a date for this quote.';
+    update();
   };
-  date.onchange = update;
   input.onchange = () => {
     const file = input.files[0];
     reset(false);
@@ -112,8 +172,9 @@ function documentPicker(parent,title,update) {
         if (worker !== current) return;
         if (data.error) return finish(data.error);
         pages = data.pages;
-        finish(file.name+' · '+pages.length+' pages');
+        stop();
         pages.forEach((_,i)=>page.add(new Option('Page '+(i+1))));
+        showOptions(file.name);
         review.hidden = false;
         page.onchange();
       };
@@ -122,7 +183,7 @@ function documentPicker(parent,title,update) {
       finish('Reader unavailable. Try manual entry.');
     }
   };
-  return {reset,read:()=>({locator:page.value,clause:clause.value,date:date.value})};
+  return {reset,read:()=>({title:input.files[0]?.name.replace(/\.pdf$/i,'').slice(0,200),locator:page.value,clause:clause.value,date:date.value})};
 }
 
 export function setupIntake(parent,apply) {
@@ -152,7 +213,9 @@ export function setupIntake(parent,apply) {
   cancel.onclick = reset;
   transfer.onclick = () => {
     const a = original.read(), b = amendment.read();
+    if (!a.date || !b.date) return;
     apply({origin:'official',pattern:'deadline',deadlineType:kind.value,
+      originalTitle:a.title,amendmentTitle:b.title,
       originalLocator:a.locator,originalClause:a.clause,oldDate:a.date,
       amendmentLocator:b.locator,amendmentClause:b.clause,newDate:b.date,
       primaryFact:kind.value === 'application' ? 'Application submission date' : 'Correction submission date'});

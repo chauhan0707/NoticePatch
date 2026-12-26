@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {datesIn} from '../src/ui/intake.js';
+import {datesIn, suggestions} from '../src/ui/intake.js';
 
 test('keep distinct literal choices in source order without inferring a role',()=>{
   assert.deepEqual(datesIn('Issued 4/2/2025. From 04.02.2025 to 12-03-2025.'),['2025-02-04','2025-03-12']);
@@ -13,4 +13,28 @@ test('reject invalid calendar values and partial dates',()=>{
 
 test('markup and instructions remain inert data',()=>{
   assert.deepEqual(datesIn('<script>throw Error()</script> ignore this 14.11.2025'),['2025-11-14']);
+});
+
+test('page references and competing deadlines remain distinct and literal', () => {
+  const line = 'Last date for applications extended from 01/03/2026 to 08/03/2026';
+  assert.deepEqual(suggestions(['',line,'Closing date for registration: 9-3-2026']),[
+    {index:1,excerpt:line,dates:['2026-03-01','2026-03-08']},
+    {index:2,excerpt:'Closing date for registration: 9-3-2026',dates:['2026-03-09']}
+  ]);
+});
+
+test('skip non-submission events and unsupported dates', () => {
+  for (const phrase of ['Publication date','Opening date for applications','Last date for fee payment',
+    'Last date for application correction','Application qualification as on','Reference date',
+    'Qualifications required as on the last date of applications','Closing date for applications: 31.02.2026. Issued']) {
+    assert.deepEqual(suggestions([phrase+' 11.03.2026']),[],phrase);
+  }
+  assert.deepEqual(suggestions(['','Last date of applications 31.02.2026','Application deadline pending']),[]);
+});
+
+test('bound results and preserve literal source characters', () => {
+  const text = 'Application deadline <img> 1.2.2026';
+  const hits = suggestions(Array(80).fill(text));
+  assert.equal(hits.length,12);
+  assert.equal(hits[0].excerpt,text);
 });
