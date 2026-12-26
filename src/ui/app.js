@@ -78,6 +78,7 @@ function renderProfile() {
   profile.replaceChildren();
   const examples = ['imported','guided'].includes(active.origin) ? [] : presets[active.case.id] ?? [];
   const select = el('select');
+  profile.hidden = examples.length === 0;
   select.id = 'profile-picker';
   const label = el('label', '', 'Try a fictional example (replaces answers)');
   label.htmlFor = select.id;
@@ -96,7 +97,8 @@ function renderProfile() {
   byId('clear').onclick = () => {
     select.value = 'blank';
     setProfile();
-    select.focus();
+    if (profile.hidden) factsForm.querySelector('input,select')?.focus();
+    else select.focus();
   };
   profile.append(label, select);
   setProfile();
@@ -445,7 +447,12 @@ function activateUserCase(key, entry) {
 }
 
 setupBuilder(byId('builder-dialog'),byId('builder-open'),
-  caseData => activateUserCase('guided',{case:caseData,origin:'guided'}));
+  caseData => {
+    activateUserCase('guided',{case:caseData,origin:'guided'});
+    if (caseData.factDefinitions.length === 1 && caseData.factDefinitions[0].kind === 'date') {
+      factsForm.querySelector('input')?.focus();
+    }
+  });
 
 async function readFile(path) {
   const response = await fetch(new URL(path,import.meta.url));
