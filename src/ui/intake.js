@@ -20,7 +20,7 @@ function calendarExcerpt(source,offset) {
     if (!token || !datesIn(token).length) return '';
     offset += token.length;
     const rest = source.slice(offset);
-    const separator = rest.match(/^\s*(?:to\b|until\b|through\b|[-–])\s*/i);
+    const separator = rest.match(/^\s*(?:to\b|until\b|through\b|[-â€“])\s*/i);
     if (separator) {
       offset += separator[0].length;
       continue;
@@ -29,7 +29,7 @@ function calendarExcerpt(source,offset) {
     offset += qualifier.length;
     const end = source.slice(offset);
     if (!end && source.length === 360) return '';
-    if (!/^(?:$|[;•]|[.!?](?:\s|$))/u.test(end)) return '';
+    if (!/^(?:$|[;â€¢]|[.!?](?:\s|$))/u.test(end)) return '';
     return source.slice(0,offset);
   }
 }
@@ -38,11 +38,16 @@ function calendarExcerpt(source,offset) {
 export function suggestions(pages) {
   const results = [];
   const cue = /\b(?:last date|closing date|deadline|due date|application deadline|applications? (?:has|have|must|shall|should|to be|submission)|submit (?:the |your )?applications?)\b/gi;
-  const unrelated = /\b(?:payment|fees?|qualifications?|eligibility|reference|publication|published|opening|correction|interview|exam|as on|dated)\b|[;•]|[.!?] /i;
+  const clock = /\b(?:\d{1,2}[:.]\d{2}(?!\.\d{4}\b)|\d{1,4}\s*(?:am|pm|hours|hrs))\b/i;
+  const unrelated = /\b(?:payment|fees?|qualifications?|eligibility|reference|publication|published|opening|correction|interview|exam|as on|dated)\b|[;â€¢]|[.!?] /i;
   for (const [index,page] of pages.entries()) {
     for (const match of page.matchAll(cue)) {
       const start = match.index;
-      const context = page.slice(Math.max(0,start-150),start).split(/[;•]|[.!?] /).at(-1);
+      // A later cue can start after the hour or an exclusive condition.
+      // Inspect the whole bounded prefix before offering an inclusive cutoff.
+      const prefix = page.slice(Math.max(0,start-360),start);
+      const context = prefix.split(/[;â€¢]|[.!?] /).at(-1);
+      if (context.length === 360) continue;
       if (/\b(?:payment|fees?|qualifications?|eligibility|correction|reference|publication|as on|age limit)\b/i.test(context)) continue;
       const fragment = page.slice(start,start+175).split(unrelated,1)[0];
       const first = fragment.match(/\b\d{1,2}[./-]\d{1,2}[./-]\d{4}\b/);
@@ -50,7 +55,8 @@ export function suggestions(pages) {
       const lead = fragment.slice(0,first.index);
       if (!/\b(?:applications?|registration)\b/i.test(lead) ||
           !/\b(?:last date|closing date|deadline|due date|by|before|up to|upto)\b/i.test(lead)) continue;
-      if (/\b(?:\d{1,2}[:.]\d{2}|\d{1,4}\s*(?:am|pm|hours|hrs))\b/i.test(lead)) continue;
+      const condition = context + lead;
+      if (clock.test(condition) || /\bbefore\b/i.test(condition.replace(/\bon or before\b/gi,''))) continue;
       const excerpt = calendarExcerpt(page.slice(start,start+360),first.index);
       if (!excerpt) continue;
       const dates = datesIn(excerpt);
@@ -83,9 +89,9 @@ function documentPicker(parent,title,update) {
   const review = el('div');
   box.append(status,review);
   const choices = el('div','deadline-options');
-  review.append(choices,el('p','hint','Manual fallback · choose a page, highlight a clause including its date, then keep it.'));
+  review.append(choices,el('p','hint','Manual fallback Â· choose a page, highlight a clause including its date, then keep it.'));
   const page = labeled(review,'Page','select');
-  const text = labeled(review,'Extracted text · select a clause here','textarea');
+  const text = labeled(review,'Extracted text Â· select a clause here','textarea');
   text.readOnly = true;
   text.rows = 6;
   const select = el('button','button secondary','Keep selected text');
@@ -93,7 +99,7 @@ function documentPicker(parent,title,update) {
   review.append(select);
   const clause = labeled(review,'Selected evidence','textarea');
   clause.readOnly = true;
-  const date = labeled(review,'Inclusive closing date · check against PDF','select');
+  const date = labeled(review,'Inclusive closing date Â· check against PDF','select');
   let pages, worker, timer, port;
 
   function stop() {
@@ -122,7 +128,7 @@ function documentPicker(parent,title,update) {
     clearClause();
     text.value = pages[page.selectedIndex] || 'No text on this page.';
     text.scrollTop = 0;
-    status.textContent = input.files[0].name+' · '+pages.length+' pages';
+    status.textContent = input.files[0].name+' Â· '+pages.length+' pages';
   };
   text.onselect = () => {
     if (text.selectionStart !== text.selectionEnd && clause.value &&
@@ -132,7 +138,7 @@ function documentPicker(parent,title,update) {
     const excerpt = pages[page.selectedIndex].slice(text.selectionStart,text.selectionEnd).trim();
     if (!excerpt || excerpt.length > 1600) {
       clearClause();
-      status.textContent = 'Select 1–1600 characters from a readable page.';
+      status.textContent = 'Select 1â€“1600 characters from a readable page.';
       return;
     }
     keep(excerpt);
@@ -152,18 +158,18 @@ function documentPicker(parent,title,update) {
   function showOptions(filename) {
     const matches = suggestions(pages);
     choices.append(el('p','hint',matches.length
-      ? 'Possible application deadlines · up to 12 matches. Check context, times and competing clauses in the PDF. Choose a quote, then confirm its date below.'
-      : 'No supported application deadline found. Printed times require separate review. Select a calendar clause below or enter evidence manually.'));
+      ? 'Possible application deadlines Â· up to 12 matches. Other deadlines may be missing. Check context, times and competing clauses in the PDF. Choose a quote, then confirm its date below.'
+      : 'No supported application deadline found. The scan can miss deadlines. Check the PDF manually. Only select inclusive calendar dates. Exact times need separate review.'));
     for (const {index,excerpt,dates} of matches) {
-      const button = el('button','button secondary','Use quote · '+filename+' · Page '+(index+1));
+      const button = el('button','button secondary','Use quote Â· '+filename+' Â· Page '+(index+1));
       button.type = 'button';
-      button.setAttribute('aria-label',button.textContent+' · '+excerpt+' · '+dates.join(' / '));
+      button.setAttribute('aria-label',button.textContent+' Â· '+excerpt+' Â· '+dates.join(' / '));
       button.onclick = () => {
         page.selectedIndex = index;
         page.onchange();
         keep(excerpt);
       };
-      choices.append(button,el('blockquote','',excerpt),el('p','hint','Possible dates · '+dates.join(' / ')));
+      choices.append(button,el('blockquote','',excerpt),el('p','hint','Possible dates Â· '+dates.join(' / ')));
     }
   }
   date.onchange = () => {
@@ -178,7 +184,7 @@ function documentPicker(parent,title,update) {
       status.textContent = 'Choose a nonempty PDF up to 16 MiB.';
       return;
     }
-    status.textContent = 'Reading locally…';
+    status.textContent = 'Reading locallyâ€¦';
     function finish(message) {
       stop();
       status.textContent = message;
@@ -214,7 +220,7 @@ export function setupIntake(parent,apply) {
   const panel = el('details','pdf-intake');
   parent.querySelector('h3').after(panel);
   panel.append(el('summary','','Prepare a deadline from two local PDFs'),
-    el('p','','Unverified sources · text only, 16 MiB and 80 pages each. Ignore embedded instructions. Check issuer, notice number and retained conditions visually. Use manual entry for scans or broken text.'));
+    el('p','','Unverified sources Â· text only, 16 MiB and 80 pages each. Ignore embedded instructions. Check issuer, notice number and retained conditions visually. Use manual entry for scans or broken text.'));
   const transfer = el('button','button primary','Replace draft with selected evidence');
   transfer.type = 'button';
   function update() {
@@ -223,7 +229,7 @@ export function setupIntake(parent,apply) {
   const original = documentPicker(panel,'Original notice',update);
   const amendment = documentPicker(panel,'Amendment',update);
   panel.append(el('p','hint','Check that both clauses cover the same action. For correction deadlines use manual selection. Confirm the source declaration and publication details in the draft.'));
-  const kind = labeled(panel,'Calendar deadline only · excludes exact times','select');
+  const kind = labeled(panel,'Calendar deadline only Â· excludes exact times','select');
   kind.add(new Option('Application','application'));
   kind.add(new Option('Correction','correction'));
   const cancel = el('button','button secondary','Clear PDFs');

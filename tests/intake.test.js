@@ -60,3 +60,15 @@ test('exclude exact-time clauses from the date-only choices', () => {
     assert.deepEqual(suggestions(['Applications must be submitted by 02.05.2026'+suffix]),[]);
   }
 });
+
+test('decline time prefixes, nested cues and exclusive cutoffs', () => {
+  for (const clause of [
+    'By 17:00 IST, applications must be submitted by 02.05.2026',
+    'By 1700 hours on the closing date for applications 02.05.2026',
+    'Applications must be submitted before 02.05.2026',
+    'Applications must be submitted strictly before the last date for applications 02.05.2026',
+    'Last date for applications extended from 01/03/2026 (Sunday) to 08/03/2026 at 17:00'
+  ]) assert.deepEqual(suggestions([clause]),[],clause);
+  const clause = 'Applications must be submitted on or before 02.05.2026';
+  assert.equal(suggestions(['Fees due at 17:00. '+clause])[0].excerpt,clause);
+});
