@@ -63,6 +63,10 @@ test('exclude exact-time clauses from the date-only choices', () => {
 
 test('decline time prefixes, nested cues and exclusive cutoffs', () => {
   for (const clause of [
+    'Applications must be submitted by 17:00 hrs. on the closing date for applications 02.05.2026',
+    'By 5 p.m. on the closing date for applications 02.05.2026',
+    'Prior to the closing date for applications 02.05.2026',
+    'Applications must be submitted prior to 02.05.2026',
     'By 17:00 IST, applications must be submitted by 02.05.2026',
     'By 1700 hours on the closing date for applications 02.05.2026',
     'Applications must be submitted before 02.05.2026',

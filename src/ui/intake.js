@@ -38,7 +38,7 @@ function calendarExcerpt(source,offset) {
 export function suggestions(pages) {
   const results = [];
   const cue = /\b(?:last date|closing date|deadline|due date|application deadline|applications? (?:has|have|must|shall|should|to be|submission)|submit (?:the |your )?applications?)\b/gi;
-  const clock = /\b(?:\d{1,2}[:.]\d{2}(?!\.\d{4}\b)|\d{1,4}\s*(?:am|pm|hours|hrs))\b/i;
+  const clock = /\b(?:\d{1,2}[:.]\d{2}(?!\.\d{4}\b)|\d{1,4}\s*(?:[ap]\.?m|hours|hrs))\b/i;
   const unrelated = /\b(?:payment|fees?|qualifications?|eligibility|reference|publication|published|opening|correction|interview|exam|as on|dated)\b|[;â€¢]|[.!?] /i;
   for (const [index,page] of pages.entries()) {
     for (const match of page.matchAll(cue)) {
@@ -46,7 +46,7 @@ export function suggestions(pages) {
       // A later cue can start after the hour or an exclusive condition.
       // Inspect the whole bounded prefix before offering an inclusive cutoff.
       const prefix = page.slice(Math.max(0,start-360),start);
-      const context = prefix.split(/[;â€¢]|[.!?] /).at(-1);
+      const context = prefix.split(/[;•]|[!?] |(?<!\bhrs?|\b[ap]\.m|\bIST|\bno)\. /i).at(-1);
       if (context.length === 360) continue;
       if (/\b(?:payment|fees?|qualifications?|eligibility|correction|reference|publication|as on|age limit)\b/i.test(context)) continue;
       const fragment = page.slice(start,start+175).split(unrelated,1)[0];
@@ -56,7 +56,7 @@ export function suggestions(pages) {
       if (!/\b(?:applications?|registration)\b/i.test(lead) ||
           !/\b(?:last date|closing date|deadline|due date|by|before|up to|upto)\b/i.test(lead)) continue;
       const condition = context + lead;
-      if (clock.test(condition) || /\bbefore\b/i.test(condition.replace(/\bon or before\b/gi,''))) continue;
+      if (clock.test(condition) || /\b(?:before|prior to|earlier than)\b/i.test(condition.replace(/\bon or before\b/gi,''))) continue;
       const excerpt = calendarExcerpt(page.slice(start,start+360),first.index);
       if (!excerpt) continue;
       const dates = datesIn(excerpt);
