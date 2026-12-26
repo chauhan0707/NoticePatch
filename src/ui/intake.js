@@ -38,7 +38,7 @@ function calendarExcerpt(source,offset) {
 export function suggestions(pages) {
   const results = [];
   const cue = /\b(?:last date|closing date|deadline|due date|application deadline|applications? (?:has|have|must|shall|should|to be|submission)|submit (?:the |your )?applications?)\b/gi;
-  const clock = /\b(?:\d{1,2}[:.]\d{2}(?!\.\d{4}\b)|\d{1,4}\s*(?:[ap]\.?m|hours|hrs))\b/i;
+  const clock = /\b(?:noon|midday|midnight|\d{1,2}[:.]\d{2}(?!\.\d{4}\b)|\d{1,4}\s*(?:[ap]\.?m|hours|hrs))\b/i;
   const unrelated = /\b(?:payment|fees?|qualifications?|eligibility|reference|publication|published|opening|correction|interview|exam|as on|dated)\b|[;•]|[.!?] /i;
   for (const [index,page] of pages.entries()) {
     for (const match of page.matchAll(cue)) {

@@ -82,3 +82,11 @@ test('decline time prefixes, nested cues and exclusive cutoffs', () => {
   const clause = 'Applications must be submitted on or before 02.05.2026';
   assert.equal(suggestions(['Fees due at 17:00. '+clause])[0].excerpt,clause);
 });
+
+test('retain named times for manual review instead of suggesting an entire day', () => {
+  for (const time of ['noon', 'midday', 'midnight']) {
+    const clause = 'By '+time+' on the closing date for applications 02.05.2026';
+    assert.deepEqual(suggestions([clause]),[],clause);
+    assert.deepEqual(datesIn(clause),['2026-05-02']);
+  }
+});
