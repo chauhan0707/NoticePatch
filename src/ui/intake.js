@@ -11,6 +11,29 @@ export function datesIn(text) {
   return [...dates];
 }
 
+// Only offer complete, recognizable calendar clauses. An unfamiliar suffix may
+// be a cutoff time or a revised endpoint. Leave those for manual review.
+function calendarExcerpt(source,offset) {
+  const endpoint = /^\d{1,2}[./-]\d{1,2}[./-]\d{4}\b\)?(?:\s*\((?:mon|tue|wed|thu|fri|sat|sun)[a-z]{0,6}\))?/i;
+  while (true) {
+    const token = source.slice(offset).match(endpoint)?.[0];
+    if (!token || !datesIn(token).length) return '';
+    offset += token.length;
+    const rest = source.slice(offset);
+    const separator = rest.match(/^\s*(?:to\b|until\b|through\b|[-–])\s*/i);
+    if (separator) {
+      offset += separator[0].length;
+      continue;
+    }
+    const qualifier = rest.match(/^\s+including payment\b/i)?.[0] || '';
+    offset += qualifier.length;
+    const end = source.slice(offset);
+    if (!end && source.length === 360) return '';
+    if (!/^(?:$|[;•]|[.!?](?:\s|$))/u.test(end)) return '';
+    return source.slice(0,offset);
+  }
+}
+
 // Search short forward spans only. Keep exact offsets into the reader's page text.
 export function suggestions(pages) {
   const results = [];
@@ -22,18 +45,15 @@ export function suggestions(pages) {
       const context = page.slice(Math.max(0,start-150),start).split(/[;•]|[.!?] /).at(-1);
       if (/\b(?:payment|fees?|qualifications?|eligibility|correction|reference|publication|as on|age limit)\b/i.test(context)) continue;
       const fragment = page.slice(start,start+175).split(unrelated,1)[0];
-      // Keep an explicit range together, without copying subsequent table columns.
-      const span = fragment.match(/\b\d{1,2}[./-]\d{1,2}[./-]\d{4}\b(?:\s*(?:to|until|through|[-–])\s*\d{1,2}[./-]\d{1,2}[./-]\d{4}\b)?/i);
-      if (!span) continue;
-      const lead = fragment.slice(0,span.index);
+      const first = fragment.match(/\b\d{1,2}[./-]\d{1,2}[./-]\d{4}\b/);
+      if (!first) continue;
+      const lead = fragment.slice(0,first.index);
       if (!/\b(?:applications?|registration)\b/i.test(lead) ||
           !/\b(?:last date|closing date|deadline|due date|by|before|up to|upto)\b/i.test(lead)) continue;
-      // Preserve nearby time and payment qualifiers when present.
-      const tail = page.slice(start+span.index+span[0].length,start+span.index+span[0].length+90);
-      const qualifiers = tail.match(/^\)?(?:\s*\((?:[a-z]{3,10}|\d{1,2}[:.]?\d{2}[^()\d]{0,16})\))?(?:\s+including payment\b)?/i);
-      const excerpt = lead + span[0] + qualifiers[0];
+      if (/\b(?:\d{1,2}[:.]\d{2}|\d{1,4}\s*(?:am|pm|hours|hrs))\b/i.test(lead)) continue;
+      const excerpt = calendarExcerpt(page.slice(start,start+360),first.index);
+      if (!excerpt) continue;
       const dates = datesIn(excerpt);
-      if (!dates.length) continue;
       const previous = results.at(-1);
       if (previous?.index === index && previous.excerpt.endsWith(excerpt)) continue;
       results.push({index,excerpt,dates});
@@ -133,7 +153,7 @@ function documentPicker(parent,title,update) {
     const matches = suggestions(pages);
     choices.append(el('p','hint',matches.length
       ? 'Possible application deadlines · up to 12 matches. Check context, times and competing clauses in the PDF. Choose a quote, then confirm its date below.'
-      : 'No supported application deadline found. Select text below or enter the evidence manually.'));
+      : 'No supported application deadline found. Printed times require separate review. Select a calendar clause below or enter evidence manually.'));
     for (const {index,excerpt,dates} of matches) {
       const button = el('button','button secondary','Use quote · '+filename+' · Page '+(index+1));
       button.type = 'button';

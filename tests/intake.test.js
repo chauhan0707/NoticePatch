@@ -40,8 +40,23 @@ test('bound results and preserve literal source characters', () => {
 });
 
 test('keep submission qualifiers and stop before a payment deadline', () => {
-  const clause = 'Applications must be submitted by 2.5.2026 (17:00) including payment';
+  const clause = 'Applications must be submitted by 2.5.2026 including payment';
   assert.deepEqual(suggestions([clause+'. Fee deadline 4.5.2026']),[
     {index:0,excerpt:clause,dates:['2026-05-02']}
   ]);
+});
+
+test('retain weekday annotations and both endpoints when an amendment replaces a date', () => {
+  const clause = 'Last date for applications extended from 01/03/2026 (Sunday) to 08/03/2026 (Sunday)';
+  assert.deepEqual(suggestions([clause]),[
+    {index:0,excerpt:clause,dates:['2026-03-01','2026-03-08']}
+  ]);
+  assert.deepEqual(suggestions([clause.slice(0,clause.indexOf('08/03'))]),[]);
+});
+
+test('exclude exact-time clauses from the date-only choices', () => {
+  assert.deepEqual(suggestions(['Applications must be submitted by 17:00 on 02.05.2026']),[]);
+  for (const suffix of [' at 17:00 IST',' (17:00)',' by 5 PM',' 1700 hours',' (23:00 hrs)']) {
+    assert.deepEqual(suggestions(['Applications must be submitted by 02.05.2026'+suffix]),[]);
+  }
 });
