@@ -93,6 +93,12 @@ function documentPicker(parent,title,update) {
   manual.append(el('summary','','Need another quote? Select text manually'),
     el('p','hint','Choose a page, highlight the full clause with its date, then keep the selected text.'));
   review.append(choices,manual);
+  const search = labeled(manual,'Find pages by word or date','input','search');
+  search.maxLength = 100;
+  const matches = el('div','page-matches');
+  const count = el('p','hint');
+  count.role = 'status';
+  manual.append(count,matches);
   const page = labeled(manual,'Page','select');
   const text = labeled(manual,'Extracted text · select a clause here','textarea');
   text.readOnly = true;
@@ -121,7 +127,8 @@ function documentPicker(parent,title,update) {
   function reset(clearFile = true) {
     stop();
     if (clearFile) input.value = '';
-    text.value = status.textContent = '';
+    text.value = status.textContent = search.value = count.textContent = '';
+    matches.replaceChildren();
     choices.replaceChildren();
     pages = [];
     page.replaceChildren();
@@ -129,6 +136,30 @@ function documentPicker(parent,title,update) {
     review.hidden = true;
     clearClause();
   }
+  // Page discovery is independent of suggestions. Never select a quote or date here.
+  search.onkeydown = event => { if (event.key === 'Enter') event.preventDefault(); };
+  search.oninput = () => {
+    matches.replaceChildren();
+    const query = search.value.trim().toLowerCase();
+    count.textContent = '';
+    if (!query) return;
+    pages.forEach((source,index) => {
+      const indexInPage = source.toLowerCase().indexOf(query);
+      if (indexInPage === -1) return;
+      const jump = el('button','button secondary','Page '+(index+1));
+      jump.type = 'button';
+      jump.onclick = () => {
+        page.selectedIndex = index;
+        page.onchange();
+        text.focus();
+      };
+      const snippet = source.slice(Math.max(0,indexInPage-32),indexInPage+query.length+50);
+      matches.append(jump,el('span','hint',snippet));
+    });
+    const total = matches.querySelectorAll('button').length;
+    count.textContent = total === 0 ? 'No matching pages. Try a shorter phrase.' :
+      total + (total === 1 ? ' matching page.' : ' matching pages.') + ' Opening a page clears this document’s quote and date.';
+  };
   page.onchange = () => {
     clearClause();
     text.value = pages[page.selectedIndex] || 'No text on this page.';
@@ -164,7 +195,7 @@ function documentPicker(parent,title,update) {
   }
   function showOptions(filename) {
     const matches = suggestions(pages);
-    manual.open = !matches.length;
+    manual.open = choices.hidden || !matches.length;
     choices.append(el('p','hint',matches.length
       ? 'Possible application deadlines · up to 12 matches. Other deadlines may be missing. Check context, times and competing clauses in the PDF. Select a quote to see its dates. Confirm one date yourself.'
       : 'No supported application deadline found. The scan can miss deadlines. Check the PDF manually. Only select inclusive calendar dates. Exact times need separate review.'));
@@ -221,7 +252,13 @@ function documentPicker(parent,title,update) {
       finish('Reader unavailable. Try manual entry.');
     }
   };
-  return {reset,read:()=>({title:input.files[0]?.name.replace(/\.pdf$/i,'').slice(0,200),locator:page.value,clause:clause.value,date:date.value})};
+  function changeKind(application) {
+    clearClause();
+    choices.hidden = !application;
+    manual.open = !application || !choices.querySelector('button');
+    if (pages.length) status.textContent = 'Deadline type changed. Choose the matching clause and date again.';
+  }
+  return {reset,changeKind,read:()=>({title:input.files[0]?.name.replace(/\.pdf$/i,'').slice(0,200),locator:page.value,clause:clause.value,date:date.value})};
 }
 
 export function setupIntake(parent,apply) {
@@ -248,6 +285,12 @@ export function setupIntake(parent,apply) {
   const kind = labeled(panel,'Calendar deadline only · excludes exact times','select');
   kind.add(new Option('Application','application'));
   kind.add(new Option('Correction','correction'));
+  kind.onchange = () => {
+    original.changeKind(kind.value === 'application');
+    amendment.changeKind(kind.value === 'application');
+  };
+  panel.querySelector('fieldset').before(kind.parentElement,
+    el('p','hint','Changing the deadline type clears both quotes and dates. Correction dates need manual selection.'));
   const cancel = el('button','button secondary','Clear PDFs');
   cancel.type = 'button';
   panel.append(progress,transfer,cancel);
@@ -255,6 +298,7 @@ export function setupIntake(parent,apply) {
     original.reset();
     amendment.reset();
     kind.selectedIndex = 0;
+    kind.onchange();
     panel.open = false;
   }
   cancel.onclick = reset;

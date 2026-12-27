@@ -253,12 +253,19 @@ export function validateFacts(c, input) {
       date(from, `${p}.from`);
       date(through, `${p}.through`);
       enumeration(status, ['met', 'unmet'], `${p}.status`);
-      requireThat(from <= through, p, 'Reversed status interval.');
-      intervals.push({from, through, status});
+      requireThat(from <= through, p, 'Reversed status interval.', 'REVERSED_PERIOD');
+      intervals.push({from, through, status, index:i});
     }
     intervals.sort((a, b) => byId(a.from, b.from));
-    for (let i = 1; i < intervals.length; i++) requireThat(intervals[i - 1].through < intervals[i].from, path, 'Overlapping status intervals.');
-    return intervals;
+    for (let i = 1; i < intervals.length; i++) {
+      const previous = intervals[i-1], current = intervals[i];
+      if (previous.through >= current.from) {
+        const error = new Invalid('OVERLAPPING_PERIODS',path,'Overlapping status intervals.');
+        error.diagnostic.periods = [previous.index,current.index];
+        throw error;
+      }
+    }
+    return intervals.map(({from,through,status}) => ({from,through,status}));
   }
   for (const key of Object.keys(input).sort(byId)) {
     const path = `$.facts.${key}`;

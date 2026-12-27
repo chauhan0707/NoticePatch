@@ -6,7 +6,7 @@ Recruitment authorities publish corrections separately from long original notice
 
 NoticePatch is a **versioned recruitment rule-change engine**. It replays structured amendments, recalculates linked conditions and compares the same fictional or self-reported facts against both versions. Every result carries its rule history, source clauses and unresolved issues.
 
-**[Open the live application](https://chauhan0707.github.io/NoticePatch/)** · [Public source repository](https://github.com/chauhan0707/NoticePatch) · [Runnable v0.1.0 release](https://github.com/chauhan0707/NoticePatch/releases/tag/v0.1.0)
+**[Open the live application](https://chauhan0707.github.io/NoticePatch/)** · [Public source repository](https://github.com/chauhan0707/NoticePatch) · [Download main as ZIP](https://github.com/chauhan0707/NoticePatch/archive/refs/heads/main.zip)
 
 The public application and source archive require no login, paid service or runtime API key.
 
@@ -26,7 +26,9 @@ A fictional applicant submitting on 24 June at noon gains the modeled applicatio
 
 Requires Node.js 24, npm, Python 3 and a modern browser. Tested on Windows with Node 24.11.1 and Python 3.13.17. No package installation, API key or account is needed to run the application.
 
-Clone the [public repository](https://github.com/chauhan0707/NoticePatch) or [download the verified release ZIP](https://github.com/chauhan0707/NoticePatch/releases/download/v0.1.0/NoticePatch-v0.1.0.zip) and extract it. From the repository or extracted archive root:
+Clone the [public repository](https://github.com/chauhan0707/NoticePatch) or extract [the main branch ZIP](https://github.com/chauhan0707/NoticePatch/archive/refs/heads/main.zip). For a pull request, check out its head commit to reproduce that revision. The [historical v0.1.0 release](https://github.com/chauhan0707/NoticePatch/releases/tag/v0.1.0) predates the PDF reader and the current applicant journey.
+
+From the repository or extracted archive root:
 
 ~~~sh
 npm test
@@ -38,16 +40,19 @@ Downloaded source archives support the same commands. Their benchmark reports `c
 
 Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/). Keep the server running during exploration. The same application is available on [GitHub Pages](https://chauhan0707.github.io/NoticePatch/).
 
-**Verified public delivery** — 149/149 Node tests, 53/53 frozen primary assertions versus 38/53 for the specified latest-write comparator, 12/12 separate RCF source-derived assertions and 24/24 deployed Edge browser checks on the successful signed-out retry. The v0.1.0 release and initial verified deployment use [commit `9f91ece`](https://github.com/chauhan0707/NoticePatch/commit/9f91eced221a223765eff57dff891752a009da3c). The release ZIP downloaded without authentication and matched SHA-256 `2b358231651698790394f73d679f17f891f0aec0e1a3353e04e78b8c0e15af59`. GitHub Pages publishes `main` from the repository root; subsequent documentation commits can move the live source beyond the fixed release tag. See the [evidence map](docs/engineering-evidence.md) for commands, actual failures and limits.
+**Historical delivery at v0.1.0** — 149/149 Node tests, 53/53 frozen primary assertions versus 38/53 for the specified latest-write comparator, 12/12 separate RCF source-derived assertions and 24/24 deployed Edge browser checks on the successful signed-out retry. The v0.1.0 release and initial verified deployment use [commit `9f91ece`](https://github.com/chauhan0707/NoticePatch/commit/9f91eced221a223765eff57dff891752a009da3c). The release ZIP downloaded without authentication and matched SHA-256 `2b358231651698790394f73d679f17f891f0aec0e1a3353e04e78b8c0e15af59`. GitHub Pages publishes `main` from the repository root; subsequent merges can move the live source beyond the fixed release tag. See the [evidence map](docs/engineering-evidence.md) for commands, actual failures and limits.
 
 ## Judge walkthrough
 
-Start with blank answers or pick a fictional example. Choosing a notice or example replaces your answers. Use Clear answers to start over. Expand a result's evidence to inspect original and amended values, clause locators and dependencies.
+On a fresh page choose **Try fictional example**. Open **Application timing** to compare the entered time with each schedule and inspect the reopening clause. The June 24 attempt fits only the later window. Compare the linked category cutoff with the fixed age reference. To check a gap, select the June 23 noon example.
+
+Each notice keeps your answers separate from each fictional example in this page’s memory. **Clear notice answers** clears all answers and example edits for the selected notice. Reload to clear all drafts. Activating a replacement import or created case clears that slot’s answers.
 
 | Explore a case | Select or change | Verify |
 | --- | --- | --- |
 | SSC CGL 2026 | Reopening · 24 June noon; then Gap · 23 June noon | Submission gained in reopened window; gap outside both. Inspect the category cutoff and unchanged education/age dates. |
 | SSC Selection Post Phase XIV | ER11526 · BL (gained); then ER11526 · BA (lost) | The revised OH list substitutes BL for BA; OL remains unchanged. Compare corrigendum row 3. |
+| SSC Constable Driver 2025 | Unspecified opening · 31 October noon | The opening hour is missing. A known closing time cannot establish this attempt. |
 | RCF Management Trainee 2026 | Both timing criteria gained; then After the revised cutoffs | Education timing 1 February → 1 August; application closing 24 August → 10 September, 17:00 IST. Age reference remains 1 February. |
 | Fictional conflict | Fictional attempt · 16 June | Competing writes and dependent checks remain unresolved; independent rules remain usable. |
 | Create a case / Import JSON | Open the fictional template and follow review to activation | New supported cases use the same engine. Source claims await verification. Invalid imports retain the active case. |

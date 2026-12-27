@@ -219,16 +219,33 @@ try {
   await run('CGL gap and exact endpoints, full rendered conclusions',async()=>{
     await set('#profile-picker','0');
     const facts = {...presets[cgl.id][0].facts};
-    for(const [date,expected] of [['2026-06-23T12:00',['unmet','unmet','unchanged']],['2026-06-23T23:00',['unmet','met','gained']],['2026-06-25T23:00:01',['unmet','unmet','unchanged']]]) {
+    await js("document.querySelector('#impact-list [data-row=application-timing]').open=true");
+    for(const [date,expected] of [
+      ['2026-06-23T12:00',['unmet','unmet','unchanged']],
+      ['2026-06-23T22:59',['unmet','unmet','unchanged']],
+      ['2026-06-23T23:00',['unmet','met','gained']],
+      ['2026-06-25T23:00',['unmet','met','gained']],
+      ['2026-06-25T23:00:01',['unmet','unmet','unchanged']]
+    ]) {
       await set('#fact-submission',date);
       assert.deepEqual(await rowStatus('application-timing'),expected);
       facts.submission=date+(date.length===16?':00':'')+'+05:30';
       await compareAll(cgl,facts);
+      const detail = await js("document.querySelector('#impact-list [data-row=application-timing] .detail-body').innerText");
+      assert.ok(detail.includes(date.slice(11)+' IST'),detail);
+      assert.match(detail,/23 Jun 2026, 23:00 IST/);
+      assert.match(detail,/25 Jun 2026, 23:00 IST/);
+      assert.match(detail,expected[1]==='met' ? /Inside the window/ : /Outside all listed windows/);
       assert.match(await js("document.querySelector('#candidate-overview h3').innerText"),/Edited fictional example/);
     }
   });
   await run('fictional values stay identified through edits and clear removes every answer',async()=>{
     await choose(cgl.id);
+    await set('#profile-picker','blank');
+    assert.equal(await js("document.querySelector('#fact-submission').value"),'2026-06-24T12:00');
+    await set('#profile-picker','0');
+    assert.equal(await js("document.querySelector('#fact-submission').value"),'2026-06-25T23:00:01');
+    await click('#clear');
     await set('#profile-picker','0');
     await compareAll(cgl,presets[cgl.id][0].facts);
     assert.match(await js("document.querySelector('#candidate-overview').innerText"),/No longer satisfied: Correction timing/);
@@ -248,7 +265,7 @@ try {
     await compareAll(cgl,{});
     assert.equal(await js("document.querySelector('#profile-picker').value"),'blank');
   });
-  await run('Selection suitability, missing scope and reset on case switch',async()=>{
+  await run('Selection suitability, missing scope and isolated drafts on case switch',async()=>{
     await choose(selection.id);
     await compareAll(selection,{});
     await set('#profile-picker','0');
@@ -261,11 +278,34 @@ try {
     await set('#fact-code','BA');
     assert.deepEqual(await rowStatus('check-ER11526-OH'),['met','unmet','lost']);
     await compareAll(selection,{...presets[selection.id][0].facts,code:'BA'});
+    assert.doesNotMatch(await js("document.querySelector('#candidate-overview h3').innerText"),/BL|gained/);
+    assert.match(await js("document.querySelector('#spotlight').innerText"),/Added · BL.*Removed · BA/);
     await set('#fact-post','ER11126'); await set('#fact-group','OH');
     assert.ok(await js("document.querySelector('#impact-list').innerText.includes('No modeled scoped criterion')"));
     await compareAll(selection,{post:'ER11126',group:'OH',code:'BA'});
     await choose(cgl.id); await compareAll(cgl,{});
-    await choose(selection.id); await compareAll(selection,{});
+    await choose(selection.id);
+    await compareAll(selection,{post:'ER11126',group:'OH',code:'BA'});
+    assert.match(await js("document.querySelector('#spotlight').innerText"),/Example rule/);
+    await click('#clear'); await compareAll(selection,{});
+  });
+  await run('reversed and overlapping histories point to the affected controls and recover',async()=>{
+    await choose(cgl.id);
+    await keyboardActivate('.try-example');
+    assert.equal(await js('document.activeElement.id'),'results');
+    const date = '.status-period input:nth-of-type(2)';
+    await set(date,'2026-05-31');
+    assert.match(await js("document.querySelector('.field-error:not(:empty)').innerText"),/Period 1.*end date/);
+    assert.equal(await js("document.querySelectorAll('#facts [aria-invalid=true]').length"),2);
+    await set(date,'2026-06-24');
+    assert.match(await js("document.querySelector('.field-error:not(:empty)').innerText"),/Periods 1 and 2 overlap/);
+    assert.ok(await js("[...document.querySelectorAll('[aria-invalid=true]')].every(e=>document.getElementById(e.getAttribute('aria-describedby')).innerText.includes('overlap'))"));
+    assert.deepEqual(await rowStatus('category-status'),['unknown','unknown','unresolved']);
+    assert.deepEqual(await rowStatus('application-timing'),['unmet','met','gained']);
+    await set(date,'2026-06-23');
+    assert.equal(await js("document.querySelectorAll('#facts [aria-invalid=true]').length"),0);
+    await compareAll(cgl,presets[cgl.id][0].facts);
+    await click('#clear');
   });
   await run('conflict, affected criterion and unaffected fixed rule',async()=>{
     await choose(synthetic.id);
@@ -308,6 +348,8 @@ try {
     assert.deepEqual(await rowStatus('on-time'),['unmet','met','gained']);
     await compareAll(hostile,{'filing-day':'2026-09-18'});
     await choose(cgl.id); await choose('imported');
+    assert.deepEqual(await rowStatus('on-time'),['unmet','met','gained']);
+    await click('#clear');
     assert.deepEqual(await rowStatus('on-time'),['unknown','unknown','unresolved']);
   });
   await run('third historical case uses fictional profiles and preserves holdout outcomes',async()=>{
@@ -324,6 +366,8 @@ try {
     await set('#profile-picker','2');
     assert.deepEqual(await rowStatus('correction-timing'),['unmet','unknown','unresolved']);
     await compareAll(driver,presets[imported][2].facts);
+    assert.match(await js("document.querySelector('#spotlight').innerText"),/Opening time unspecified on 31 Oct 2025/);
+    assert.match(await js("document.querySelector('#impact-summary').innerText"),/Opening time unspecified/);
     await set('#profile-picker','0');
     await js("window.scrollTo({top:0,behavior:'instant'})");
     await shot('desktop-driver');
@@ -444,6 +488,15 @@ try {
   };
   const sourceFields = ['title','origin','originalTitle','originalDate','amendmentTitle','amendmentDate'];
   const sourceClauses = ['originalLocator','originalClause','amendmentLocator','amendmentClause'];
+  async function confirmAction(accept,action) {
+    await js('window.previousConfirm=window.confirm;window.prompted=false;window.confirm=()=>{window.prompted=true;return '+accept+'};true');
+    try {
+      await action();
+      assert.equal(await js('window.prompted'),true);
+    } finally {
+      await js('window.confirm=window.previousConfirm;delete window.previousConfirm;delete window.prompted');
+    }
+  }
   async function nextBuilder() { await click('#builder-next'); }
   async function fillDeadline(overrides={}) {
     const data = {...guidedInputs,...overrides};
@@ -498,12 +551,26 @@ try {
         assert.equal(await js("document.querySelector('.pdf-intake input').files.length"),1);
       }
       await js(`document.querySelector('${box} textarea').select()`);
-      await keyboardActivate(box+' details button');
+      await keyboardActivate(box+' details > button');
       await set(box+' label:last-child select','2026-03-'+day);
     }
     await click('#builder-close');
     await click('#builder-open');
     assert.equal(await js("document.querySelector('.pdf-intake .primary').disabled"),false);
+    const kind = '.pdf-intake > label select';
+    await set(kind,'correction');
+    assert.equal(await js("document.querySelector('.pdf-intake .primary').disabled"),true);
+    assert.ok(await js("[...document.querySelectorAll('.deadline-options')].every(e=>e.hidden)"));
+    await set(kind,'application');
+    for (const [i,day] of ['10','18'].entries()) {
+      const box = '.pdf-intake fieldset:nth-of-type('+(i+1)+')';
+      await js("(()=>{const e=document.querySelector('"+box+" input[type=search]');e.value='Apply';e.dispatchEvent(new Event('input',{bubbles:true}));})()");
+      await keyboardActivate(box+' .page-matches button');
+      assert.equal(await js("document.querySelector('"+box+" label:last-child select').disabled"),true);
+      await js("document.querySelector('"+box+" textarea').select()");
+      await keyboardActivate(box+' details > button');
+      await set(box+' label:last-child select','2026-03-'+day);
+    }
     await keyboardActivate('.pdf-intake .primary');
     assert.match(await js("document.querySelector('#transfer-status').innerText"),/Copied both quotes/);
     assert.equal(await js("document.querySelector('#builder-oldDate').value"),'2026-03-10');
@@ -614,7 +681,9 @@ try {
     assert.equal(await js("document.querySelector('#builder-title').value"),guidedInputs.title);
     assert.match(await js("document.querySelector('#builder-progress').innerText"),/Step 4/);
     for (let i=0;i<3;i++) await click('#builder-back');
-    await click('#builder-example');
+    await confirmAction(false,()=>click('#builder-example'));
+    assert.equal(await js("document.querySelector('#builder-title').value"),guidedInputs.title);
+    await confirmAction(true,()=>click('#builder-example'));
     await nextBuilder(); await nextBuilder(); await nextBuilder();
     assert.equal(await js("document.querySelector('#builder-use').disabled"),false);
     await click('#builder-back');
@@ -636,7 +705,17 @@ try {
     await fill(data,sourceFields);
     await shot('guided-mobile-sources');
     await nextBuilder();
-    await fill(data,['pattern','post','group','domain','oldCodes','newCodes',...sourceClauses]);
+    await confirmAction(false,()=>set('#builder-pattern','suitability'));
+    assert.equal(await js("document.querySelector('#builder-pattern').value"),'deadline');
+    assert.match(await js("document.querySelector('#builder-originalClause').value"),/12 March/);
+    await confirmAction(true,()=>set('#builder-pattern','suitability'));
+    for (const id of [...sourceClauses,'oldDate','newDate','primaryFact','dependentClause','fixedDate','notes']) {
+      assert.equal(await js("document.querySelector('#builder-"+id+"').value"),'',id);
+    }
+    await fill(data,['post','group','domain','oldCodes','newCodes']);
+    await nextBuilder();
+    assert.match(await js("document.querySelector('#builder-progress').innerText"),/Step 2/);
+    await fill(data,sourceClauses);
     const layout=await js("({width:innerWidth,dialog:document.querySelector('#builder-dialog').clientWidth,scroll:document.querySelector('#builder-dialog').scrollWidth,overflow:[...document.querySelectorAll('#builder-dialog input,#builder-dialog select,#builder-dialog textarea')].filter(e=>e.getBoundingClientRect().width>innerWidth).length})");
     assert.ok(layout.scroll<=layout.dialog+1 && layout.overflow===0,JSON.stringify(layout));
     await js("document.querySelector('#builder-post').closest('fieldset').scrollIntoView({block:'start',behavior:'instant'})");
@@ -646,6 +725,7 @@ try {
     await nextBuilder();
     assert.equal(await js("document.querySelector('#builder-use').disabled"),false);
     assert.match(await js("document.querySelector('#builder-preview').innerText"),/A, C → B, C/);
+    assert.doesNotMatch(await js("document.querySelector('#builder-preview').innerText"),/March|Application submission date/);
     await shot('guided-mobile-review');
     await click('#builder-use');
     assert.deepEqual(await rowStatus('primary'),['unknown','unknown','unresolved']);

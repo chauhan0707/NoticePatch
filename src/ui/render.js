@@ -97,12 +97,14 @@ function dependencyPath(rule, names) {
 export function ruleTrace(rule, report) {
   const result = el('div', 'trace');
   const names = new Map(report.rules.map(item => [item.id, item.original.label]));
-  result.append(el('h3', '', 'Rule lineage'),
+  result.append(el('h3', '', 'How this rule was calculated'),
     el('p', '', 'Original: ' + rule.original.version + ' · ' + definitionLabel(rule.original.definition)),
     el('p', '', (rule.amended.lastConfirmed ? 'Last confirmed version: ' : 'Amended: ') + rule.amended.version + ' · ' + definitionLabel(rule.amended.definition)));
   if (rule.original.dependencies.length || rule.amended.dependencies.length) {
-    result.append(el('p', '', 'Original dependency path: ' + dependencyPath(rule.original, names)),
-      el('p', '', 'Amended dependency path: ' + dependencyPath(rule.amended, names)));
+    for (const [caption,snapshot] of [['Before',rule.original],['After',rule.amended]]) {
+      const path = dependencyPath(snapshot.dependencies[0],names);
+      result.append(el('p','',caption + ' · ' + (path ? 'Follows ' + path : 'No linked rule')));
+    }
   }
   if (rule.amended.lastConfirmed) result.append(el('p', 'issues', 'Last confirmed historical definition: ' + definitionLabel(rule.amended.lastConfirmed.definition) + '. Final value is blocked.'));
   for (const item of rule.amended.history) {

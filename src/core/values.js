@@ -28,15 +28,21 @@ export function addCalendarYears(date, years) {
 export const earliestStart = start => start.precision === 'date' ? `${start.value}T00:00:00+05:30` : start.value;
 export const canonicalWindows = intervals => [...intervals].sort((a, b) => byId(earliestStart(a.start), earliestStart(b.start)));
 
-export function windowStatus(intervals, instant) {
-  let uncertain = false;
-  for (const {start, end} of intervals) {
+export function windowDecision(intervals, instant) {
+  let uncertain;
+  for (const window of intervals) {
+    const {start,end} = window;
     if (instant < earliestStart(start) || instant > end) continue;
-    if (start.precision === 'date' && instant.slice(0, 10) === start.value && instant !== end) uncertain = true;
-    else return 'met';
+    if (start.precision === 'date' && instant.slice(0,10) === start.value && instant !== end) {
+      uncertain = window;
+      continue;
+    }
+    return {status:'met', basis:'insideWindow', window};
   }
-  return uncertain ? 'unknown' : 'unmet';
+  return uncertain ? {status:'unknown', basis:'openingTime', window:uncertain} : {status:'unmet', basis:'outsideWindows'};
 }
+
+export const windowStatus = (intervals, instant) => windowDecision(intervals, instant).status;
 
 // Canonical comparison treats code sets as sets and windows as chronological lists.
 export function canonical(value) {
