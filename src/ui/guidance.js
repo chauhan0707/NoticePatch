@@ -48,7 +48,7 @@ function comparison(check, rule, answer) {
       ' and before '+dateLabel(windows[i].start.value)+'.';
   }
   const entered = snapshot.kind === 'codeSet' ? answer : dateLabel(answer);
-  return entered+' · '+why;
+  return entered+' · '+why.replace(/\.?$/,'.');
 }
 
 function describe(check,rule,facts,definitions,errors) {

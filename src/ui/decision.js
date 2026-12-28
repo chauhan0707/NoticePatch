@@ -16,6 +16,7 @@ export function decisionNote(check,definitions,errors,result = check.amended) {
 }
 
 function factValue(fact,value) {
+  if (value === '') return 'Incomplete entry';
   if (!value) return 'No answer';
   if (fact.kind === 'code') return value;
   if (fact.kind === 'statusHistory') return value.map(p =>
