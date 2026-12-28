@@ -18,7 +18,7 @@ function control(definition, value, update, bundled) {
   let input;
   if (definition.kind === 'code') {
     input = el('select');
-    input.append(selectOption('', 'I don’t know / unanswered'), ...definition.options.map(code => selectOption(code, code)));
+    input.append(selectOption('', 'Choose an answer'), ...definition.options.map(code => selectOption(code, code)));
     input.value = value ?? '';
   } else {
     input = el('input');
@@ -116,7 +116,7 @@ function statusControl(definition, value, update) {
   return wrapper;
 }
 
-export function renderFacts(container, definitions, facts, update, bundled, help) {
+export function renderFacts(container, definitions, facts, update, bundled, help, markUnknown) {
   container.replaceChildren();
   definitions.forEach((definition) => {
     const change = value => update(definition.id, value);
@@ -126,6 +126,10 @@ export function renderFacts(container, definitions, facts, update, bundled, help
     field.dataset.fact = definition.id;
     const tip = el('details','field-help');
     tip.append(el('summary','','What should I enter?'),el('p','',help(definition.id)));
+    const unsure = el('button','text-action unsure','I don’t know');
+    unsure.type = 'button';
+    unsure.onclick = () => markUnknown(definition.id);
+    tip.append(unsure);
     const status = el('button','text-action field-result');
     status.type = 'button';
     field.append(tip,status);

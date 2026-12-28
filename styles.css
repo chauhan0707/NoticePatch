@@ -298,7 +298,7 @@ dialog::backdrop { background: #102c26a0; }
 .timeline li { position:relative; display:flex; flex-wrap:wrap; gap:0 14px; justify-content:space-between; padding:5px 0 5px 22px; }
 .timeline li::before { content:""; position:absolute; left:4px; top:0; height:100%; border-left:2px solid var(--green); }
 .timeline li:first-child::before { top:50%; height:50%; border-left-style:dashed; }
-.timeline li:nth-child(2)::before { border:0; background:linear-gradient(transparent 50%,var(--green) 50%); width:2px; }
+.timeline li:nth-child(2)::before { border:0; top:50%; height:50%; background:var(--green); width:2px; }
 .timeline li:last-child::before { height:50%; }
 .timeline li::after { content:""; position:absolute; top:calc(50% - 5px); left:0; width:10px; height:10px; border-radius:50%; background:var(--green); }
 .timeline li:first-child::after { background:var(--muted); }
@@ -369,3 +369,14 @@ dialog::backdrop { background: #102c26a0; }
 @media (max-width:940px) {
   .field-result { display:block; font-weight:700; }
 }
+
+#help { scroll-padding-top:95px; }
+#help-case { padding:12px 18px 0; overflow-wrap:anywhere; font-size:.9rem; color:var(--muted); }
+#help .dialog-header { align-items:center; }
+#help .dialog-header > div { flex:1; min-width:0; }
+#help .dialog-header h2 { font-size:1.06rem; }
+#help-body .more-actions { overflow-wrap:anywhere; }
+.sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+#profile .text-action { margin-top:5px; }
+.field-help button { min-height:36px; }
+#facts .field-help summary { min-height:32px; }

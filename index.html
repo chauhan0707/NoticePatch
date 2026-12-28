@@ -20,13 +20,13 @@
     <section class="intro" aria-labelledby="intro-title">
       <div class="choose">
         <h1 id="intro-title">What changed for your application?</h1>
-        <p>Compare your details with the original and revised recruitment rules. These are past notices, not live openings.</p>
+        <p>Check your details against the original and revised recruitment rules. Examples cover past notices only.</p>
         <div class="case-nav">
           <label for="case-picker">1 · Choose a recruitment notice</label>
           <select id="case-picker" autocomplete="off" disabled><option>Loading cases…</option></select>
         </div>
         <div id="candidate-overview"></div>
-        <div class="tools">Not listed? <button class="text-action" id="builder-open" disabled>Create a case from PDFs</button> <button class="text-action" id="import-open">Import JSON</button></div>
+        <div class="tools">Not listed? <button class="text-action" id="builder-open" disabled>Use my documents</button> <button class="text-action" id="import-open">Import JSON</button></div>
       </div>
       <div class="notice">
         <section id="case-heading" class="case-heading" aria-live="polite"><p>Loading the notice and amendment data…</p></section>
@@ -37,7 +37,7 @@
     </section>
     <div class="workspace" id="workspace" hidden>
       <aside class="panel candidate" aria-labelledby="candidate-title">
-        <div class="panel-head"><h2 id="candidate-title">2 · Your details</h2><p>Start with one answer. Leave blanks if unsure. Your answers and example edits stay separate until reload.</p></div>
+        <div class="panel-head"><h2 id="candidate-title">2 · Your details</h2><p>Start with one answer. Skip unknowns or mark them in field help. Examples stay separate. Reload clears all answers.</p></div>
         <div id="profile"></div>
         <form id="facts" autocomplete="off" tabindex="-1" novalidate></form>
         <div class="form-actions"><a class="button primary" href="#results">See results ↓</a>
@@ -50,6 +50,7 @@
             <div class="section-line"><h2 id="impact-title">3 · Your results</h2><button id="result-help" class="text-action">Help with results</button></div>
             <p id="result-context"></p>
           </div>
+          <p class="sr-only" id="announcement" role="status"></p>
           <div id="impact-summary"></div>
           <details id="conditions">
             <summary>Before &amp; after by requirement</summary>
@@ -67,9 +68,9 @@
     <footer>NoticePatch · Checks only the listed requirements. Verify each source before relying on a result. Reloading clears all drafts.</footer>
   </main>
   <dialog id="help" aria-labelledby="help-title">
-    <div class="dialog-header"><div><h2 id="help-title">Help with this check</h2><p id="help-case"></p></div>
+    <div class="dialog-header"><div><h2 id="help-title">Help with this check</h2></div>
       <button class="button secondary" id="help-close" autofocus>Close</button></div>
-    <div id="help-body"></div>
+    <p id="help-case"></p><div id="help-body"></div>
   </dialog>
   <dialog id="builder-dialog" aria-labelledby="builder-dialog-title">
     <div class="dialog-header">
@@ -92,7 +93,7 @@
     </form>
   </dialog>
   <dialog id="import-dialog" aria-labelledby="import-title">
-    <div class="dialog-header"><div><h2 id="import-title">Import a structured case</h2><p>Already have a prepared case? Review its sources before using it. For PDFs, choose Create a case from PDFs instead.</p></div><button id="import-close" class="button secondary" aria-label="Close import">Close</button></div>
+    <div class="dialog-header"><div><h2 id="import-title">Import a structured case</h2><p>Already have a prepared case? Review its sources before using it. For PDFs, choose Use my documents instead.</p></div><button id="import-close" class="button secondary" aria-label="Close import">Close</button></div>
     <div class="import-body">
       <ol class="steps"><li>Download the fictional example and replace its document, evidence, rules and amendment records.</li><li>Use schema version 1, declared rule IDs, explicit amendment predecessors and HTTPS source URLs. <a href="./docs/architecture.md" target="_blank" rel="noopener noreferrer">Read the schema contract ↗</a></li><li>Choose a UTF-8 JSON file (up to 1 MiB), check the preview, then activate it.</li></ol>
       <a class="button secondary download" href="./cases/import-example.json" download>Download example JSON ↓</a>

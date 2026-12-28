@@ -31,7 +31,7 @@ export function conflictText(snapshot) {
   if (!issue) return prefix + (snapshot.diagnostics[0]?.message ?? 'The rule cannot be confirmed.') +
     ' Verify the original and amendment with the issuer.';
   const claims = issue.claims.map(c => c.amendmentId+' proposes '+definitionLabel(c.value));
-  return prefix+'Conflicting changes. '+claims.join(' · ')+'. Confirm with the issuer which amendment takes precedence.';
+  return prefix+claims.join(' · ')+'. Confirm with the issuer which amendment takes precedence.';
 }
 
 function comparison(check, rule, answer) {
@@ -48,6 +48,10 @@ function comparison(check, rule, answer) {
       ' and before '+dateLabel(windows[i].start.value)+'.';
   }
   const entered = snapshot.kind === 'codeSet' ? answer : dateLabel(answer);
+  if (result.basis === 'membership') return entered+(result.status === 'met' ? ' was on' : ' was absent from')+
+    ' the revised list ('+valueLines(snapshot).join(', ')+').';
+  if (result.basis === 'cutoff') return entered+(result.status === 'met' ? ' was on or before ' : ' was after ')+
+    'the cutoff of '+dateLabel(snapshot.value)+'.';
   return entered+' · '+why.replace(/\.?$/,'.');
 }
 
@@ -71,10 +75,10 @@ function describe(check,rule,facts,definitions,errors) {
     case 'gap':
     case 'missing': {
       const field = check.factId;
-      const when = expected.kind === 'date' ? dateLabel(expected.value) : '';
+      const when = ['date','instant'].includes(expected.kind) ? dateLabel(expected.value) : '';
       const purpose = definitions.find(f => f.id === field).kind === 'statusHistory'
-        ? 'Supply a period covering '+when+' if known. Use status on that date, not the certificate issue date.'
-        : 'Enter '+label(field)+' to check '+expected.label+(when ? ' ('+when+')' : '')+'.';
+        ? 'Supply a period covering '+when+' if known. Use the status on that date. A certificate date alone is insufficient.'
+        : 'Enter “'+label(field)+'” to check “'+expected.label+'”'+(when ? ' ('+when+')' : '')+'.';
       return explain('missing','Answer needed',purpose,field);
     }
   }
@@ -88,7 +92,7 @@ function describe(check,rule,facts,definitions,errors) {
     comparison(check,rule,facts[check.factId])+change+next);
 }
 
-export function guidance(data,report,facts) {
+export function guidance(data,report,facts,unknown = new Set()) {
   const definitions = data.factDefinitions;
   const invalid = new Map();
   for (const error of report.factErrors) {
@@ -113,11 +117,18 @@ export function guidance(data,report,facts) {
       delete item.id;
     }
     if (invalid.has(item.target)) continue;
+    if (item.target && unknown.has(item.target)) {
+      item.title = 'Marked unknown';
+      item.deferred = true;
+      item.text = 'Left unresolved. '+item.text;
+    }
     items.push(item);
   }
   if (report.coverage && !scopes.size) items.push({kind:'coverage',title:'Outside this comparison',label:'Notice coverage',
-    text:'No matching check for these details. Review the posts or groups covered by this notice. This is not a rejection.'});
-  const priority = item => item.kind === 'invalid' ? 0 : item.impact === 'lost' ? 1 : item.kind === 'source' ? 2
+    text:items.length
+      ? 'No additional conditional check matches this combination. Other checks still apply.'
+      : 'No matching check for these details. Review the posts or groups covered by this notice. This is not a rejection.'});
+  const priority = item => item.deferred ? 6 : item.kind === 'invalid' ? 0 : item.impact === 'lost' ? 1 : item.kind === 'source' ? 2
     : item.kind === 'unmet' ? 3 : item.kind === 'met' ? 5 : 4;
   const plan = [...invalid.values(),...items].sort((a,b) => priority(a)-priority(b));
   return {plan,items,invalid,lead:items.find(i => ['met','unmet','source'].includes(i.kind)),

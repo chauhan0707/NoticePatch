@@ -81,6 +81,7 @@ function renderHeading(entry, report) {
 function renderProfile(report) {
   const examples = ['imported','guided'].includes(active.origin) ? [] : presets[active.case.id] ?? [];
   active.drafts ??= new Map();
+  active.unknown ??= new Map();
   active.choice ??= 'blank';
   const select = el('select');
   profile.hidden = examples.length === 0;
@@ -93,7 +94,16 @@ function renderProfile(report) {
     return edited ? 'Edited fictional example ' + (Number(choice)+1) : examples[Number(choice)].label;
   };
   select.append(option('blank',profileLabel('blank')), ...examples.map((_,i) => option(String(i),profileLabel(String(i)))));
-  profile.replaceChildren(label,select);
+  const reset = el('button','text-action','Restore original example');
+  reset.onclick = () => {
+    if (!confirm('Discard edits to this example only? Your personal answers will stay separate.')) return;
+    active.drafts.delete(active.choice);
+    active.unknown.delete(active.choice);
+    select.selectedOptions[0].textContent = profileLabel(active.choice);
+    setProfile(active.choice);
+    select.focus();
+  };
+  profile.replaceChildren(label,select,reset);
 
   if (!profile.hidden && active.case.checks.some(check => check.operator === 'codeInSet' && check.appliesWhen?.length)) {
     profile.append(el('p','hint','Copy the post, group and code from the same source row. A code from a different group may be outside this check.'));
@@ -102,18 +112,28 @@ function renderProfile(report) {
     byId('restore').replaceChildren();
     byId('impact-list').replaceChildren();
     active.choice = choice;
+    if (!active.unknown.has(choice)) active.unknown.set(choice,new Set());
+    const unknown = active.unknown.get(choice);
     select.value = choice;
     exampleInUse = choice !== 'blank';
+    reset.hidden = !exampleInUse || (!active.drafts.has(choice) && !unknown.size);
     facts = active.drafts.get(choice) ?? Object.assign(Object.create(null),
       exampleInUse ? structuredClone(examples[Number(choice)].facts) : {});
     renderFacts(factsForm,active.case.factDefinitions,facts,(id,value) => {
       byId('restore').replaceChildren();
+      unknown.delete(id);
       facts[id] = value;
       if (Object.values(facts).some(answer => answer !== null) || exampleInUse) active.drafts.set(choice,facts);
       else active.drafts.delete(choice);
       select.selectedOptions[0].textContent = profileLabel(choice);
+      reset.hidden = !exampleInUse;
       refresh();
-    }, !['imported','guided'].includes(active.origin), id => fieldHelp(active.case,report,id));
+    }, !['imported','guided'].includes(active.origin), id => fieldHelp(active.case,report,id), id => {
+      if (unknown.has(id)) unknown.delete(id);
+      else unknown.add(id);
+      reset.hidden = !exampleInUse || (!active.drafts.has(choice) && !unknown.size);
+      refresh();
+    });
     const controls = [...factsForm.querySelectorAll('[data-fact]')];
     // Keep the main task first. Ask applicability questions before histories.
     const scope = new Set(active.case.checks.flatMap(c => (c.appliesWhen ?? []).map(a => a.factId)));
@@ -125,6 +145,7 @@ function renderProfile(report) {
   byId('clear').onclick = () => {
     if (!confirm('Clear your answers and all example edits for this notice? This cannot be undone.')) return;
     active.drafts.clear();
+    active.unknown.clear();
     active.choice = 'blank';
     renderProfile(report);
     byId('restore').textContent = 'Cleared answers and example edits for this notice.';
@@ -202,10 +223,10 @@ function impactReport(report,model) {
   const outsideOpen = area.querySelector('.outside')?.open ?? false;
   const visible = report.checks.filter(c => c.impact !== 'notApplicable');
   area.replaceChildren();
-  if (report.coverage && !visible.some(c => c.applicability === 'unknown')) {
+  if (report.coverage && !visible.length) {
     area.append(el('p','issues',report.coverage.message + ' Check which categories or posts this notice covers.'));
   }
-  if (!visible.length) area.append(el('p','empty','No applicable criterion is available. Review candidate scope or rule changes below.'));
+  if (!visible.length && !report.coverage) area.append(el('p','empty','No matching conditions. Review the notice coverage.'));
   const order = new Map(active.case.checks.map((check, i) => [check.id,i]));
   visible.sort((a,b) => order.get(a.id)-order.get(b.id));
   if (visible.length) header(area);
@@ -213,6 +234,7 @@ function impactReport(report,model) {
     const rule = report.rules.find(r => r.id === check.ruleId);
     const fact = active.case.factDefinitions.find(f => f.id === check.factId);
     const guidanceItem = model.items.find(item=>item.id === check.id);
+    const rowNote = guidanceItem?.deferred ? 'Unknown by choice' : null;
     const note = decisionNote(check,active.case.factDefinitions,report.factErrors);
     const detail = () => [
       ...decisionDetail(check,rule,fact,facts[fact.id],active.case.factDefinitions,report.factErrors),
@@ -223,7 +245,7 @@ function impactReport(report,model) {
     const unchanged = check.impact === 'unchanged' ? (check.amended.status === 'met' ? 'Still met' : 'Still unmet')
       : check.impact === 'unresolved' ? (guidanceItem?.title ?? (check.amended.basis === 'scope' ? 'Details needed' : 'Check entry')) : '';
     area.append(compareRow(check.id,check.label,[pill(check.original.status)],[pill(check.amended.status)],
-      check.impact,detail,open.has(check.id),note,unchanged));
+      check.impact,detail,open.has(check.id),rowNote ?? note,unchanged));
   }
   const outside = report.checks.filter(c => c.impact === 'notApplicable');
   if (outside.length) {
@@ -344,7 +366,7 @@ function overviewReport(report,model) {
   spotlight.append(evidence);
   const personal = byId('candidate-overview');
   const profileSelect = byId('profile-picker');
-  const blank = !exampleInUse && !active.drafts.has('blank');
+  const blank = !exampleInUse && !active.drafts.has('blank') && !active.unknown.get('blank').size;
   const mode = exampleInUse ? profileSelect.selectedOptions[0].textContent : 'Your answers';
   const start = el('a','button primary',blank ? 'Check my details →' : 'View results →');
   start.href = blank ? '#facts' : '#results';
@@ -362,11 +384,14 @@ function overviewReport(report,model) {
     };
     personal.append(demo);
   }
-  if (!blank && model.lost.length) personal.append(el('p','','No longer satisfied: '+model.lost.map(i=>i.label).join(', ')));
+  if (!blank && model.lost.length) personal.append(el('p','','No longer satisfied: '+model.lost[0].label+(model.lost.length > 1 ? ' and '+(model.lost.length-1)+' more' : '')));
   byId('candidate-title').textContent = exampleInUse ? '2 · Fictional answers' : '2 · Your details';
   const toggle = byId('conditions');
-  if (toggle.dataset.blank !== String(blank)) toggle.open = !blank;
+  if (toggle.dataset.blank !== String(blank) || toggle.dataset.scopeOnly === 'true') toggle.open = !blank;
   toggle.dataset.blank = String(blank);
+  const scopeOnly = model.items.length > 0 && model.items.every(item=>item.kind === 'scope');
+  toggle.dataset.scopeOnly = String(scopeOnly);
+  if (scopeOnly) toggle.open = false;
   present(active.case,model,mode,exampleInUse,blank,caseOrigin(active));
 }
 
@@ -392,19 +417,28 @@ function rulesReport(report) {
 
 function refresh() {
   const report = evaluateCase(active.case,facts);
-  const model = guidance(active.case,report,facts);
+  const unknown = active.unknown.get(active.choice);
+  const model = guidance(active.case,report,facts,unknown);
   for (const group of factsForm.querySelectorAll('[data-fact]')) {
     const id = group.dataset.fact;
     const checks = report.checks.filter(c => c.factId === id);
     group.hidden = group.tagName === 'FIELDSET' && !facts[id] && checks.length > 0 &&
       checks.every(c=>c.applicability !== 'applicable');
+    const unsure = group.querySelector('.unsure');
+    unsure.hidden = facts[id] != null;
+    unsure.setAttribute('aria-pressed',String(unknown.has(id)));
+    unsure.textContent = unknown.has(id) ? 'Marked unknown · Undo' : 'I don’t know';
+    group.querySelector('.field-help summary').textContent = unknown.has(id) ? 'Marked unknown' : 'What should I enter?';
     const status = group.querySelector('.field-result');
     const item = model.items.find(i=>i.field === id && i.id);
     const answered = facts[id] != null;
     status.hidden = !answered;
     status.textContent = answered ? (exampleInUse ? 'Fictional · ' : '')+
       (model.invalid.has(id) ? 'Check entry' : item?.title ?? 'Review results')+' →' : '';
-    status.onclick = () => jump(byId('results'));
+    status.onclick = () => {
+      if (item && item.id !== model.lead?.id) inspect(item.id);
+      else jump(byId('results'));
+    };
   }
   impactReport(report,model);
   overviewReport(report,model);

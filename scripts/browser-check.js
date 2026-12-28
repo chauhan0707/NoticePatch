@@ -347,7 +347,7 @@ try {
   });
   await run('hostile text is literal and valid unrelated import has fresh facts',async()=>{
     const hostile = structuredClone(template);
-    hostile.title='<img src=x onerror="window.injected=true">';
+    hostile.title='<img src=x onerror="window.injected=true">'+'Q'.repeat(135);
     hostile.original.rules[0].label='<script>window.injected=true</script>';
     hostile.evidence[0].statement='<a href=javascript:alert(1)>text</a>';
     await activateImport(hostile);
@@ -360,6 +360,13 @@ try {
     await set('#fact-filing-day','2026-09-18');
     assert.deepEqual(await rowStatus('on-time'),['unmet','met','gained']);
     await compareAll(hostile,{'filing-day':'2026-09-18'});
+    await send('Emulation.setDeviceMetricsOverride',{width:320,height:640,deviceScaleFactor:1,mobile:true});
+    await keyboardActivate('#result-help');
+    assert.equal(await js("document.querySelector('#help').scrollWidth-document.querySelector('#help').clientWidth"),0);
+    assert.equal(await js("document.querySelector('#help img')"),null);
+    assert.match(await js("document.querySelector('#help-case').textContent"),/Imported.*unverified.*<img/);
+    await keyboardActivate('#help-close');
+    await send('Emulation.setDeviceMetricsOverride',{width:1366,height:768,deviceScaleFactor:1,mobile:false});
     await choose(cgl.id); await choose('imported');
     assert.deepEqual(await rowStatus('on-time'),['unmet','met','gained']);
     await confirmAction(true,()=>click('#clear'));
@@ -993,6 +1000,80 @@ try {
     await js("window.scrollTo({top:0,behavior:'instant'})");
     await shot('mobile-rcf-import');
     await send('Emulation.setDeviceMetricsOverride',{width:1366,height:768,deviceScaleFactor:1,mobile:false});
+  });
+  await run('applicant guidance: missing answers, unknown by choice, help focus and reset cancellation',async()=>{
+    await navigate(projectUrl);
+    await keyboardActivate('#help-open');
+    assert.equal(await js("document.activeElement.id"),'help-close');
+    await key('Escape','Escape',27);
+    await wait("document.activeElement.id==='help-open'");
+    await keyboardActivate('[data-fact=submission] .field-help summary');
+    await keyboardActivate('[data-fact=submission] .unsure');
+    assert.match(await js("document.querySelector('#impact-summary').textContent"),/Marked unknown/);
+    assert.deepEqual(await rowStatus('application-timing'),['unknown','unknown','unresolved']);
+    await keyboardActivate('#result-help');
+    await keyboardActivate('#help-body .advice button');
+    assert.equal(await js('document.activeElement.id'),'fact-payment');
+    await set('#fact-submission','2026-06-24T12:00');
+    assert.doesNotMatch(await js("document.querySelector('#impact-summary').textContent"),/Marked unknown/);
+    await set('#profile-picker','0');
+    await set('#fact-submission','2026-06-23T12:00');
+    await confirmAction(false,()=>click('#profile button'));
+    assert.deepEqual(await rowStatus('application-timing'),['unmet','unmet','unchanged']);
+    await confirmAction(true,()=>click('#profile button'));
+    await compareAll(cgl,presets[cgl.id][0].facts);
+    await set('#profile-picker','blank');
+    await confirmAction(false,()=>click('#clear'));
+    assert.equal(await js("document.querySelector('#fact-submission').value"),'2026-06-24T12:00');
+    await keyboardActivate('#result-help');
+    await keyboardActivate('#help-body .more-actions summary');
+    await keyboardActivate('#help-body .more-actions[open] button');
+    assert.equal(await js('document.activeElement.id'),'fact-payment');
+    await confirmAction(true,()=>click('#clear'));
+    assert.equal(await js("document.querySelector('#help-body').textContent"),'');
+    assert.equal(await js("document.querySelector('#fact-submission').value"),'');
+  });
+  await run('mobile demo lands on the verdict, compares the gap and opens the cited amendment',async()=>{
+    await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+    await navigate(projectUrl);
+    await keyboardActivate('.try-example');
+    const location = await js("document.querySelector('#impact-title').getBoundingClientRect().top");
+    assert.ok(location>=0 && location<120,'Result heading must be visible near top');
+    assert.match(await js("document.querySelector('#impact-summary').innerText"),/3 newly met.*1 no longer met/);
+    await keyboardActivate('.result-line button:last-of-type');
+    assert.match(await js("document.querySelector('#impact-summary').innerText"),/fell in the gap/);
+    await keyboardActivate('#impact-summary .advice.unmet button');
+    await wait("document.querySelector('#impact-list .comparison[open] .evidence')");
+    assert.equal(await js('document.activeElement.parentElement.dataset.row'),'application-timing');
+    assert.match(await js("document.querySelector('#impact-list .comparison[open]').innerText"),/§3/);
+    await send('Emulation.setDeviceMetricsOverride',{width:1366,height:768,deviceScaleFactor:1,mobile:false});
+  });
+  await run('guided assistance follows the current scope, code, source gap and competing claims',async()=>{
+    await choose(selection.id);
+    await set('#profile-picker','0');
+    for (const [code,label] of [['BL','Newly met'],['BA','No longer met'],['OL','Still met'],['D','Code outside this check'],['','Answer needed']]) {
+      await set('#fact-code',code);
+      await keyboardActivate('#result-help');
+      assert.ok(await js("document.querySelector('#help .advice').innerText.includes("+JSON.stringify(label)+")"));
+      assert.doesNotMatch(await js("document.querySelector('#help').innerText"),/Fee timing|June noon/);
+      if (code) await keyboardActivate('#help-close');
+      else {
+        await keyboardActivate('#help .advice button');
+        assert.equal(await js('document.activeElement.id'),'fact-code');
+      }
+    }
+    await choose(driver.id);
+    await set('#profile-picker','2');
+    await keyboardActivate('#result-help');
+    assert.match(await js("document.querySelector('#help').innerText"),/Opening time unspecified on 31 Oct/);
+    await keyboardActivate('#help-close');
+    await choose(synthetic.id);
+    await set('#profile-picker','0');
+    await keyboardActivate('#result-help');
+    assert.match(await js("document.querySelector('#help').innerText"),/A proposes 15 Jun.*B proposes 20 Jun/);
+    await keyboardActivate('#help-close');
+    await compareAll(synthetic,presets[synthetic.id][0].facts);
+    assert.deepEqual(await js("(async()=>[localStorage.length,sessionStorage.length,document.cookie,await indexedDB.databases(),await caches.keys()])()"),[0,0,'',[],[]]);
   });
   await run('no page errors, failed assets, or unexpected external requests',async()=>{
     await sleep(150);

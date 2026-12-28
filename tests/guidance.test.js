@@ -119,3 +119,18 @@ test('every example guidance item retains the actual outcome and a real destinat
     }
   }
 });
+
+test('deliberately unknown answers stay unresolved but let other work come first',()=>{
+  const report = evaluateCase(cgl,{});
+  const view = guidance(cgl,report,{},new Set(['submission']));
+  assert.equal(view.plan[0].target,'payment');
+  assert.equal(view.plan.at(-1).status,'unknown');
+  assert.equal(view.plan.at(-1).title,'Marked unknown');
+  assert.equal(guidance(cgl,report,{}).plan[0].target,'submission');
+});
+
+test('an unmatched conditional check cannot erase independent timing results',()=>{
+  const m = model(cgl,{submission:example.submission,claim:'Other'});
+  assert.equal(m.lead.impact,'gained');
+  assert.match(m.items.find(i=>i.kind==='coverage').text,/Other checks still apply/);
+});

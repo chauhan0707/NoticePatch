@@ -43,7 +43,9 @@ export function explanation(outcome,snapshot,note) {
 
 export function decisionDetail(check,rule,fact,value,definitions,errors) {
   const entered = el('div','entered');
-  entered.append(el('span','',fact.label),el('strong','',factValue(fact,value)));
+  const path = '$.facts.'+fact.id;
+  const invalid = errors.some(e=>e.path === path || e.path.startsWith(path+'['));
+  entered.append(el('span','',fact.label),el('strong','',invalid ? 'Invalid or incomplete entry' : factValue(fact,value)));
   const pair = el('div','decision-pair');
   for (const [caption,key] of [['Before','original'],['After','amended']]) {
     const outcome = check[key];
