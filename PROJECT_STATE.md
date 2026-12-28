@@ -1,5 +1,9 @@
 # NoticePatch | Project state
 
+## Task 27 | Suitability evidence review
+
+Changing just the post could carry the previous row’s clauses into a newly satisfied result. Changing a populated post or group now prompts before clearing the row’s evidence, codes, notes and candidate label. Cancellation restores the previous scope. The browser regression exercises both changes and requires fresh evidence before review. Human source checks remain essential.
+
 ## Task 26 | Independent review candidate · 28 December 2026 IST
 
 This branch starts at the protected PR #5 merge, 3f33fb4. Production and the historical v0.1.0 release are separate from this review build. The older dated records below describe their own checkpoints.

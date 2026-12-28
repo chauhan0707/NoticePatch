@@ -722,6 +722,25 @@ try {
     await shot('guided-mobile-rules');
     await nextBuilder();
     await fill(data,['primaryFact']);
+    await click('#builder-back');
+    for (const key of ['post','group']) {
+      const changeScope = () => set('#builder-'+key,'Other');
+      await confirmAction(false,changeScope);
+      for (const id of ['post','group','domain','oldCodes','newCodes',...sourceClauses,'primaryFact']) {
+        assert.equal(await js("document.querySelector('#builder-"+id+"').value"),data[id],id);
+      }
+      await confirmAction(true,changeScope);
+      assert.equal(await js("document.querySelector('#builder-"+key+"').value"),'Other');
+      for (const id of ['domain','oldCodes','newCodes',...sourceClauses,'primaryFact']) {
+        assert.equal(await js("document.querySelector('#builder-"+id+"').value"),'',id);
+      }
+      await nextBuilder();
+      assert.match(await js("document.querySelector('#builder-progress').innerText"),/Step 2/);
+      await fill(data,['post','group','domain','oldCodes','newCodes',...sourceClauses]);
+      await nextBuilder();
+      await fill(data,['primaryFact']);
+      if (key === 'post') await click('#builder-back');
+    }
     await nextBuilder();
     assert.equal(await js("document.querySelector('#builder-use').disabled"),false);
     assert.match(await js("document.querySelector('#builder-preview').innerText"),/A, C → B, C/);

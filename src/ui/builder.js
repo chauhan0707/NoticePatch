@@ -187,17 +187,29 @@ export function setupBuilder(dialog, openButton, activate) {
   const ruleFields = [...controls.values()].filter(control =>
     (rules.contains(control) || facts.contains(control)) && control.name !== 'pattern');
   const changed = control => control.tagName === 'SELECT' ? control.selectedIndex > 0 : Boolean(control.value);
+  const scopeFields = ['post','group'];
   let previous = {};
   function rememberPattern() {
-    previous = {pattern:read('pattern'),deadlineType:read('deadlineType')};
+    previous = {pattern:read('pattern'),deadlineType:read('deadlineType'),post:read('post'),group:read('group')};
   }
   // Switching the action invalidates its source declarations as well as its values.
-  for (const key of ['pattern','deadlineType']) {
+  for (const key of ['pattern','deadlineType',...scopeFields]) {
     controls.get(key).addEventListener('change', () => {
       if (previous[key] === read(key)) return;
-      const clear = ruleFields.filter(control => control.name !== key);
+      const scopeChange = scopeFields.includes(key);
+      if (scopeChange && !previous[key]) {
+        previous[key] = read(key);
+        return;
+      }
+      // Keep both scope inputs editable together. Quotes and code lists belong to one row.
+      const clear = scopeChange
+        ? ruleFields.filter(control => !['pattern','post','group'].includes(control.name))
+        : ruleFields.filter(control => control.name !== key);
       const dirty = clear.some(changed);
-      if (dirty && !confirm('Change the rule and clear its dates, codes, clauses, notes and candidate labels? Document details will stay.')) {
+      const question = scopeChange
+        ? 'Change the post or group and clear its codes, clauses, notes and candidate label? Document details will stay.'
+        : 'Change the rule and clear its dates, codes, clauses, notes and candidate labels? Document details will stay.';
+      if (dirty && !confirm(question)) {
         controls.get(key).value = previous[key];
         return;
       }
