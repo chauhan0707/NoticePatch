@@ -2,6 +2,12 @@
 
 NoticePatch was built to reconcile recruitment rule versions and expose the candidate consequences of amendments. The project uses case-independent deterministic evaluation plus Codex-assisted preparation for supported structured data. This record connects the implemented behavior and documented workflow to verifiable artifacts. The [public repository](https://github.com/chauhan0707/NoticePatch), [deployed application](https://chauhan0707.github.io/NoticePatch/) and [runnable v0.1.0 release](https://github.com/chauhan0707/NoticePatch/releases/tag/v0.1.0) are verified. Automation is verified through real GitHub Actions runs and main branch protection.
 
+## Applicant guidance verification
+
+Developer feedback about the number of controls led to a mobile reproduction. On a fresh 390 × 844 CGL view the example button began below the fold. Focusing the entire result container could land below the verdict. The new entry path prioritizes personal details, scrolls directly to the heading and separates outcome guidance from rule totals.
+
+[Guidance tests](../tests/guidance.test.js) add 13 checks to the existing 172. They cover the gap and endpoints, remaining uncertainty, actions for invalid histories, missing answers, suitability changes and original versus linked dates. The [browser harness](../scripts/browser-check.js) opens the new disclosures before testing their contents, verifies keyboard navigation from help, checks cancellation and one-example restoration, and guards against overflow from long imported titles. The first navigation run passed 20 of 27. Seven tests relied on old selectors, text, focus colors or immediately visible details. After adapting the interactions all 27 passed. Three additional scenarios bring Chrome verification to 30 of 30. These are automated observations. Physical devices, screen readers and human comprehension remain unverified.
+
 ## Reproduce the current checkout
 
 The historical release below predates local PDF preparation. Use the [main branch archive](https://github.com/chauhan0707/NoticePatch/archive/refs/heads/main.zip) for the integrated application or check out a specific PR head for proposed changes. The [decision tests](../tests/decision.test.js) cover the relationship between each result and its explanation. The [browser checks](../scripts/browser-check.js) exercise keyboard input, correction of invalid histories, draft isolation, evidence resets, download and reimport. The frozen benchmark has a separate scope.

@@ -120,6 +120,12 @@ try {
     await key(' ','Space',32);
     await sleep(100);
   }
+  async function expand(selector) {
+    if (!await js('document.querySelector('+JSON.stringify(selector)+').open')) {
+      await keyboardActivate(selector+' > summary');
+      assert.ok(await js('document.querySelector('+JSON.stringify(selector)+').open'));
+    }
+  }
   async function navigate(url) {
     await send('Page.navigate',{url});
     await wait("document.readyState==='complete' && document.querySelector('.case-title')?.textContent.includes('CGL') && document.querySelector('#impact-list [data-row=application-timing]')");
@@ -163,15 +169,19 @@ try {
     assert.deepEqual(await rowStatus('application-timing'),['unknown','unknown','unresolved']);
     assert.deepEqual(await rowStatus('obc-status'),['unknown','unknown','unresolved']);
     assert.ok(await js("document.querySelector('#candidate-overview a').hash==='#facts'"));
-    const opening = await js("({title:document.querySelector('h1').innerText,spotlight:document.querySelector('#spotlight').innerText,counts:[...document.querySelectorAll('#rule-overview [data-count]')].map(x=>[x.classList[1],Number(x.dataset.count)]),candidate:document.querySelector('#candidate-overview').innerText,caseTitle:document.querySelector('.case-title').innerText,historyOpen:document.querySelector('#history-section').open,bottom:document.querySelector('#candidate-overview').getBoundingClientRect().bottom,view:innerHeight})");
+    const opening = await js("({title:document.querySelector('h1').innerText,spotlight:document.querySelector('#spotlight').innerText,counts:[...document.querySelectorAll('#rule-summary [data-count]')].map(x=>[x.classList[1],Number(x.dataset.count)]),candidate:document.querySelector('#candidate-overview').innerText,caseTitle:document.querySelector('.case-title').innerText,historyOpen:document.querySelector('#history-section').open,bottom:document.querySelector('#candidate-overview').getBoundingClientRect().bottom,view:innerHeight})");
     const expected=evaluateCase(cgl,{});
-    assert.ok(opening.title.includes('know what changes for you'));
+    assert.ok(opening.title.includes('What changed for your application?'));
     assert.match(opening.spotlight,/22 Jun 2026, 23:00 IST/);
     assert.match(opening.spotlight,/25 Jun 2026, 23:00 IST/);
     const counts=Object.fromEntries(opening.counts);
     assert.equal(counts.direct,expected.rules.filter(r=>r.definitionChanged&&r.amended.status==='resolved').length);
     assert.equal(counts.dependent,expected.rules.filter(r=>!r.definitionChanged&&r.valueChanged&&r.amended.status==='resolved').length);
-    assert.match(opening.candidate,/Start your comparison/);
+    assert.match(opening.candidate,/Check my details/);
+    assert.match(opening.candidate,/Try fictional example/);
+    assert.match(opening.spotlight,/23 Jun 2026, 23:00 IST/);
+    assert.equal(await js("document.querySelectorAll('.intro .primary').length"),1);
+    assert.equal(await js("document.querySelector('#rule-section').open || document.querySelector('#conditions').open"),false);
     assert.match(await js("document.querySelector('.dependent-example').innerText"),/22 Jun 2026.*25 Jun 2026/);
     assert.doesNotMatch(opening.candidate,/Newly satisfied|No longer satisfied/);
     assert.equal(opening.historyOpen,false);
@@ -196,6 +206,7 @@ try {
     await set('#fact-submission','2026-06-24T12:00');
     await compareAll(cgl,{submission:'2026-06-24T12:00:00+05:30'});
     assert.deepEqual(await rowStatus('application-timing'),['unmet','met','gained']);
+    await expand('#conditions');
     await keyboardActivate('#impact-list [data-row=application-timing] summary');
     assert.equal(await js("document.querySelector('#impact-list [data-row=application-timing]').open"),true);
     assert.ok(await js("document.querySelector('#impact-list [data-row=application-timing]').innerText.includes('§3')"));
@@ -245,7 +256,7 @@ try {
     assert.equal(await js("document.querySelector('#fact-submission').value"),'2026-06-24T12:00');
     await set('#profile-picker','0');
     assert.equal(await js("document.querySelector('#fact-submission').value"),'2026-06-25T23:00:01');
-    await click('#clear');
+    await confirmAction(true,()=>click('#clear'));
     await set('#profile-picker','0');
     await compareAll(cgl,presets[cgl.id][0].facts);
     assert.match(await js("document.querySelector('#candidate-overview').innerText"),/No longer satisfied: Correction timing/);
@@ -254,7 +265,7 @@ try {
     assert.deepEqual(await rowStatus('correction-timing'),['met','unmet','lost']);
     assert.match(await js("document.querySelector('#impact-summary').innerText"),/fictional example/i);
     assert.match(await js("document.querySelector('#profile-picker').selectedOptions[0].text"),/example/i);
-    await click('#clear');
+    await confirmAction(true,()=>click('#clear'));
     await compareAll(cgl,{});
     assert.equal(await js("document.activeElement.id"),'profile-picker');
     assert.ok(await js("Array.from(document.querySelectorAll('#facts input,#facts select')).every(field=>!field.value)"));
@@ -287,7 +298,7 @@ try {
     await choose(selection.id);
     await compareAll(selection,{post:'ER11126',group:'OH',code:'BA'});
     assert.match(await js("document.querySelector('#spotlight').innerText"),/Example rule/);
-    await click('#clear'); await compareAll(selection,{});
+    await confirmAction(true,()=>click('#clear')); await compareAll(selection,{});
   });
   await run('reversed and overlapping histories point to the affected controls and recover',async()=>{
     await choose(cgl.id);
@@ -305,7 +316,7 @@ try {
     await set(date,'2026-06-23');
     assert.equal(await js("document.querySelectorAll('#facts [aria-invalid=true]').length"),0);
     await compareAll(cgl,presets[cgl.id][0].facts);
-    await click('#clear');
+    await confirmAction(true,()=>click('#clear'));
   });
   await run('conflict, affected criterion and unaffected fixed rule',async()=>{
     await choose(synthetic.id);
@@ -315,6 +326,7 @@ try {
     assert.deepEqual(await rowStatus('dependent-check'),['unmet','conflict','unresolved']);
     assert.deepEqual(await rowStatus('fixed-check'),['met','met','unchanged']);
     await compareAll(synthetic,presets[synthetic.id][0].facts);
+    await expand('#rule-section');
     await keyboardActivate('#rule-list [data-row=deadline] summary');
     assert.ok(await js("document.querySelector('#rule-list [data-row=deadline]').innerText.includes('A proposes') && document.querySelector('#rule-list [data-row=deadline]').innerText.includes('B proposes')"));
     await shot('conflict');
@@ -335,11 +347,12 @@ try {
   });
   await run('hostile text is literal and valid unrelated import has fresh facts',async()=>{
     const hostile = structuredClone(template);
-    hostile.title='<img src=x onerror="window.injected=true">';
+    hostile.title='<img src=x onerror="window.injected=true">'+'Q'.repeat(135);
     hostile.original.rules[0].label='<script>window.injected=true</script>';
     hostile.evidence[0].statement='<a href=javascript:alert(1)>text</a>';
     await activateImport(hostile);
     assert.equal(await js("document.querySelector('.case-title').textContent"),hostile.title);
+    await expand('#rule-section');
     await click('#rule-list [data-row=library-deadline] summary');
     await wait("document.querySelector('#rule-list [data-row=library-deadline] .detail-body')");
     assert.equal(await js("Boolean(window.injected) || Boolean(document.querySelector('.case-title img, #rule-list script'))"),false);
@@ -347,9 +360,16 @@ try {
     await set('#fact-filing-day','2026-09-18');
     assert.deepEqual(await rowStatus('on-time'),['unmet','met','gained']);
     await compareAll(hostile,{'filing-day':'2026-09-18'});
+    await send('Emulation.setDeviceMetricsOverride',{width:320,height:640,deviceScaleFactor:1,mobile:true});
+    await keyboardActivate('#result-help');
+    assert.equal(await js("document.querySelector('#help').scrollWidth-document.querySelector('#help').clientWidth"),0);
+    assert.equal(await js("document.querySelector('#help img')"),null);
+    assert.match(await js("document.querySelector('#help-case').textContent"),/Imported.*unverified.*<img/);
+    await keyboardActivate('#help-close');
+    await send('Emulation.setDeviceMetricsOverride',{width:1366,height:768,deviceScaleFactor:1,mobile:false});
     await choose(cgl.id); await choose('imported');
     assert.deepEqual(await rowStatus('on-time'),['unmet','met','gained']);
-    await click('#clear');
+    await confirmAction(true,()=>click('#clear'));
     assert.deepEqual(await rowStatus('on-time'),['unknown','unknown','unresolved']);
   });
   await run('third historical case uses fictional profiles and preserves holdout outcomes',async()=>{
@@ -416,9 +436,11 @@ try {
     const hidden=await js("({cards:document.querySelectorAll('.detail-body .evidence').length,nodes:document.querySelectorAll('main *').length})");
     assert.equal(hidden.cards,0);
     summary.largeImport={bytes,activationMs:Math.round(performance.now()-start),...hidden};
+    await expand('#rule-section');
     await click('#rule-list [data-row=r0] summary');
     await wait("document.querySelectorAll('#rule-list [data-row=r0] .evidence').length===512");
     assert.equal(await js("document.querySelectorAll('.detail-body .evidence').length"),512);
+    await expand('#rule-section');
     await click('#rule-list [data-row=r0] summary');
     await wait("document.querySelectorAll('.detail-body .evidence').length===0");
     await set('#fact-filing-day','2026-09-10');
@@ -449,8 +471,11 @@ try {
     const focusStyle=await js("({style:getComputedStyle(document.activeElement).outlineStyle,width:getComputedStyle(document.activeElement).outlineWidth})");
     assert.ok(focusStyle.style!=='none'&&Number.parseFloat(focusStyle.width)>0);
     await js("document.querySelector('#import-open').focus()");
+    assert.equal(await js("getComputedStyle(document.activeElement).outlineColor"),'rgb(166, 109, 35)');
+    await js("document.querySelector('#help-open').focus()");
     assert.equal(await js("getComputedStyle(document.activeElement).outlineColor"),'rgb(223, 174, 98)');
 
+    await expand('#conditions');
     await keyboardActivate('#impact-list [data-row=application-timing] summary');
     assert.equal(await js("document.querySelector('#impact-list [data-row=application-timing]').open"),true);
     const layout=await js("({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,body:document.body.scrollWidth,overflow:[...document.querySelectorAll('main input,main select,main button')].filter(e=>e.getBoundingClientRect().width>document.documentElement.clientWidth).length})");
@@ -632,6 +657,7 @@ try {
     assert.equal(afterDownload,downloaded,'Active case JSON must match reviewed download and omit candidate values');
     await js("window.scrollTo({top:0,behavior:'instant'})");
     await shot('guided-desktop-impact');
+    await expand('#rule-section');
     await click('#rule-list [data-row=dependent] summary');
     await wait("document.querySelector('#rule-list [data-row=dependent] .detail-body')");
     assert.match(await js("document.querySelector('#rule-list [data-row=dependent] .detail-body').innerText"),/Clause 1.*?Applications now close on 19 October/s);
@@ -821,6 +847,7 @@ try {
         assert.match(hint,/on or before/i);
         assert.match(hint,/exact times/i);
       }
+      await expand('#conditions');
       assert.match(await js("document.querySelector('#impact-list [data-row=dependent] summary').innerText"),/calendar date/i);
     } finally {
       if (await js("document.querySelector('#builder-dialog').open")) await click('#builder-close');
@@ -840,6 +867,7 @@ try {
       if (await js("document.querySelector('#builder-dialog').open")) await click('#builder-close');
     }
     const verifyEvidence = async () => {
+      await expand('#rule-section');
       await click('#rule-list [data-row=primary] summary');
       await wait("document.querySelector('#rule-list [data-row=primary] .detail-body')");
       const labels = await js("Array.from(document.querySelectorAll('#rule-list [data-row=primary] .evidence small'),e=>e.innerText)");
@@ -878,6 +906,7 @@ try {
     await verifyEvidence();
     await choose(cgl.id);
     assert.match(await js("document.querySelector('#case-heading').innerText"),/Historical example/);
+    await expand('#rule-section');
     await click('#rule-list [data-row=application] summary');
     await wait("document.querySelector('#rule-list [data-row=application] .detail-body')");
     const labels = await js("Array.from(document.querySelectorAll('#rule-list [data-row=application] .evidence small'),e=>e.innerText)");
@@ -890,6 +919,7 @@ try {
     assert.deepEqual(await rowStatus('application-timing'),['unmet','met','gained']);
     assert.deepEqual(await rowStatus('education-timing'),['unmet','met','gained']);
     await compareAll(rcf,presets[rcf.id][0].facts);
+    await expand('#rule-section');
     const schedule = await js("Array.from(document.querySelectorAll('#rule-list [data-row=application-window] summary .value'), e=>e.innerText)");
     assert.deepEqual(schedule,[
       '8 Aug 2026, 08:00 IST → 24 Aug 2026, 17:00 IST',
@@ -970,6 +1000,80 @@ try {
     await js("window.scrollTo({top:0,behavior:'instant'})");
     await shot('mobile-rcf-import');
     await send('Emulation.setDeviceMetricsOverride',{width:1366,height:768,deviceScaleFactor:1,mobile:false});
+  });
+  await run('applicant guidance: missing answers, unknown by choice, help focus and reset cancellation',async()=>{
+    await navigate(projectUrl);
+    await keyboardActivate('#help-open');
+    assert.equal(await js("document.activeElement.id"),'help-close');
+    await key('Escape','Escape',27);
+    await wait("document.activeElement.id==='help-open'");
+    await keyboardActivate('[data-fact=submission] .field-help summary');
+    await keyboardActivate('[data-fact=submission] .unsure');
+    assert.match(await js("document.querySelector('#impact-summary').textContent"),/Marked unknown/);
+    assert.deepEqual(await rowStatus('application-timing'),['unknown','unknown','unresolved']);
+    await keyboardActivate('#result-help');
+    await keyboardActivate('#help-body .advice button');
+    assert.equal(await js('document.activeElement.id'),'fact-payment');
+    await set('#fact-submission','2026-06-24T12:00');
+    assert.doesNotMatch(await js("document.querySelector('#impact-summary').textContent"),/Marked unknown/);
+    await set('#profile-picker','0');
+    await set('#fact-submission','2026-06-23T12:00');
+    await confirmAction(false,()=>click('#profile button'));
+    assert.deepEqual(await rowStatus('application-timing'),['unmet','unmet','unchanged']);
+    await confirmAction(true,()=>click('#profile button'));
+    await compareAll(cgl,presets[cgl.id][0].facts);
+    await set('#profile-picker','blank');
+    await confirmAction(false,()=>click('#clear'));
+    assert.equal(await js("document.querySelector('#fact-submission').value"),'2026-06-24T12:00');
+    await keyboardActivate('#result-help');
+    await keyboardActivate('#help-body .more-actions summary');
+    await keyboardActivate('#help-body .more-actions[open] button');
+    assert.equal(await js('document.activeElement.id'),'fact-payment');
+    await confirmAction(true,()=>click('#clear'));
+    assert.equal(await js("document.querySelector('#help-body').textContent"),'');
+    assert.equal(await js("document.querySelector('#fact-submission').value"),'');
+  });
+  await run('mobile demo lands on the verdict, compares the gap and opens the cited amendment',async()=>{
+    await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+    await navigate(projectUrl);
+    await keyboardActivate('.try-example');
+    const location = await js("document.querySelector('#impact-title').getBoundingClientRect().top");
+    assert.ok(location>=0 && location<120,'Result heading must be visible near top');
+    assert.match(await js("document.querySelector('#impact-summary').innerText"),/3 newly met.*1 no longer met/);
+    await keyboardActivate('.result-line button:last-of-type');
+    assert.match(await js("document.querySelector('#impact-summary').innerText"),/fell in the gap/);
+    await keyboardActivate('#impact-summary .advice.unmet button');
+    await wait("document.querySelector('#impact-list .comparison[open] .evidence')");
+    assert.equal(await js('document.activeElement.parentElement.dataset.row'),'application-timing');
+    assert.match(await js("document.querySelector('#impact-list .comparison[open]').innerText"),/§3/);
+    await send('Emulation.setDeviceMetricsOverride',{width:1366,height:768,deviceScaleFactor:1,mobile:false});
+  });
+  await run('guided assistance follows the current scope, code, source gap and competing claims',async()=>{
+    await choose(selection.id);
+    await set('#profile-picker','0');
+    for (const [code,label] of [['BL','Newly met'],['BA','No longer met'],['OL','Still met'],['D','Code outside this check'],['','Answer needed']]) {
+      await set('#fact-code',code);
+      await keyboardActivate('#result-help');
+      assert.ok(await js("document.querySelector('#help .advice').innerText.includes("+JSON.stringify(label)+")"));
+      assert.doesNotMatch(await js("document.querySelector('#help').innerText"),/Fee timing|June noon/);
+      if (code) await keyboardActivate('#help-close');
+      else {
+        await keyboardActivate('#help .advice button');
+        assert.equal(await js('document.activeElement.id'),'fact-code');
+      }
+    }
+    await choose(driver.id);
+    await set('#profile-picker','2');
+    await keyboardActivate('#result-help');
+    assert.match(await js("document.querySelector('#help').innerText"),/Opening time unspecified on 31 Oct/);
+    await keyboardActivate('#help-close');
+    await choose(synthetic.id);
+    await set('#profile-picker','0');
+    await keyboardActivate('#result-help');
+    assert.match(await js("document.querySelector('#help').innerText"),/A proposes 15 Jun.*B proposes 20 Jun/);
+    await keyboardActivate('#help-close');
+    await compareAll(synthetic,presets[synthetic.id][0].facts);
+    assert.deepEqual(await js("(async()=>[localStorage.length,sessionStorage.length,document.cookie,await indexedDB.databases(),await caches.keys()])()"),[0,0,'',[],[]]);
   });
   await run('no page errors, failed assets, or unexpected external requests',async()=>{
     await sleep(150);

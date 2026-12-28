@@ -1,3 +1,5 @@
+import {fieldHelp, guidance, reopening} from './guidance.js';
+import {inspect, jump, present} from './assistance.js';
 import {parseCase, evaluateCase} from '../core/index.js';
 import {el, labels, pill, dateLabel, valueLines, definitionLabel, sourceLink, evidenceList, ruleClass, ruleTrace} from './render.js';
 import {decisionDetail, decisionNote} from './decision.js';
@@ -32,7 +34,7 @@ function caseOrigin(entry) {
   if (entry.origin === 'imported') return 'Imported · sources declared by importer · unverified' +
     (entry.case.documents.every(d => d.origin === 'synthetic') ? ' · Fictional' : '');
   if (entry.origin === 'synthetic') return 'Synthetic case · fictional';
-  return 'Historical example · source-reviewed · supported criteria only';
+  return 'Historical example · source-reviewed';
 }
 
 function renderHeading(entry, report) {
@@ -76,9 +78,10 @@ function renderHeading(entry, report) {
 }
 
 // Drafts belong to the in-memory entry, never to an imported case ID or its JSON.
-function renderProfile() {
+function renderProfile(report) {
   const examples = ['imported','guided'].includes(active.origin) ? [] : presets[active.case.id] ?? [];
   active.drafts ??= new Map();
+  active.unknown ??= new Map();
   active.choice ??= 'blank';
   const select = el('select');
   profile.hidden = examples.length === 0;
@@ -91,31 +94,61 @@ function renderProfile() {
     return edited ? 'Edited fictional example ' + (Number(choice)+1) : examples[Number(choice)].label;
   };
   select.append(option('blank',profileLabel('blank')), ...examples.map((_,i) => option(String(i),profileLabel(String(i)))));
-  profile.replaceChildren(label,select);
+  const reset = el('button','text-action','Restore original example');
+  reset.onclick = () => {
+    if (!confirm('Discard edits to this example only? Your personal answers will stay separate.')) return;
+    active.drafts.delete(active.choice);
+    active.unknown.delete(active.choice);
+    select.selectedOptions[0].textContent = profileLabel(active.choice);
+    setProfile(active.choice);
+    select.focus();
+  };
+  profile.replaceChildren(label,select,reset);
 
   if (!profile.hidden && active.case.checks.some(check => check.operator === 'codeInSet' && check.appliesWhen?.length)) {
     profile.append(el('p','hint','Copy the post, group and code from the same source row. A code from a different group may be outside this check.'));
   }
   function setProfile(choice) {
+    byId('restore').replaceChildren();
+    byId('impact-list').replaceChildren();
     active.choice = choice;
+    if (!active.unknown.has(choice)) active.unknown.set(choice,new Set());
+    const unknown = active.unknown.get(choice);
     select.value = choice;
     exampleInUse = choice !== 'blank';
+    reset.hidden = !exampleInUse || (!active.drafts.has(choice) && !unknown.size);
     facts = active.drafts.get(choice) ?? Object.assign(Object.create(null),
       exampleInUse ? structuredClone(examples[Number(choice)].facts) : {});
     renderFacts(factsForm,active.case.factDefinitions,facts,(id,value) => {
+      byId('restore').replaceChildren();
+      unknown.delete(id);
       facts[id] = value;
       if (Object.values(facts).some(answer => answer !== null) || exampleInUse) active.drafts.set(choice,facts);
       else active.drafts.delete(choice);
       select.selectedOptions[0].textContent = profileLabel(choice);
+      reset.hidden = !exampleInUse;
       refresh();
-    }, !['imported','guided'].includes(active.origin));
+    }, !['imported','guided'].includes(active.origin), id => fieldHelp(active.case,report,id), id => {
+      if (unknown.has(id)) unknown.delete(id);
+      else unknown.add(id);
+      reset.hidden = !exampleInUse || (!active.drafts.has(choice) && !unknown.size);
+      refresh();
+    });
+    const controls = [...factsForm.querySelectorAll('[data-fact]')];
+    // Keep the main task first. Ask applicability questions before histories.
+    const scope = new Set(active.case.checks.flatMap(c => (c.appliesWhen ?? []).map(a => a.factId)));
+    const rank = node => node.tagName === 'FIELDSET' ? 2 : scope.has(node.dataset.fact) ? 1 : 0;
+    if (controls.some(node => node.tagName === 'FIELDSET')) factsForm.append(...controls.sort((a,b)=>rank(a)-rank(b)));
     refresh();
   }
   select.addEventListener('change', () => setProfile(select.value));
   byId('clear').onclick = () => {
+    if (!confirm('Clear your answers and all example edits for this notice? This cannot be undone.')) return;
     active.drafts.clear();
+    active.unknown.clear();
     active.choice = 'blank';
-    renderProfile();
+    renderProfile(report);
+    byId('restore').textContent = 'Cleared answers and example edits for this notice.';
     if (profile.hidden) factsForm.querySelector('input,select')?.focus();
     else byId('profile-picker').focus();
   };
@@ -184,56 +217,35 @@ function valueCells(snapshot) {
     : [pill(snapshot.status)];
 }
 
-function impactReport(report) {
+function impactReport(report,model) {
   const area = byId('impact-list');
-  const summary = byId('impact-summary');
   const open = new Set([...area.querySelectorAll('.comparison[open]')].map(d => d.dataset.row));
   const outsideOpen = area.querySelector('.outside')?.open ?? false;
   const visible = report.checks.filter(c => c.impact !== 'notApplicable');
-  const grid = el('div','summary-grid');
-  const categories = ['gained','lost','unchanged','unresolved'];
-  for (const category of categories) {
-    const count = visible.filter(c => c.impact === category).length;
-    const tile = el('div','summary-tile ' + category);
-    tile.append(el('strong','',String(count)), el('span','',labels[category]));
-    if (category === 'unchanged' && count) {
-      const met = visible.filter(c => c.impact === category && c.amended.status === 'met').length;
-      tile.append(el('small','',met+' met · '+(count-met)+' unmet'));
-    }
-    grid.append(tile);
-  }
-  const conflict = report.checks.some(check => check.amended.status === 'conflict');
-  const opening = visible.find(check => [check.original,check.amended].some(result => result.basis === 'openingTime'));
-  const guidance = el('p',conflict || opening ? 'issues' : 'hint',
-    conflict ? 'Conflicting changes block some answers. Inspect the competing amendments and ask the issuer for clarification.'
-      : opening ? opening.label + ' · Opening time unspecified. A time on the opening date alone may be insufficient.'
-      : visible.some(check => check.impact === 'unresolved') ? 'Open an unknown result to see which answer or source detail is missing.'
-      : 'Open a row to check the comparison against the source.');
-  summary.replaceChildren();
-  if (exampleInUse) {
-    summary.append(el('p','issues','Fictional example, including any edits. Switch back to your own answers at any time.'));
-  }
-  summary.append(grid, guidance);
   area.replaceChildren();
-  if (report.coverage && !visible.some(c => c.applicability === 'unknown')) {
+  if (report.coverage && !visible.length) {
     area.append(el('p','issues',report.coverage.message + ' Check which categories or posts this notice covers.'));
   }
-  if (!visible.length) area.append(el('p','empty','No applicable criterion is available. Review candidate scope or rule changes below.'));
+  if (!visible.length && !report.coverage) area.append(el('p','empty','No matching conditions. Review the notice coverage.'));
   const order = new Map(active.case.checks.map((check, i) => [check.id,i]));
   visible.sort((a,b) => order.get(a.id)-order.get(b.id));
   if (visible.length) header(area);
   for (const check of visible) {
     const rule = report.rules.find(r => r.id === check.ruleId);
     const fact = active.case.factDefinitions.find(f => f.id === check.factId);
+    const guidanceItem = model.items.find(item=>item.id === check.id);
+    const rowNote = guidanceItem?.deferred ? 'Unknown by choice' : null;
     const note = decisionNote(check,active.case.factDefinitions,report.factErrors);
     const detail = () => [
       ...decisionDetail(check,rule,fact,facts[fact.id],active.case.factDefinitions,report.factErrors),
+      ...(guidanceItem && guidanceItem.kind !== 'met' ? [el('p','row-advice',guidanceItem.text)] : []),
       ...comparisonEvidence(check,report),
       ruleTrace(rule,report)
     ];
-    const unchanged = check.impact === 'unchanged' ? (check.amended.status === 'met' ? 'Still met' : 'Still unmet') : '';
+    const unchanged = check.impact === 'unchanged' ? (check.amended.status === 'met' ? 'Still met' : 'Still unmet')
+      : check.impact === 'unresolved' ? (guidanceItem?.title ?? (check.amended.basis === 'scope' ? 'Details needed' : 'Check entry')) : '';
     area.append(compareRow(check.id,check.label,[pill(check.original.status)],[pill(check.amended.status)],
-      check.impact,detail,open.has(check.id),note,unchanged));
+      check.impact,detail,open.has(check.id),rowNote ?? note,unchanged));
   }
   const outside = report.checks.filter(c => c.impact === 'notApplicable');
   if (outside.length) {
@@ -263,13 +275,9 @@ function ruleCounts(report) {
   return counts;
 }
 
-function overviewReport(report) {
+function overviewReport(report,model) {
   const overview = byId('rule-overview');
-  const jump = el('a','rule-jump','View all rule changes ↓');
-  jump.href = '#rule-section';
-  const ruleHeader = el('div','overview-header');
-  ruleHeader.append(el('h3','','Changes to the notice'),jump);
-  overview.replaceChildren(ruleHeader,ruleCounts(report));
+  overview.replaceChildren();
   const primary = active.case.original.rules.map(r => report.rules.find(rule => rule.id === r.id));
   const changed = primary.filter(rule => ruleClass(rule) !== 'unchanged');
   const dependent = active.case.checks.map(check => changed.find(rule => rule.id === check.ruleId))
@@ -281,9 +289,18 @@ function overviewReport(report) {
       document.createTextNode(valueLines(dependent.original).join(' / ') + ' → ' + valueLines(dependent.amended).join(' / ')));
     overview.append(detail);
   }
-  const fixed = primary.find(r => ruleClass(r) === 'unchanged' && r.original.kind === 'date' &&
+  const checked = new Set(active.case.checks.map(c => c.ruleId));
+  const fixed = [...primary].sort((a,b)=>Number(checked.has(b.id))-Number(checked.has(a.id))).find(r => ruleClass(r) === 'unchanged' && r.original.kind === 'date' &&
     r.amended.definition.type === 'literal' && r.original.status === 'resolved');
   if (fixed) overview.append(el('p','dependent-example',fixed.original.label+' stays fixed at '+dateLabel(fixed.amended.value)));
+  const rules = el('a','rule-jump','Compare all rules');
+  rules.href = '#rule-section';
+  rules.onclick = event => {
+    event.preventDefault();
+    byId('rule-section').open = true;
+    jump(byId('rule-section').querySelector('summary'));
+  };
+  overview.append(rules);
   // Prefer a changed schedule, then a rule applicable to the current candidate.
   const relevant = active.case.checks.map(c => report.checks.find(check => check.id === c.id))
     .find(check => check.applicability === 'applicable' && changed.some(rule => rule.id === check.ruleId));
@@ -310,12 +327,23 @@ function overviewReport(report) {
     else if (value.length > 2) card.append(el('small','',value.length - 2 + ' more windows in rule details'));
     values.append(card);
   }
-  spotlight.append(values);
+  const milestones = reopening(rule);
+  if (milestones) {
+    const track = el('ol','timeline');
+    for (const [label,value] of milestones) {
+      const point = el('li');
+      point.append(el('span','',label),el('strong','',dateLabel(value)));
+      track.append(point);
+    }
+    spotlight.append(track);
+  } else spotlight.append(values);
   if (rule.amended.kind === 'windows' && rule.amended.status === 'resolved') {
     const windows = rule.amended.value;
     const last = windows.at(-1);
-    if (windows.length > 1) {
-      spotlight.append(el('p','schedule-note','Final window opens ' +
+    if (milestones) {
+      spotlight.append(el('p','schedule-note','Attempts in the gap did not count. Both closing times were inclusive.'));
+    } else if (windows.length > 1) {
+      spotlight.append(el('p','schedule-note','Last window started ' +
         dateLabel(last.start.value) + '. Gaps between windows are excluded.'));
     }
     if (last.start.precision === 'date') {
@@ -333,58 +361,38 @@ function overviewReport(report) {
   if (blocked.length) spotlight.append(el('p','issues','Conflict · ' + blocked.length +
     (blocked.length === 1 ? ' rule blocked.' : ' rules blocked.') + ' Linked rules inherit conflicts. Check the competing changes below.'));
 
-  const inspect = el('button','text-action','Inspect supporting evidence and rule details ↓');
-  inspect.type = 'button';
-  inspect.addEventListener('click', () => {
-    const row = [...byId('rule-list').querySelectorAll('.comparison')].find(item => item.dataset.row === rule.id);
-    row.open = true;
-    row.querySelector('summary').focus({preventScroll:true});
-    row.scrollIntoView({block:'start'});
-  });
-  spotlight.append(inspect);
+  const evidence = el('button','text-action','See supporting clauses');
+  evidence.onclick = () => inspect(rule.id,true);
+  spotlight.append(evidence);
   const personal = byId('candidate-overview');
   const profileSelect = byId('profile-picker');
-  const kinds = [
-    ['gained','Newly satisfied'],['lost','No longer satisfied'],['unresolved','Unresolved']
-  ];
-  const highlights = kinds.flatMap(([kind,label]) => {
-    const matches = report.checks.filter(check => check.impact === kind);
-    if (!matches.length) return [];
-    const first = matches[0].label;
-    const remaining = matches.length - 1;
-    return [label + ': ' + first + (remaining ? ' +' + remaining + ' more' : '')];
-  });
-  const still = report.checks.filter(check => check.impact === 'unchanged');
-  for (const status of ['met','unmet']) {
-    const count = still.filter(check => check.amended.status === status).length;
-    if (count) highlights.push(count + ' still ' + status);
+  const blank = !exampleInUse && !active.drafts.has('blank') && !active.unknown.get('blank').size;
+  const mode = exampleInUse ? profileSelect.selectedOptions[0].textContent : 'Your answers';
+  const start = el('a','button primary',blank ? 'Check my details →' : 'View results →');
+  start.href = blank ? '#facts' : '#results';
+  personal.replaceChildren();
+  if (!blank) personal.append(el('h3','',exampleInUse ? 'Fictional example · '+mode : mode));
+  personal.append(start);
+  if (!profile.hidden) {
+    const choice = exampleInUse ? 'blank' : '0';
+    const demo = el('button','text-action try-example',exampleInUse ? 'Use my answers' :
+      (active.drafts.has('0') ? 'Resume fictional example' : 'Try fictional example'));
+    demo.onclick = () => {
+      profileSelect.value = choice;
+      profileSelect.dispatchEvent(new Event('change'));
+      jump(byId(choice === 'blank' ? 'facts' : 'results'));
+    };
+    personal.append(demo);
   }
-  if (!highlights.length) highlights.push('No applicable criterion has been established.');
-  const link = el('a','candidate-jump','View candidate results ↓');
-  link.href = '#results';
-  const blank = !exampleInUse && !active.drafts.has('blank');
-  const heading = blank ? 'Start your comparison' : !exampleInUse ? 'Your answers'
-    : (active.drafts.has(active.choice) ? '' : 'Fictional profile: ') + profileSelect.selectedOptions[0].textContent;
-  const candidateHeader = el('div','overview-header');
-  const start = el('a','candidate-jump','Answer questions ↓');
-  start.href = '#facts';
-  candidateHeader.append(el('h3','',heading),blank ? start : link);
-  personal.replaceChildren(candidateHeader);
-  if (blank) {
-    if (!profile.hidden) {
-      const demo = el('button','button primary try-example',
-        (active.drafts.has('0') ? 'Resume · ' : 'Try fictional example · ') + profileSelect.options[1].textContent);
-      demo.type = 'button';
-      demo.onclick = () => {
-        profileSelect.value = '0';
-        profileSelect.dispatchEvent(new Event('change'));
-        byId('results').focus();
-      };
-      personal.append(demo);
-    } else personal.append(el('p','','Answer only what you know. Missing information stays unknown.'));
-  } else {
-    personal.append(el('p','',highlights.join(' · ')));
-  }
+  if (!blank && model.lost.length) personal.append(el('p','','No longer satisfied: '+model.lost[0].label+(model.lost.length > 1 ? ' and '+(model.lost.length-1)+' more' : '')));
+  byId('candidate-title').textContent = exampleInUse ? '2 · Fictional answers' : '2 · Your details';
+  const toggle = byId('conditions');
+  if (toggle.dataset.blank !== String(blank) || toggle.dataset.scopeOnly === 'true') toggle.open = !blank;
+  toggle.dataset.blank = String(blank);
+  const scopeOnly = model.items.length > 0 && model.items.every(item=>item.kind === 'scope');
+  toggle.dataset.scopeOnly = String(scopeOnly);
+  if (scopeOnly) toggle.open = false;
+  present(active.case,model,mode,exampleInUse,blank,caseOrigin(active));
 }
 
 function rulesReport(report) {
@@ -409,20 +417,52 @@ function rulesReport(report) {
 
 function refresh() {
   const report = evaluateCase(active.case,facts);
-  impactReport(report);
-  overviewReport(report);
+  const unknown = active.unknown.get(active.choice);
+  const model = guidance(active.case,report,facts,unknown);
+  for (const group of factsForm.querySelectorAll('[data-fact]')) {
+    const id = group.dataset.fact;
+    const checks = report.checks.filter(c => c.factId === id);
+    group.hidden = group.tagName === 'FIELDSET' && !facts[id] && checks.length > 0 &&
+      checks.every(c=>c.applicability !== 'applicable');
+    const unsure = group.querySelector('.unsure');
+    unsure.hidden = facts[id] != null;
+    unsure.setAttribute('aria-pressed',String(unknown.has(id)));
+    unsure.textContent = unknown.has(id) ? 'Marked unknown · Undo' : 'I don’t know';
+    group.querySelector('.field-help summary').textContent = unknown.has(id) ? 'Marked unknown' : 'What should I enter?';
+    const status = group.querySelector('.field-result');
+    const item = model.items.find(i=>i.field === id && i.id);
+    const answered = facts[id] != null;
+    status.hidden = !answered;
+    status.textContent = answered ? (exampleInUse ? 'Fictional · ' : '')+
+      (model.invalid.has(id) ? 'Check entry' : item?.title ?? 'Review results')+' →' : '';
+    status.onclick = () => {
+      if (item && item.id !== model.lead?.id) inspect(item.id);
+      else jump(byId('results'));
+    };
+  }
+  impactReport(report,model);
+  overviewReport(report,model);
   renderFactErrors(factsForm,report.factErrors);
 }
 
 function activate(entry) {
   active = entry;
+  byId('workspace').hidden = false;
+  byId('rule-section').open = false;
+  delete byId('conditions').dataset.blank;
   byId('impact-list').replaceChildren();
   const report = evaluateCase(entry.case);
   renderHeading(entry,report);
   rulesReport(report);
-  renderProfile();
+  renderProfile(report);
 }
 
+for (const link of document.querySelectorAll('a[href="#results"], a[href="#facts"]')) {
+  link.addEventListener('click', event => {
+    event.preventDefault();
+    jump(byId(link.hash.slice(1)));
+  });
+}
 picker.addEventListener('change', () => activate(cases.get(picker.value)));
 factsForm.addEventListener('submit', event => event.preventDefault());
 
@@ -499,6 +539,7 @@ useImport.addEventListener('click', () => {
   if (!pendingImport) return;
   activateUserCase('imported',pendingImport);
   dialog.close();
+  jump(factsForm);
 });
 
 function activateUserCase(key, entry) {
@@ -517,7 +558,7 @@ setupBuilder(byId('builder-dialog'),byId('builder-open'),
     activateUserCase('guided',{case:caseData,origin:'guided'});
     if (caseData.factDefinitions.length === 1 && caseData.factDefinitions[0].kind === 'date') {
       factsForm.querySelector('input')?.focus();
-    }
+    } else jump(factsForm);
   });
 
 async function readFile(path) {

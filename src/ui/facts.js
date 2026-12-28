@@ -1,4 +1,5 @@
 import {el} from './render.js';
+import {fieldProblem} from './guidance.js';
 
 function labelFor(text, id) {
   const label = el('label', 'field-label', text);
@@ -17,7 +18,7 @@ function control(definition, value, update, bundled) {
   let input;
   if (definition.kind === 'code') {
     input = el('select');
-    input.append(selectOption('', 'Unknown / not supplied'), ...definition.options.map(code => selectOption(code, code)));
+    input.append(selectOption('', 'Choose an answer'), ...definition.options.map(code => selectOption(code, code)));
     input.value = value ?? '';
   } else {
     input = el('input');
@@ -34,7 +35,7 @@ function control(definition, value, update, bundled) {
       if (next.length === 16) next += ':00';
       next += '+05:30';
     }
-    update(next || null);
+    update(next || (input.validity.badInput ? '' : null));
   }
   input.addEventListener('change',readValue);
   if (definition.kind !== 'code') input.addEventListener('input',readValue);
@@ -68,7 +69,7 @@ function control(definition, value, update, bundled) {
 function statusControl(definition, value, update) {
   const wrapper = el('fieldset', 'status-history');
   wrapper.append(el('legend', 'field-label', definition.label),
-    el('p', 'hint', definition.description ?? 'Enter known inclusive date periods with the applicable status. Gaps stay unknown.'));
+    el('p', 'hint', definition.description ?? 'Enter the dates when the status applied. Both dates count. Leave gaps if unsure.'));
   const periods = (value ?? []).map(period => ({...period}));
   const list = el('div');
   const add = el('button', 'button secondary', '+ Add period');
@@ -115,7 +116,7 @@ function statusControl(definition, value, update) {
   return wrapper;
 }
 
-export function renderFacts(container, definitions, facts, update, bundled) {
+export function renderFacts(container, definitions, facts, update, bundled, help, markUnknown) {
   container.replaceChildren();
   definitions.forEach((definition) => {
     const change = value => update(definition.id, value);
@@ -123,6 +124,15 @@ export function renderFacts(container, definitions, facts, update, bundled) {
       ? statusControl(definition, facts[definition.id], change)
       : control(definition, facts[definition.id], change, bundled);
     field.dataset.fact = definition.id;
+    const tip = el('details','field-help');
+    tip.append(el('summary','','What should I enter?'),el('p','',help(definition.id)));
+    const unsure = el('button','text-action unsure','I don’t know');
+    unsure.type = 'button';
+    unsure.onclick = () => markUnknown(definition.id);
+    tip.append(unsure);
+    const status = el('button','text-action field-result');
+    status.type = 'button';
+    field.append(tip,status);
     const error = el('p','field-error');
     error.id = 'fact-'+definition.id+':error';
     error.role = 'status';
@@ -138,26 +148,13 @@ export function renderFactErrors(container, errors) {
     const path = '$.facts.'+field.dataset.fact;
     const error = errors.find(e => e.path === path || e.path.startsWith(path+'['));
     const message = field.querySelector('.field-error');
-    const rows = field.querySelectorAll('.status-period');
     const invalid = new Set();
     let text = '';
     if (error) {
-      const match = error.path.slice(path.length).match(/^\[(\d+)\](?:\.(\w+))?$/);
-      if (error.code === 'OVERLAPPING_PERIODS') {
-        const [a,b] = error.periods;
-        text = 'Periods '+(a+1)+' and '+(b+1)+' overlap. Both end dates count. Start the later period after the earlier one ends.';
-        invalid.add(rows[a].querySelectorAll('input')[1]);
-        invalid.add(rows[b].querySelector('input'));
-      } else if (match) {
-        const index = Number(match[1]), key = match[2];
-        const hint = {from:'Enter a start date.',through:'Enter an end date.',status:'Choose Met or Unmet.'};
-        text = 'Period '+(index+1)+' · '+(hint[key] ?? 'The end date must be on or after the start date.');
-        for (const control of rows[index].querySelectorAll('input,select')) {
-          if (key ? control.id.endsWith(':'+key) : control.type === 'date') invalid.add(control);
-        }
-      } else {
-        text = 'Check the value for this field.';
-        invalid.add(field.querySelector('input,select'));
+      const issue = fieldProblem(error,field.dataset.fact);
+      text = issue.text;
+      for (const key of issue.controls) {
+        invalid.add(document.getElementById('fact-'+field.dataset.fact+(key ? ':'+key : '')));
       }
     }
     const affected = [...invalid][0]?.closest('.status-period');
