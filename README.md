@@ -22,6 +22,14 @@ The [original notice](https://ssc.gov.in/api/attachment/uploads/masterData/Notic
 
 A fictional applicant submitting on 24 June at noon gains the modeled application-timing criterion. A qualification obtained on 2 August remains late. An attempt in the gap between windows remains outside both. All dates are 2026, times IST. See the [actual case](cases/ssc-cgl-2026.json) and [source audit](docs/test-verification.md).
 
+## Reviewed runtime and results
+
+[PR #6](https://github.com/chauhan0707/NoticePatch/pull/6) integrated the criterion explanations and the creator evidence reset at `b641813f0b3562c60b1302e9985c3e5c454a90cb`. Changing a populated post or group clears the old suitability codes and clauses. Recheck both notices before accepting a replacement.
+
+Node passed **172/172 tests**, including the **73** independently checked assertions. The frozen comparison scored **53/53 versus 38/53** on 27 CGL and 18 Selection Post assertions derived from actual notices plus eight synthetic replay assertions. These counts measure this fixture set only. The walkthrough has no independent usability score. Verify the source clauses before relying on any modeled criterion. Overall recruitment eligibility remains outside scope.
+
+Use the [runtime ZIP](https://github.com/chauhan0707/NoticePatch/archive/b641813f0b3562c60b1302e9985c3e5c454a90cb.zip) to reproduce this merge. The documentation update changes the guide and project state only.
+
 ## Run and verify locally
 
 Requires Node.js 24, npm, Python 3 and a modern browser. Tested on Windows with Node 24.11.1 and Python 3.13.17. No package installation, API key or account is needed to run the application.
@@ -42,9 +50,15 @@ Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/). Keep the server running d
 
 **Historical delivery at v0.1.0** — 149/149 Node tests, 53/53 frozen primary assertions versus 38/53 for the specified latest-write comparator, 12/12 separate RCF source-derived assertions and 24/24 deployed Edge browser checks on the successful signed-out retry. The v0.1.0 release and initial verified deployment use [commit `9f91ece`](https://github.com/chauhan0707/NoticePatch/commit/9f91eced221a223765eff57dff891752a009da3c). The release ZIP downloaded without authentication and matched SHA-256 `2b358231651698790394f73d679f17f891f0aec0e1a3353e04e78b8c0e15af59`. GitHub Pages publishes `main` from the repository root; subsequent merges can move the live source beyond the fixed release tag. See the [evidence map](docs/engineering-evidence.md) for commands, actual failures and limits.
 
-## Judge walkthrough
+## Judge walkthrough (about 100 seconds)
 
-On a fresh page choose **Try fictional example**. Open **Application timing** to compare the entered time with each schedule and inspect the reopening clause. The June 24 attempt fits only the later window. Compare the linked category cutoff with the fixed age reference. To check a gap, select the June 23 noon example.
+**0–40 seconds · SSC CGL.** On a fresh page choose **Try fictional example**. Open **Application timing** to compare the entered time with each schedule and inspect the reopening clause. The June 24 attempt fits only the later window. Compare the linked category cutoff with the fixed age reference. To check a gap, select the June 23 noon example.
+
+**40–60 seconds · Check the dependency.** Inspect the category date moving from 22 to 25 June while education stays at 1 August. At second precision in IST, try 23 June 2026 at 22:59 and 23:00, then 25 June at 23:00 and 23:00:01. The amended rule gives unmet, met, met, unmet.
+
+**60–85 seconds · Selection Post.** Compare ER11526 with BL and BA. Open row 3 to see why the same revision helps one example and hurts the other.
+
+**85–105 seconds · Fictional conflict.** Choose the 16 June attempt. Trace an unresolved dependency and compare it with an unaffected criterion.
 
 Each notice keeps your answers separate from each fictional example in this page’s memory. **Clear notice answers** clears all answers and example edits for the selected notice. Reload to clear all drafts. Activating a replacement import or created case clears that slot’s answers.
 
@@ -103,7 +117,7 @@ python scripts/verify-release.py
 
 The benchmark checks each of the 53 frozen C01–C27, S01–S18 and X01–X08 outcomes against the historical source-reviewed report and checks comparator parity. It exits 1 with the affected row and expected/actual values on regression. The snapshot check extracts public tracked files without Git metadata, reruns the documented commands and verifies null commit/dirty metadata.
 
-A deliberate isolated removal of the before-value precondition caused X04 to fail locally and in the [negative push run](https://github.com/chauhan0707/NoticePatch/actions/runs/51442192140). The correct [push](https://github.com/chauhan0707/NoticePatch/actions/runs/51442102563) and [pull request](https://github.com/chauhan0707/NoticePatch/actions/runs/51442438903) passed all gates with 149 tests and 53/53 vs 38/53 benchmark. Main requires the actual GitHub Actions check **NoticePatch correctness and release**, up-to-date branches and a PR, including administrators, with zero required approvals. See [engineering evidence](docs/engineering-evidence.md#verified-automation).
+Historically, a deliberate isolated removal of the before-value precondition caused X04 to fail locally and in the [negative push run](https://github.com/chauhan0707/NoticePatch/actions/runs/51442192140). The correct [push](https://github.com/chauhan0707/NoticePatch/actions/runs/51442102563) and [pull request](https://github.com/chauhan0707/NoticePatch/actions/runs/51442438903) passed all gates with 149 tests and 53/53 vs 38/53 benchmark. Main requires the actual GitHub Actions check **NoticePatch correctness and release**, up-to-date branches and a PR, including administrators, with zero required approvals. See [engineering evidence](docs/engineering-evidence.md#verified-automation).
 
 ## Engineering documentation
 
