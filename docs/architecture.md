@@ -76,6 +76,8 @@ For applicability, any known mismatch yields `notApplicable`; all conditions mat
 
 Compare the same facts on both snapshots. `unmet -> met` is **gained**; `met -> unmet` is **lost**; `met -> met` and `unmet -> unmet` are **unchanged**. Any applicable unknown/conflict is **unresolved**. A check outside scope on both snapshots is not applicable. Report rule-level value changes separately from criterion impact. There is no aggregate eligibility flag or eligibility score. Show the case's modeled and missing coverage.
 
+Each check reports its decision basis for both snapshots. Window and status comparisons retain the matched interval when available. Missing scope values, absent facts, unsupported codes, gaps in a history and unknown opening hours remain distinct. The UI formats these results alongside the resolved rule and the answer. Report metadata does not change the v1 input format or the outcome categories.
+
 ## Amendment replay and resolution
 
 1. Validate the amendment DAG from explicit `after` IDs. Reject unknown predecessors, duplicate IDs and cycles. Publication dates constrain causal claims but cannot decide authority or simultaneous amendments. Use a stable topological order, breaking independent ties by publication date and ID for display only. An empty `after` means the amendment has no declared predecessor. Distinct rule writes in incomparable amendments commute.
@@ -102,7 +104,7 @@ Guided path for source preparation and import:
 - SSC Constable Driver 2025 original and correction notice, covering eight held-out timing expectations and an unknown opening hour. RCF Management Trainee 2026 original and August corrigendum, with qualification and application timing, fixed age reference, and explicitly disclosed continuity/history limits. See the [review](review.md) and [RCF source guide](notice-normalization.md).
 - One visibly synthetic contradictory/stale amendment case and a synthetic template for imports. Real case inputs stay separate from synthetic amendments. See the independently checkable oracles in `docs/acceptance.md`.
 
-Default to CGL with a hypothetical 24 June submission and optional category status sample. Show the original and reopened schedule, new category cutoff and the two fixed dates immediately. Selecting Selection Post and changing from BL to BA on ER11526 should expose gained then lost suitability without page reload. Display concise evidence beside each rule; expand for clause, before/after, dependency path, competing updates and scope. Provide keyboard-operable controls, visible focus, accessible labels and non-color-only status indicators. The local browser harness measures automated interactions; a timed human walkthrough remains pending.
+Start with CGL and blank facts. A single action loads a fictional June 24 submission. The original and amended deadlines, reopening boundary, linked and fixed dates are visible together. Selection Post demonstrates a suitability gain and loss by changing BL to BA for ER11526 in OH. Results link to clause evidence and the rule history. Each in-memory case entry owns separate drafts for personal answers and each example. Imported IDs cannot select another entry’s drafts. Clearing a notice drops all of its drafts. Reloading drops every entry. The local browser harness measures automated interactions. A timed human walkthrough remains pending.
 
 ## Local setup and verified delivery
 

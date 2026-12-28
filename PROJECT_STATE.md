@@ -1,5 +1,19 @@
 # NoticePatch | Project state
 
+## Task 27 | Suitability evidence review
+
+Changing just the post could carry the previous row’s clauses into a newly satisfied result. Changing a populated post or group now prompts before clearing the row’s evidence, codes, notes and candidate label. Cancellation restores the previous scope. The browser regression exercises both changes and requires fresh evidence before review. Human source checks remain essential.
+
+## Task 26 | Independent review candidate · 28 December 2026 IST
+
+This branch starts at the protected PR #5 merge, 3f33fb4. Production and the historical v0.1.0 release are separate from this review build. The older dated records below describe their own checkpoints.
+
+The evaluator now identifies the comparison basis and matched window or period. The browser uses those results for before and after explanations, inclusive boundaries and uncertain openings. Drafts stay in memory per case and profile. Guided rule changes invalidate incompatible evidence, and local PDF page search leaves clause and date selection to the reader. An application quote can no longer remain selected when switching to a correction. Source claims still need human review. The v1 input, historical fixtures, scoring method, CI and runtime dependencies are unchanged.
+
+See [verification commands](docs/engineering-evidence.md), [guided preparation](docs/guided-case-builder.md) and [the current walkthrough](README.md#judge-walkthrough). Independent review and developer authorization are pending. No new release or deployment is part of this change.
+
+## Earlier checkpoints
+
 24 December 2026, India Standard Time. Understand, Plan, Build, Test, Review, Document and Ship complete. Guided case creation and Codex-assisted notice normalization have been independently reviewed, corrected and integrated by fast-forward. Automate verification complete; the protected PR and workflow history record integration.
 
 ## Current status

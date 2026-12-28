@@ -2,19 +2,22 @@
 
 NoticePatch was built to reconcile recruitment rule versions and expose the candidate consequences of amendments. The project uses case-independent deterministic evaluation plus Codex-assisted preparation for supported structured data. This record connects the implemented behavior and documented workflow to verifiable artifacts. The [public repository](https://github.com/chauhan0707/NoticePatch), [deployed application](https://chauhan0707.github.io/NoticePatch/) and [runnable v0.1.0 release](https://github.com/chauhan0707/NoticePatch/releases/tag/v0.1.0) are verified. Automation is verified through real GitHub Actions runs and main branch protection.
 
-## Reproduce the release
+## Reproduce the current checkout
+
+The historical release below predates local PDF preparation. Use the [main branch archive](https://github.com/chauhan0707/NoticePatch/archive/refs/heads/main.zip) for the integrated application or check out a specific PR head for proposed changes. The [decision tests](../tests/decision.test.js) cover the relationship between each result and its explanation. The [browser checks](../scripts/browser-check.js) exercise keyboard input, correction of invalid histories, draft isolation, evidence resets, download and reimport. The frozen benchmark has a separate scope.
 
 From the root (Node 24, npm, Python 3 and Git):
 
 ~~~sh
 npm test
-node --test tests/rcf-holdout.test.js
+node --test tests/oracles.test.js tests/rcf-holdout.test.js
 npm run benchmark
+python scripts/verify-release.py
 git diff --check
 python -m http.server 8000 --bind 127.0.0.1
 ~~~
 
-The RCF command runs 13 tests (one structural/replay check and 12 expectation rows). The full suite includes those tests. The frozen benchmark prints exact expected/actual values, categories, per-row pass/fail, family totals, Node version, commit and dirty-worktree status. Source archives without Git metadata report `null` for the last two fields; the release tag identifies their source. To save machine-readable output outside the repository:
+The independent command includes 13 RCF tests (one structural/replay check and 12 expectation rows). Run the snapshot check in a Git checkout. It tests the committed tree at HEAD. The full suite includes those tests. The frozen benchmark prints exact expected/actual values, categories, per-row pass/fail, family totals, Node version, commit and dirty-worktree status. Source archives without Git metadata report `null` for the last two fields; the release tag identifies their source. To save machine-readable output outside the repository:
 
 ~~~sh
 node scripts/benchmark.js ../noticepatch-benchmark.json

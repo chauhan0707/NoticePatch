@@ -101,6 +101,9 @@ export function setupBuilder(dialog, openButton, activate) {
   source(sources,'original','Original notice');
   source(sources,'amendment','Amendment notice');
   field(rules,'pattern','What changed?',{options:[['','Choose rule pattern'],['deadline','A date-only application or correction deadline'],['suitability','A post-specific category suitability list']]});
+  const resetNote = el('p','hint');
+  resetNote.role = 'status';
+  rules.append(resetNote);
   const dates = section(rules,'Deadline values','Use this pattern when the notice requires a date on or before a calendar-day cutoff, including the cutoff day. Exact times and opening dates are outside this pattern.');
   field(dates,'deadlineType','Deadline type',{options:[['application','Application closing date'],['correction','Correction closing date']]});
   const datePair = el('div','builder-source-grid');
@@ -113,8 +116,10 @@ export function setupBuilder(dialog, openButton, activate) {
   field(suitability,'domain','Supported category codes',{hint:'Include all codes covered by both notices, plus any explicitly supported but unlisted codes.',max:1000});
   field(suitability,'oldCodes','Original listed codes',{max:1000});
   field(suitability,'newCodes','Revised listed codes',{max:1000});
-  clause(section(rules,'Original rule evidence'),'original');
-  clause(section(rules,'Amended rule evidence'),'amendment');
+  const evidence = el('div');
+  rules.append(evidence);
+  clause(section(evidence,'Original rule evidence'),'original');
+  clause(section(evidence,'Amended rule evidence'),'amendment');
 
   const conditions = section(rules,'Other date conditions','Include only clauses that continue under the amendment and require a candidate date on or before a cutoff. This pattern cannot assess minimum dates or status on a date.');
   const yesNo = {options:[['no','No'],['yes','Yes']]};
@@ -127,7 +132,7 @@ export function setupBuilder(dialog, openButton, activate) {
   field(fixed,'fixedLabel','Condition name',{max:200});
   field(fixed,'fixedDate','Unchanged date',{type:'date'});
   clause(fixed,'fixed');
-  field(rules,'notes','Scope or interpretation notes',{optional:true,type:'textarea',max:1000});
+  const notes = field(rules,'notes','Scope or interpretation notes',{optional:true,type:'textarea',max:1000});
 
   field(facts,'primaryFact','Main candidate fact label',{hint:'For example, “Application submission date” or “Candidate category code”. Specify the kind of fact, without entering personal details.',max:200});
   const dependentFact = field(facts,'dependentFact','Candidate fact for linked condition',{hint:'For example, “Certificate obtained date”.',max:200});
@@ -142,6 +147,8 @@ export function setupBuilder(dialog, openButton, activate) {
   }
   function sync() {
     const datePattern = read('pattern') === 'deadline';
+    visible(evidence,Boolean(read('pattern')));
+    visible(notes,Boolean(read('pattern')));
     visible(dates,datePattern);
     visible(suitability,read('pattern') === 'suitability');
     visible(conditions,datePattern);
@@ -174,23 +181,63 @@ export function setupBuilder(dialog, openButton, activate) {
   }
   const receipt = el('p','hint');
   receipt.id = 'transfer-status';
-  controls.get('title').setAttribute('aria-describedby',receipt.id);
+  controls.get('title').setAttribute('aria-describedby',receipt.id+' builder-title-help');
   receipt.role = 'status';
   identity.querySelector('h3').after(receipt);
+  const ruleFields = [...controls.values()].filter(control =>
+    (rules.contains(control) || facts.contains(control)) && control.name !== 'pattern');
+  const changed = control => control.tagName === 'SELECT' ? control.selectedIndex > 0 : Boolean(control.value);
+  const scopeFields = ['post','group'];
+  let previous = {};
+  function rememberPattern() {
+    previous = {pattern:read('pattern'),deadlineType:read('deadlineType'),post:read('post'),group:read('group')};
+  }
+  // Switching the action invalidates its source declarations as well as its values.
+  for (const key of ['pattern','deadlineType',...scopeFields]) {
+    controls.get(key).addEventListener('change', () => {
+      if (previous[key] === read(key)) return;
+      const scopeChange = scopeFields.includes(key);
+      if (scopeChange && !previous[key]) {
+        previous[key] = read(key);
+        return;
+      }
+      // Keep both scope inputs editable together. Quotes and code lists belong to one row.
+      const clear = scopeChange
+        ? ruleFields.filter(control => !['pattern','post','group'].includes(control.name))
+        : ruleFields.filter(control => control.name !== key);
+      const dirty = clear.some(changed);
+      const question = scopeChange
+        ? 'Change the post or group and clear its codes, clauses, notes and candidate label? Document details will stay.'
+        : 'Change the rule and clear its dates, codes, clauses, notes and candidate labels? Document details will stay.';
+      if (dirty && !confirm(question)) {
+        controls.get(key).value = previous[key];
+        return;
+      }
+      for (const control of clear) {
+        if (control.tagName === 'SELECT') control.selectedIndex = 0;
+        else control.value = '';
+      }
+      receipt.textContent = '';
+      resetNote.textContent = dirty ? 'Previous rule cleared. Enter the new values, source clauses and candidate labels.' : '';
+      rememberPattern();
+    });
+  }
   const clearIntake = setupIntake(identity,values=>{
     reset();
     for (const [name,value] of Object.entries(values)) controls.get(name).value = value;
+    rememberPattern();
     sync();
     receipt.textContent = 'Copied both quotes, page references and dates (' + values.oldDate + ' to ' + values.newDate + '). PDFs cleared. Name your case and enter publication details. Review the copied evidence in step 2.';
     controls.get('title').focus();
   });
   form.addEventListener('reset',()=>{
-    receipt.textContent = '';
+    receipt.textContent = resetNote.textContent = '';
     clearIntake();
   });
 
   function reset() {
     form.reset();
+    rememberPattern();
     clearReview();
     sync();
     show(0);
@@ -212,7 +259,7 @@ export function setupBuilder(dialog, openButton, activate) {
   }
   function reviewCase() {
     clearReview();
-    const draft = Object.fromEntries([...controls].map(([name,control]) => [name,control.value]));
+    const draft = Object.fromEntries([...controls].filter(([,control]) => !control.disabled).map(([name,control]) => [name,control.value]));
     const validated = buildGuidedCase(draft);
     if (!validated.case) {
       error.textContent = 'Use Back to correct the case. ' + validated.errors.map(item => errorLabel(item.path)+' — '+item.message).join(' ');
@@ -225,7 +272,7 @@ export function setupBuilder(dialog, openButton, activate) {
       return;
     }
     pending = c;
-    preview.append(el('strong','builder-valid','Valid structured case · ready to activate'),
+    preview.append(el('strong','builder-valid','Structure valid · sources unverified'),
       el('h3','',c.title),el('p','',c.scope));
     const list = el('div','builder-review-rules');
     for (const definition of c.original.rules) {
@@ -263,16 +310,23 @@ export function setupBuilder(dialog, openButton, activate) {
   };
   reset();
   exampleButton.addEventListener('click',()=>{
-    if ([...form.querySelectorAll('input[type=file]')].some(input=>input.files.length)) {
+    if ([...controls.values()].some(changed) || [...form.querySelectorAll('input[type=file]')].some(input=>input.files.length)) {
       if (!confirm('Replace your draft and clear both PDFs with a fictional example?')) return;
     }
     form.reset();
     for (const [name,value] of Object.entries(example)) controls.get(name).value = value;
+    rememberPattern();
     clearReview();
     sync();
     show(0);
   });
-  form.addEventListener('input',()=>{clearReview();sync();});
+  form.addEventListener('input',event=>{
+    if (event.target.name && /^(oldDate|newDate|(original|amendment)(Locator|Clause))$/.test(event.target.name)) {
+      receipt.textContent = '';
+    }
+    clearReview();
+    sync();
+  });
   form.addEventListener('change',()=>{clearReview();sync();});
   form.addEventListener('submit',event=>{event.preventDefault();if (step < 3) next.click();});
   next.addEventListener('click',()=>{
