@@ -106,6 +106,14 @@ Guided path for source preparation and import:
 
 Start with CGL and blank facts. A single action loads a fictional June 24 submission. The original and amended deadlines, reopening boundary, linked and fixed dates are visible together. Selection Post demonstrates a suitability gain and loss by changing BL to BA for ER11526 in OH. Results link to clause evidence and the rule history. Each in-memory case entry owns separate drafts for personal answers and each example. Imported IDs cannot select another entry’s drafts. Clearing a notice drops all of its drafts. Reloading drops every entry. The local browser harness measures automated interactions. A timed human walkthrough remains pending.
 
+### Applicant guidance and privacy
+
+The browser calls `guidance(case, report, facts, unknown)` in [guidance.js](../src/ui/guidance.js) after evaluation. It formats the evaluator’s decision basis, matched period or window, diagnostic claims, applicability and statuses. It labels a gap only after an outside-window decision with exact surrounding endpoints. The three milestones require a retained original interval and one additional interval with an exact start. Other schedules use the full comparison. No wall clock or live-availability conclusion is involved.
+
+[Assistance](../src/ui/assistance.js) displays the first answered or source-blocked condition, then prioritizes input errors, losses, source limitations, unmet and missing conditions. Duplicate scope prompts share one action. These counts describe displayed outcomes and work remaining, separate from the rule counts. Rows retain the report and lazily build source evidence when opened. No submitted text becomes markup.
+
+The optional unknown marker is a per-entry, per-profile set. It changes the order of prompts only. Editing removes the marker. The core still sees an absent value. Replacing the active profile rebuilds the help content on demand. Users can cancel a clear, restore a fictional preset alone or clear all answer drafts for a notice. All state is in page memory.
+
 ## Local setup and verified delivery
 
 The implemented `package.json` has `type: module`, `test` as `node --test`, `benchmark` as `node scripts/benchmark.js`, private package and no dependencies. Serve locally via `python -m http.server 8000 --bind 127.0.0.1`. Relative module/data links must work under `/NoticePatch/`; no client routing or deployment secrets. Keep assets local. Ship has verified the [public Pages application](https://chauhan0707.github.io/NoticePatch/) and [runnable source release](https://github.com/chauhan0707/NoticePatch/releases/tag/v0.1.0). Automate remains pending. The planned push/PR workflow will run Node tests and the benchmark with minimal read-only contents permission.

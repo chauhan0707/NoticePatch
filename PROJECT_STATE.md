@@ -1,5 +1,9 @@
 # NoticePatch | Project state
 
+## Task 31 | Applicant-guidance candidate
+
+Based on the published v0.2.0 commit `d8c6a17`. The [walkthrough](README.md#check-your-own-details) starts with personal answers, keeps fictional profiles separate and connects next steps to the relevant field or cited requirement. A local presentation model consumes the existing evaluator. The engine, cases, vendor files, benchmark expectations and protected workflow are unchanged. See [verification](docs/engineering-evidence.md#applicant-guidance-verification). No release or deployment is implied.
+
 ## Task 27 | Suitability evidence review
 
 Changing just the post could carry the previous row’s clauses into a newly satisfied result. Changing a populated post or group now prompts before clearing the row’s evidence, codes, notes and candidate label. Cancellation restores the previous scope. The browser regression exercises both changes and requires fresh evidence before review. Human source checks remain essential.
