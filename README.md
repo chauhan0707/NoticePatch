@@ -28,7 +28,7 @@ A fictional applicant submitting on 24 June at noon gains the modeled applicatio
 
 Node passed **172/172 tests**, including the **73** independently checked assertions. The frozen comparison scored **53/53 versus 38/53** on 27 CGL and 18 Selection Post assertions derived from actual notices plus eight synthetic replay assertions. These counts measure this fixture set only. The walkthrough has no independent usability score. Verify the source clauses before relying on any modeled criterion. Overall recruitment eligibility remains outside scope.
 
-Use the [runtime ZIP](https://github.com/chauhan0707/NoticePatch/archive/b641813f0b3562c60b1302e9985c3e5c454a90cb.zip) to reproduce this merge. The documentation update changes the guide and project state only.
+Use the [runtime ZIP](https://github.com/chauhan0707/NoticePatch/archive/b641813f0b3562c60b1302e9985c3e5c454a90cb.zip) to reproduce this merge. This guide is the only file changed by the documentation PR. See the [corrected-head native review](https://github.com/chauhan0707/NoticePatch/pull/6#issuecomment-8151910667) and [protected verification workflow](.github/workflows/verify.yml).
 
 ## Run and verify locally
 
